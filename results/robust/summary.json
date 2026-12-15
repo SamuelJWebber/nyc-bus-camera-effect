@@ -54,7 +54,7 @@
      "n_e": 9
     }
    },
-   "seconds": 0.6
+   "seconds": 0.8
   }
  },
  "R10_placebo_in_space": {
@@ -235,6 +235,32 @@
     "hi": 0.47,
     "n_events_post": 19
    }
+  }
+ },
+ "power_synthetic_step": {
+  "+1.0%": {
+   "est": 0.98,
+   "lo": 0.11,
+   "hi": 2.03,
+   "reading_if_placebos_pass": "cannot tell"
+  },
+  "+2.0%": {
+   "est": 1.98,
+   "lo": 1.11,
+   "hi": 3.04,
+   "reading_if_placebos_pass": "cannot tell"
+  },
+  "+2.5%": {
+   "est": 2.48,
+   "lo": 1.6,
+   "hi": 3.55,
+   "reading_if_placebos_pass": "yes"
+  },
+  "+3.0%": {
+   "est": 2.98,
+   "lo": 2.1,
+   "hi": 4.05,
+   "reading_if_placebos_pass": "yes"
   }
  }
 }

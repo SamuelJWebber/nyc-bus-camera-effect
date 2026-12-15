@@ -179,6 +179,29 @@ def sensitivity(r: Runner) -> dict:
     return out
 
 
+def power(r: Runner, steps=(0.01, 0.02, 0.025, 0.03)) -> dict:
+    """Synthetic step: add log(1 + step) to each verdict-set route's own speed from its first-fine month on (its
+    months as a control before its own camera start are untouched), re-run the primary estimator, apply the rule."""
+    cfg = r.cfg
+    ev = study.build_events(r.starts, "AB")
+    base = r.panel("y")[["route", "month", "y", "usable", "segment"]].copy()
+    f = ev.set_index("route")["event_month"]
+    out = {}
+    for st in steps:
+        p = base.copy()
+        hit = p["route"].isin(f.index) & (p["month"] >= p["route"].map(f))
+        p.loc[hit, "y"] = p.loc[hit, "y"] + np.log1p(st)
+        res = estimator.estimate(p, r.routes, ev, e_min=cfg.e_min, e_max=cfg.e_max, min_controls=cfg.min_controls,
+                                 n_boot=cfg.n_boot, seed=cfg.seed, windows={"post": cfg.post_window,
+                                                                            "pre": cfg.pre_window})
+        post, pre = (res.summaries.set_index("window").loc[w] for w in ("post", "pre"))
+        d = {"est": post["estimate"], "lo": post["lo"], "hi": post["hi"]}
+        v = study.verdict(d, {"est": pre["estimate"], "lo": pre["lo"], "hi": pre["hi"]}, [True, True])
+        out[f"+{st:.1%}"] = {"est": round(pct(d["est"]), 2), "lo": round(pct(d["lo"]), 2), "hi": round(pct(d["hi"]), 2),
+                             "reading_if_placebos_pass": v}
+    return out
+
+
 def summary_pct(res, name):
     s = res.summaries.set_index("window").loc[name]
     return {"est": round(pct(s["estimate"]), 2), "lo": round(pct(s["lo"]), 2), "hi": round(pct(s["hi"]), 2),
@@ -210,6 +233,7 @@ def main():
     ba = json.loads((study.RESULTS / "confirm" / "summary.json").read_text())["runs"]["AB_naive_before_after"]
     out["mta_style_before_after_AB_pct"] = round(pct(ba["estimate"]), 2)
     out["sensitivity_after_breaker_round1"] = sensitivity(r)
+    out["power_synthetic_step"] = power(r)
     (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(out), indent=1))
     print(json.dumps(study.to_jsonable({k: v for k, v in out.items()}), indent=1)[:4000])
 
