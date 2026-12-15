@@ -26,6 +26,8 @@ DESIGN = ["M15+", "B44+", "M14+", "B46+", "M23+", "M34+", "M86+", "Q44+", "S79+"
 SET_A = ["BX41+", "Q43", "BX19", "B62", "B42", "B25", "BX35", "BX36", "Q58", "B26", "Q54"]
 SET_B = ["B35", "B41", "BX28", "BX38", "M101", "S46", "B82+", "BX6+", "M60+", "M79+", "Q5", "Q53+", "Q69"]
 CONGESTION_PRICING = pd.Timestamp("2025-01-01")
+# ki2b-sg5y names the 14th Street SBS "M14+"; the speed file reports its two branches separately.
+ROUTE_ALIASES = {"M14A+": "M14+", "M14D+": "M14+"}
 
 
 @dataclasses.dataclass
@@ -85,6 +87,7 @@ def load_speeds(cfg: Config) -> pd.DataFrame:
     s = pd.read_csv(DATA / "speeds_route_month.csv.gz", dtype={"day_type": str, "route_id": str})
     s = s[s["day_type"].astype(str) == cfg.weekday_day_type].copy()
     s["month"] = pd.to_datetime(s["month"])
+    s["route_id"] = s["route_id"].replace(ROUTE_ALIASES)
     agg = s.groupby(["route_id", "month"], as_index=False).agg(
         mileage=("total_mileage", "sum"), time=("total_operating_time", "sum"), borough=("borough", "first")
     )
