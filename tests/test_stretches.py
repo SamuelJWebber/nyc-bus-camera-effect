@@ -510,3 +510,15 @@ def test_few_routes_guard_drops_point_intervals():
     assert g["headline_D_mile_weighted"] is None and g["single_route_values"]["headline_D_mile_weighted"]["est_pct"] == 1.0
     two = {"n_routes": 2, "headline_D_mile_weighted": {"est_log": 0.0}}
     assert S.few_routes_guard(two) is two
+
+
+def test_low_trip_variant_stretches_dropped_check():
+    raw = _raw_route(GAINS)
+    # 103-104 is a short-turn variant: 100 trips a month instead of 1,000 (y unchanged)
+    v = raw["timepoint_stop_id"].eq("103")
+    for c in ("dist_x_trips", "min_x_trips", "trips"):
+        raw.loc[v, c] = (raw.loc[v, c].astype(float) / 10).astype(str)
+    row, st = S.analyse_route(_meta_x1(), raw, _raw_viol())
+    assert row["n_stretches_low_trips"] == 1 and row["n_stretches_used"] == 4
+    row2, st2 = S.analyse_route(_meta_x1(), raw, _raw_viol(), min_rel_trips=S.LOW_TRIP_SHARE)
+    assert row2["n_stretches_used"] == 3 and "103" not in set(st2["from_id"])

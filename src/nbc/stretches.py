@@ -84,6 +84,10 @@ SELECTIONS = {
     "warning_trip_mile": ("warning", "trip_mile"),
 }
 TRIP_MILES_UNIT = 1000.0
+# check only: a stretch with fewer than this share of its route's median trips is a branch or short-turn variant;
+# fines placed on it by the nearest-line rule were mostly captured by buses on the main path nearby, so dividing by
+# its own trips inflates its trip-mile intensity
+LOW_TRIP_SHARE = 0.25
 N_BOOT = 1999
 SEED = 20261215
 EARTH_R = 6371008.8
@@ -683,7 +687,7 @@ def _spearman(a: pd.Series, b: pd.Series) -> float:
 def analyse_route(meta, raw_sp: pd.DataFrame, raw_vi: pd.DataFrame, use_censor: bool = True,
                   drop_path_change: bool = False, max_m: float = MAX_ASSIGN_M, raw_vw: pd.DataFrame | None = None,
                   selection: str = "frozen", same_dataset: bool = False, link_switch: bool = False,
-                  min_months: int = MIN_WINDOW_MONTHS):
+                  min_months: int = MIN_WINDOW_MONTHS, min_rel_trips: float = 0.0):
     """One route: (route row dict, per-stretch DataFrame or None). Follows SPEC section 13 and the task brief.
 
     raw_vi: issued records in f..f+5 per stop; raw_vw: issued records in the warning months s..f-1 per stop.
@@ -691,7 +695,8 @@ def analyse_route(meta, raw_sp: pd.DataFrame, raw_vi: pd.DataFrame, use_censor: 
     are computed when its data are there, and the chosen one drives D_r, the placebo and the slope.
     Checks: drop_path_change also drops stretches whose monthly road distance varies by more than 10%; max_m changes
     the 150 m assignment cut-off; same_dataset keeps only months in f's stretch dataset; link_switch removes each
-    stretch's level jump at the 2025-01 dataset switch (switch_link); min_months is the per-side minimum."""
+    stretch's level jump at the 2025-01 dataset switch (switch_link); min_months is the per-side minimum;
+    min_rel_trips drops stretches with fewer trips (over the used months) than that share of the route median."""
     if selection not in SELECTIONS:
         raise ValueError(f"unknown selection {selection}")
     win_kind, _ = SELECTIONS[selection]
@@ -747,8 +752,12 @@ def analyse_route(meta, raw_sp: pd.DataFrame, raw_vi: pd.DataFrame, use_censor: 
     row["n_stretches_all"] = int(len(geo))
     row["n_stretches_dropped_presence"] = int((~geo["kept"]).sum())
     row["n_stretches_path_change"] = int((geo["kept"] & geo["path_change"]).sum())
+    low_trip = geo["trips"] < LOW_TRIP_SHARE * float(geo.loc[geo["kept"], "trips"].median())
+    row["n_stretches_low_trips"] = int((geo["kept"] & low_trip).sum())
     if drop_path_change:
         geo["kept"] = geo["kept"] & ~geo["path_change"]
+    if min_rel_trips > 0:
+        geo["kept"] = geo["kept"] & (geo["trips"] >= min_rel_trips * float(geo.loc[geo["kept"], "trips"].median()))
 
     # ---- violations: nearest stretch (either direction) within 150 m, among all stretches seen in the window
     kept_keys = set(geo.loc[geo["kept"], "key"])
@@ -1068,6 +1077,9 @@ CHECK_RUNS = {
     "path_change_stretches_dropped": (dict(drop_path_change=True),
                                       "mile-weighted D_r, stretches whose monthly road distance varies > 10% dropped"),
     "cutoff_300m": (dict(max_m=300.0), "mile-weighted D_r, fines assigned within 300 m instead of 150 m"),
+    "low_trip_variant_stretches_dropped": (dict(min_rel_trips=LOW_TRIP_SHARE),
+                                           "mile-weighted D_r, stretches with < 25% of the route's median trips "
+                                           "(branch or short-turn variants) dropped"),
     "same_dataset_only": (dict(same_dataset=True),
                           "mile-weighted D_r, only months in the same stretch dataset as f (2025-01 treated as a "
                           "break no comparison crosses), >= 6 months a side"),
@@ -1089,8 +1101,9 @@ CHECK_STATS = {
                         "mile-weighted D_r, borrowed (shared-corridor) labels dropped"),
 }
 CHECK_ORDER = ["no_ace_censor", "path_change_stretches_dropped", "cutoff_300m", "unweighted",
-               "direction_pooled_assignment", "routes_with_4plus_stretches", "own_labels_only", "same_dataset_only",
-               "same_dataset_only_2_months_min", "dataset_switch_level_linked"]
+               "direction_pooled_assignment", "routes_with_4plus_stretches", "own_labels_only",
+               "low_trip_variant_stretches_dropped", "same_dataset_only", "same_dataset_only_2_months_min",
+               "dataset_switch_level_linked"]
 
 
 def _eligible(p: pd.DataFrame, g: str) -> list[str]:
@@ -1344,7 +1357,9 @@ CHANGES_AFTER_FREEZE = [
     "warning months s..f-1 (e = -2, -1; warning notices are recorded as issued), which enter neither mean, per 1,000 "
     "bus trip-miles (weekday 7-18 trips x road miles) instead of per mile. It needed 30 new aggregate kh8p-hcbm "
     "queries (one per route, same form, first_occurrence in [s, f)). Also reported: warning months per mile and "
-    "f..f+5 per trip-mile (to separate the two changes), and every check for both selections.",
+    "f..f+5 per trip-mile (to separate the two changes), and every check for both selections, plus one check added "
+    "after seeing the trip-mile intensities (branch and short-turn stretches with < 25% of the route's median trips "
+    "dropped: fines placed on them came mostly from buses on the main path, so their own trips understate exposure).",
     "Added after breaker round 2 (finding 10): the stretch speeds change dataset at 2025-01 (58t6-89vi to "
     "kufs-yh3x), inside set B's post window. Reported: the high-minus-low monthly change at the switch against "
     "other months and against the same calendar transition a year earlier, and three checks (same-dataset months "

@@ -1208,6 +1208,17 @@ def stretches_section(path: Path) -> str:
     if hh:
         paras.append(f"<p>Held-out routes of 2025–26 ({fmt_int(get(held, 'n_routes'))} routes): {_est_ci(hh)}, "
                      f"{_direction(hh)}.</p>")
+    pw = _pct3(get(d, "primary_warning_selection", "headline_D_mile_weighted"))
+    hw = _pct3(get(d, "heldout_warning_selection", "headline_D_mile_weighted"))
+    if pw:
+        paras.append(
+            "<p>Picking the busy stretches by fines in the first six months has a flaw: those months are part of the "
+            "year being measured, so a stretch the cameras cleared draws fewer fines and lands among the quiet ones, "
+            "which pulls the gap toward zero. Picking them instead by the warning notices of the two months before "
+            "fines began (which enter neither average), per bus trip-mile, gives "
+            f"{_est_ci(pw)} on the routes above"
+            + (f" and {_est_ci(hw)} on the held-out routes" if hw else "")
+            + ". The answer is the same: no sign that the most-ticketed stretches sped up more.</p>")
     if dose:
         dose_txt = (f"<p>More fines per mile, more speed? The slope of a stretch’s speed change on its fines "
                     f"(per unit of log(1 + fines per mile)) is {_est_ci(dose)} on the routes above")
@@ -1226,20 +1237,36 @@ def stretches_section(path: Path) -> str:
         paras.append(dose_txt + "</p>")
     labels = {"no_ace_censor": "bus-lane events not cut at the 2024 ACE start",
               "path_change_stretches_dropped": "stretches whose path changed dropped",
-              "cutoff_300m": "fines assigned to a stretch within 300 m instead of 150 m"}
+              "cutoff_300m": "fines assigned to a stretch within 300 m instead of 150 m",
+              "unweighted": "stretches not weighted by length",
+              "direction_pooled_assignment": "fines assigned without regard to direction",
+              "routes_with_4plus_stretches": "routes with 4 or more stretches only",
+              "own_labels_only": "only fines labelled with the route itself",
+              "low_trip_variant_stretches_dropped": "branch and short-turn stretches dropped",
+              "same_dataset_only": "months from one stretch file only (6+ a side)",
+              "same_dataset_only_2_months_min": "months from one stretch file only (2+ a side)",
+              "dataset_switch_level_linked": "each stretch’s jump at the 2025 file change removed"}
     rows = []
-    for group, gl in (("checks_primary", "main routes"), ("checks_heldout", "held-out")):
+    for group, wgroup, gl in (("checks_primary", "checks_primary_warning_selection", "main routes"),
+                              ("checks_heldout", "checks_heldout_warning_selection", "held-out")):
+        wchecks = d.get(wgroup) or {}
         for k, v in (d.get(group) or {}).items():
             x = _pct3(get(v, "headline_D_mile_weighted"))
-            if x:
-                rows.append(f'<tr><th scope="row">{esc(labels.get(k, k))}</th><td>{gl}</td>'
-                            f'<td class="num">{fmt_int(get(v, "n_routes"))}</td><td class="num">{fmt_pct(x["est"])}</td>'
-                            f'<td class="num">{fmt_ci(x["lo"], x["hi"])}</td></tr>')
+            if not x:
+                continue
+            w = _pct3(get(wchecks, k, "headline_D_mile_weighted"))
+            wcell = (f'<td class="num">{fmt_pct(w["est"])}<br><span class="ci">{fmt_ci(w["lo"], w["hi"])}</span></td>'
+                     if w else "<td>—</td>")
+            rows.append(f'<tr><th scope="row">{esc(labels.get(k, k.replace("_", " ")))}</th><td>{gl}</td>'
+                        f'<td class="num">{fmt_int(get(v, "n_routes"))}</td><td class="num">{fmt_pct(x["est"])}'
+                        f'<br><span class="ci">{fmt_ci(x["lo"], x["hi"])}</span></td>{wcell}</tr>')
     if rows:
         paras.append('<div class="scroll"><table class="naive"><thead><tr><th scope="col">Check</th>'
-                     '<th scope="col">Set</th><th scope="col">Routes</th><th scope="col">Busy minus other '
-                     f'stretches</th><th scope="col">95% interval</th></tr></thead><tbody>{"".join(rows)}</tbody>'
-                     '</table></div>')
+                     '<th scope="col">Set</th><th scope="col">Routes</th><th scope="col">Busy minus other stretches, '
+                     'picked by first-year fines</th><th scope="col">Picked by warning notices</th></tr></thead>'
+                     f'<tbody>{"".join(rows)}</tbody></table></div>'
+                     '<p class="small">The figure moves between about −2% and +2% with how fines are placed and how '
+                     'stretches are weighted; no check puts its interval clear of zero.</p>')
     ch = d.get("changes_after_freeze")
     if isinstance(ch, list) and ch:
         paras.append(f'<details><summary>Changes from the spec made after the freeze ({len(ch)})</summary>'
