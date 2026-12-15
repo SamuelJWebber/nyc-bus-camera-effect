@@ -91,10 +91,10 @@ def _record_block(url: str, status: int, body: str) -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     note = f"{now}: HTTP {status} from {url}\n{body[:500]}\n"
-    with open(BLOCKED_FILE, "a") as f:
+    with open(BLOCKED_FILE, "a", encoding="utf-8") as f:
         f.write(note)
     readme = DATA / "README.md"
-    with open(readme, "a") as f:
+    with open(readme, "a", encoding="utf-8") as f:
         f.write(
             f"\n\n## BLOCKED\n\n{now}: data.ny.gov answered HTTP {status} to `{url}`. "
             "All requests stopped for the day (rule: stop on the first 429/403).\n"
@@ -193,14 +193,14 @@ def write_csv(path: Path, rows: list[dict], fieldnames: list[str] | None = None)
 
 def read_csv(path: Path) -> list[dict]:
     opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", newline="") as f:
+    with opener(path, "rt", newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def update_manifest(file: str, **info) -> None:
-    m = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    m = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     m[file] = info
-    MANIFEST.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
+    MANIFEST.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def raw_dir(dataset: str) -> Path:
@@ -271,7 +271,7 @@ def pull_metadata(datasets: Iterable[str] = DATASETS, attachments: bool = True) 
         full = get_json(f"/api/views/{d}.json")
         trimmed = trim_metadata(full)
         trimmed["pulled_utc"] = utc_now()
-        (META / f"{d}.json").write_text(json.dumps(trimmed, indent=2) + "\n")
+        (META / f"{d}.json").write_text(json.dumps(trimmed, indent=2) + "\n", encoding="utf-8")
         print(f"metadata {d}: {full.get('name')}")
         if not attachments:
             continue
@@ -289,10 +289,10 @@ def pull_metadata(datasets: Iterable[str] = DATASETS, attachments: bool = True) 
                 import subprocess
 
                 res = subprocess.run(
-                    ["pdftotext", "-layout", str(dest), "-"], capture_output=True, text=True
+                    ["pdftotext", "-layout", str(dest), "-"], capture_output=True, text=True, encoding="utf-8"
                 )
                 if res.returncode == 0:
-                    txt.write_text(res.stdout)
+                    txt.write_text(res.stdout, encoding="utf-8")
     update_manifest(
         "data/metadata/",
         source=",".join(datasets),

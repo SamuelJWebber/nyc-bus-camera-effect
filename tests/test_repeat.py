@@ -297,7 +297,7 @@ def test_429_stops_and_writes_stop_file(sandbox, monkeypatch):
     monkeypatch.setattr(R, "_session", [sess])
     with pytest.raises(R.PullStopped):
         R.pull_month("2024-03", 5)
-    assert R.STOP_FILE.exists() and "HTTP 429" in R.STOP_FILE.read_text()
+    assert R.STOP_FILE.exists() and "HTTP 429" in R.STOP_FILE.read_text(encoding="utf-8")
     with pytest.raises(R.PullStopped):  # nothing more is asked once the stop file exists
         R.http_get({"$limit": 1})
     assert len(sess.calls) == 1
@@ -305,7 +305,7 @@ def test_429_stops_and_writes_stop_file(sandbox, monkeypatch):
 
 def test_other_workers_block_file_also_stops(sandbox, monkeypatch):
     R.OTHER_BLOCK_FILE.parent.mkdir(parents=True)
-    R.OTHER_BLOCK_FILE.write_text("blocked")
+    R.OTHER_BLOCK_FILE.write_text("blocked", encoding="utf-8")
     sess = FakeSession([])
     monkeypatch.setattr(R, "_session", [sess])
     with pytest.raises(R.PullStopped):
@@ -498,15 +498,15 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     df.to_parquet(cache / "compact.parquet", index=False)
     months = df["ts"].dt.to_period("M").astype(str)
     counts = {m: int(n) for m, n in months.value_counts().sort_index().items()}
-    (cache / "month_counts.json").write_text(json.dumps({"counts": counts}))
+    (cache / "month_counts.json").write_text(json.dumps({"counts": counts}), encoding="utf-8")
     (cache / "compact_qa.json").write_text(json.dumps({"months_included": sorted(counts), "months_missing": [],
-                                                       "per_month": [{"vehicle_not_64hex": 0}]}))
+                                                       "per_month": [{"vehicle_not_64hex": 0}]}), encoding="utf-8")
     monkeypatch.setattr(R, "CACHE", cache)
     monkeypatch.setattr(R, "COMPACT", cache / "compact.parquet")
     monkeypatch.setattr(R, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(R, "ROOT", tmp_path)  # no speeds file here: item 6 is skipped and says so
     (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "treatment.csv").write_text(FIXTURE_TREATMENT)
+    (tmp_path / "data" / "treatment.csv").write_text(FIXTURE_TREATMENT, encoding="utf-8")
     S = R.compute_all()
     assert S["data"]["cut"] == "2025-12-31"
     ov = S["repeat_12m"]["overall"]
@@ -533,7 +533,7 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     assert var["next_day_dropped"]["share"] == pytest.approx(0.4)  # V09's only repeat is the next day
     # V07: F1 a warning (2024-07-01), its only later notice a warning too: not a fine after notice
     assert var["first_notice_then_fine"]["share"] == pytest.approx(0.4)
-    saved = json.loads((tmp_path / "results" / "summary.json").read_text())
+    saved = json.loads((tmp_path / "results" / "summary.json").read_text(encoding="utf-8"))
     assert saved["repeat_12m"]["overall"]["share_repeat_12m"] == pytest.approx(0.5)
     # keys the page reads
     assert saved["fines_per_vehicle"]["whole_file"]["share_of_vehicles_with_2plus"] == pytest.approx(8 / 12)
@@ -543,7 +543,7 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     cy = {c["year"]: c for c in saved["fines_by_calendar_year"]}
     assert cy[2022]["dot_reported"] == {"share_1": 0.86, "share_2": 0.09, "share_3plus": 0.05}
     assert cy[2024]["dot_reported"] is None
-    readme = (tmp_path / "results" / "README.md").read_text()
+    readme = (tmp_path / "results" / "README.md").read_text(encoding="utf-8")
     assert "**50.0%**" in readme and "Change from SPEC wording" in readme
     assert "against the MTA" not in readme and "After-freeze changes" in readme
 

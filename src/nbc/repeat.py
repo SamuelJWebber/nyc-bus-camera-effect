@@ -113,7 +113,7 @@ def _stop_reason() -> str | None:
 def _write_stop(url: str, status: int, body: str) -> None:
     STOP_FILE.parent.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    with open(STOP_FILE, "a") as f:
+    with open(STOP_FILE, "a", encoding="utf-8") as f:
         f.write(f"{now}: HTTP {status} from {url}\n{body[:1000]}\n")
 
 
@@ -177,7 +177,7 @@ def month_counts(refresh: bool = False) -> dict[str, int]:
     """Rows per calendar month of first_occurrence, from one grouped aggregate query (cached)."""
     path = CACHE / "month_counts.json"
     if path.exists() and not refresh:
-        return json.loads(path.read_text())["counts"]
+        return json.loads(path.read_text(encoding="utf-8"))["counts"]
     text = get_with_retries({
         "$select": "date_trunc_ym(first_occurrence) AS m, count(*) AS n",
         "$group": "m",
@@ -190,7 +190,7 @@ def month_counts(refresh: bool = False) -> dict[str, int]:
             counts[row["m"][:7]] = int(row["n"])
     CACHE.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"pulled_utc": utc_now(), "query": "SELECT date_trunc_ym(first_occurrence) AS m, "
-                                "count(*) AS n GROUP BY m", "counts": counts}, indent=1))
+                                "count(*) AS n GROUP BY m", "counts": counts}, indent=1), encoding="utf-8")
     return counts
 
 
@@ -216,7 +216,7 @@ def month_complete(month: str, expected: int) -> bool:
     meta = month_meta_file(month)
     if not (meta.exists() and month_file(month).exists()):
         return False
-    m = json.loads(meta.read_text())
+    m = json.loads(meta.read_text(encoding="utf-8"))
     return m.get("complete", False) and m.get("rows") == expected
 
 
@@ -227,8 +227,9 @@ def pull_month(month: str, expected: int) -> dict:
     where = month_where(month)
     offset, rows, pages, limit = 0, 0, 0, PAGE
     t0 = time.monotonic()
-    with gzip.open(part, "wt", newline="") as out:
-        writer = csv.writer(out)
+    with open(part, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz, \
+            io.TextIOWrapper(gz, newline="", encoding="utf-8") as out:
+        writer = csv.writer(out, lineterminator="\n")
         writer.writerow(COLUMNS)
         while True:
             params = {"$select": ",".join(COLUMNS), "$where": where, "$order": ":id",
@@ -268,7 +269,7 @@ def pull_month(month: str, expected: int) -> dict:
         meta["complete"] = rows == fresh
     if meta["complete"]:
         part.replace(month_file(month))
-    month_meta_file(month).write_text(json.dumps(meta, indent=1))
+    month_meta_file(month).write_text(json.dumps(meta, indent=1), encoding="utf-8")
     return meta
 
 
@@ -286,7 +287,7 @@ def pull_all(months: list[str] | None = None, refresh_counts: bool = False) -> N
                 f"expected {expected}{' recount ' + str(meta.get('expected_recount')) if 'expected_recount' in meta else ''}, "
                 f"complete={meta['complete']}; requests so far {_request_count[0]}")
         print(line, flush=True)
-        with open(log, "a") as f:
+        with open(log, "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
 
@@ -371,12 +372,12 @@ def build_compact() -> pd.DataFrame:
     df.to_parquet(COMPACT, index=False)
     (CACHE / "compact_qa.json").write_text(json.dumps({
         "built_utc": utc_now(), "months_included": [q["month"] for q in qa_rows], "months_missing": missing,
-        "rows": int(len(df)), "vehicles": len(coder.codes), "per_month": qa_rows}, indent=1))
+        "rows": int(len(df)), "vehicles": len(coder.codes), "per_month": qa_rows}, indent=1), encoding="utf-8")
     return df
 
 
 def load_compact() -> tuple[pd.DataFrame, dict]:
-    return pd.read_parquet(COMPACT), json.loads((CACHE / "compact_qa.json").read_text())
+    return pd.read_parquet(COMPACT), json.loads((CACHE / "compact_qa.json").read_text(encoding="utf-8"))
 
 
 # ----------------------------------------------------------------------------------------------------- measures
@@ -1190,7 +1191,7 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     short = rec[(rec["fines"] < 0.5 * med) & (rec["month"] <= lcm)]
     st = df.groupby([df["ts"].dt.to_period("M").astype(str).rename("month"), "status"], observed=True).size()
     st = st.unstack(fill_value=0)
-    st.to_csv(tables / "records_by_month_and_status.csv")
+    st.to_csv(tables / "records_by_month_and_status.csv", lineterminator="\n")
     tech = (st["TECHNICAL ISSUE/OTHER"] / st.sum(axis=1)) if "TECHNICAL ISSUE/OTHER" in st.columns else None
     tech_med = float(tech.median()) if tech is not None else None
     S["data"] = {
@@ -1238,21 +1239,22 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         m["last_low_day"] = str(low.max().date()) if len(low) else None
         m["usual_daily_fines_90_days_before"] = ref
     if daily_rows:
-        pd.concat(daily_rows, ignore_index=True).to_csv(tables / "short_months_daily.csv", index=False)
-    rec.to_csv(tables / "records_by_month.csv", index=False)
+        pd.concat(daily_rows, ignore_index=True).to_csv(tables / "short_months_daily.csv", index=False, lineterminator="\n")
+    rec.to_csv(tables / "records_by_month.csv", index=False, lineterminator="\n")
     tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=200)]
     tail.groupby(tail["ts"].dt.to_period("W-SUN").astype(str)).agg(
-        records=("issued", "size"), fines=("issued", "sum")).to_csv(tables / "records_by_week_last_200_days.csv")
+        records=("issued", "size"), fines=("issued", "sum")).to_csv(
+        tables / "records_by_week_last_200_days.csv", lineterminator="\n")
 
     # 3. hash stability (computed first: it decides whether the repeat measures need stable windows)
     yo_f, yo_f_sum = year_overlap(fines["veh"].to_numpy(), fines["ts"].dt.year.to_numpy())
     anyrec = df[(df["veh"] >= 0) & (df["ts"] <= cut_ts)]
     yo_a, yo_a_sum = year_overlap(anyrec["veh"].to_numpy(), anyrec["ts"].dt.year.to_numpy())
-    yo_f.to_csv(tables / "hash_year_pairs_fines.csv", index=False)
-    yo_a.to_csv(tables / "hash_year_pairs_all_records.csv", index=False)
+    yo_f.to_csv(tables / "hash_year_pairs_fines.csv", index=False, lineterminator="\n")
+    yo_a.to_csv(tables / "hash_year_pairs_all_records.csv", index=False, lineterminator="\n")
     mh = monthly_hash_check(fines["veh"].to_numpy(), fines["ts"], "fined").merge(
         monthly_hash_check(anyrec["veh"].to_numpy(), anyrec["ts"], "any"), on="month", how="outer")
-    mh.to_csv(tables / "hash_monthly.csv", index=False)
+    mh.to_csv(tables / "hash_monthly.csv", index=False, lineterminator="\n")
     S["hash_stability"] = {"through": str(cut_ts.date()), "fined_vehicles": yo_f_sum,
                            "all_records_with_hash": yo_a_sum, "finding": hash_finding(mh),
                            "breaks_used": breaks or []}
@@ -1277,7 +1279,7 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     bm = vs[vs["in_base"]].assign(f1_month=pd.to_datetime(vs.loc[vs["in_base"], "f1_ts"]).dt.to_period("M").astype(str))
     bm.groupby("f1_month").agg(n_base=("rep12", "size"), share_repeat_12m=("rep12", "mean"),
                                share_repeat_ever=("rep_ever", "mean")).reset_index().to_csv(
-        tables / "repeat_12m_by_f1_month.csv", index=False)
+        tables / "repeat_12m_by_f1_month.csv", index=False, lineterminator="\n")
     # SPEC wording taken literally: all fines, base set by the date of the file's last record
     v_lit = vehicle_summary(fines_all, last_day)
     S["repeat_12m"], rt, rt_lit = repeat_block(
@@ -1287,8 +1289,8 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         "of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", "
         "which includes the warning notices sent in each route's 60-day warning period (the file has no warning "
         "status).", v_lit)
-    rt.to_csv(tables / "repeat_12m.csv", index=False)
-    rt_lit.to_csv(tables / "repeat_12m_spec_literal_last_record.csv", index=False)
+    rt.to_csv(tables / "repeat_12m.csv", index=False, lineterminator="\n")
+    rt_lit.to_csv(tables / "repeat_12m_spec_literal_last_record.csv", index=False, lineterminator="\n")
     ov = S["repeat_12m"]["overall"]
 
     # 1b. the same without warning-window notices (breaker round 2, finding 4; after-freeze change)
@@ -1301,23 +1303,23 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         f"covers their type on their route; see warning_window) are not fines: F1 is a vehicle's first fine dated "
         f"on or after that date, and only such fines count as repeats. Base: that F1 at least 365 days before "
         f"{cut_ts.date()}. After-freeze change (2026-12-15, breaker round 2 finding 4).", v_lit_nw)
-    rt_nw.to_csv(tables / "repeat_12m_no_warnings.csv", index=False)
-    rt_lit_nw.to_csv(tables / "repeat_12m_no_warnings_spec_literal_last_record.csv", index=False)
+    rt_nw.to_csv(tables / "repeat_12m_no_warnings.csv", index=False, lineterminator="\n")
+    rt_lit_nw.to_csv(tables / "repeat_12m_no_warnings_spec_literal_last_record.csv", index=False, lineterminator="\n")
     ww, ww_tables = warning_window_summary(df, wf, treat, cut_ts, vs)
     S["warning_window"] = ww
     for name, tab in ww_tables.items():
-        tab.to_csv(tables / f"{name}.csv", index=False)
+        tab.to_csv(tables / f"{name}.csv", index=False, lineterminator="\n")
     variants = repeat_variants(vs, vs_nw, v_lit, str(cut_ts.date()), day_to_date(last_day))
     S["repeat_12m"]["variants"] = variants
     S["repeat_12m"]["variants_note"] = (
         "The ci95 fields are Wilson binomial intervals. The base is a census of every fined vehicle, so they show "
         "only binomial noise (about +-0.1 point); the definitional choices in `variants` move the share by points. "
         "After-freeze addition (2026-12-15, breaker round 2 finding 11).")
-    pd.DataFrame(variants).to_csv(tables / "repeat_12m_variants.csv", index=False)
+    pd.DataFrame(variants).to_csv(tables / "repeat_12m_variants.csv", index=False, lineterminator="\n")
 
     # 1c. NYC DOT's measure: vehicles fined in a calendar year by their number of fines that year (finding 1)
     cy = fines_by_calendar_year(fines, df["ts"].min(), cut_ts)
-    cy.to_csv(tables / "fines_by_calendar_year.csv", index=False)
+    cy.to_csv(tables / "fines_by_calendar_year.csv", index=False, lineterminator="\n")
     cy_rows = []
     for r in cy.to_dict("records"):
         d = {k: v for k, v in r.items() if not k.startswith("dot_")}
@@ -1340,9 +1342,9 @@ def compute_all(breaks: list[str] | None = None) -> dict:
 
     # 2. fines per vehicle (fines up to the cut)
     fpv, conc = fines_per_vehicle(vs)
-    fpv.to_csv(tables / "fines_per_vehicle.csv", index=False)
+    fpv.to_csv(tables / "fines_per_vehicle.csv", index=False, lineterminator="\n")
     fpy = fines_per_vehicle_by_year(fines)
-    fpy.to_csv(tables / "fines_per_vehicle_by_year.csv", index=False)
+    fpy.to_csv(tables / "fines_per_vehicle_by_year.csv", index=False, lineterminator="\n")
     # whole_file is the key the page reads (renamed to_cut in 2ec2a8f, which dropped the page's sentence); both kept,
     # same numbers: all vehicles fined up to the cut.
     S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "whole_file": conc, "to_cut": conc,
@@ -1350,16 +1352,16 @@ def compute_all(breaks: list[str] | None = None) -> dict:
 
     # 4. time to second fine and hazard
     tts, q = time_to_second(vs)
-    tts.to_csv(tables / "time_to_second_fine.csv", index=False)
+    tts.to_csv(tables / "time_to_second_fine.csv", index=False, lineterminator="\n")
     hz_parts = []
     for (a, b, sel, win_last), v in zip(windows, vs_parts):
         h = hazard_table(v, win_last)
         h.insert(0, "window", v["window"].iloc[0] if len(v) else "")
         hz_parts.append(h)
     hz = pd.concat(hz_parts, ignore_index=True)
-    hz.to_csv(tables / "hazard_second_fine.csv", index=False)
+    hz.to_csv(tables / "hazard_second_fine.csv", index=False, lineterminator="\n")
     hz_lit = hazard_table(v_lit, last_day)
-    hz_lit.to_csv(tables / "hazard_second_fine_spec_literal_last_record.csv", index=False)
+    hz_lit.to_csv(tables / "hazard_second_fine_spec_literal_last_record.csv", index=False, lineterminator="\n")
     base_mask = vs["in_base"].to_numpy()
     S["time_to_second_fine"] = {"among": "base vehicles with a repeat within 12 months", **q}
     S["hazard_second_fine"] = {
@@ -1380,21 +1382,21 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     b = vs[vs["in_base"]].merge(fr.rename("f1_route").astype(str), left_on="veh", right_index=True, how="left")
     byr = b.groupby("f1_route").agg(n_base=("rep12", "size"), share_repeat_12m=("rep12", "mean")).reset_index()
     byr[byr["n_base"] >= 500].sort_values("n_base", ascending=False).to_csv(
-        tables / "repeat_12m_by_first_route.csv", index=False)
+        tables / "repeat_12m_by_first_route.csv", index=False, lineterminator="\n")
 
     # 6. fines per 1,000 bus-miles
     rmf = route_month_fines(df[df["issued"]])
-    rmf.to_csv(tables / "fines_by_route_month_type.csv", index=False)
+    rmf.to_csv(tables / "fines_by_route_month_type.csv", index=False, lineterminator="\n")
     speeds_path = ROOT / "data" / "speeds_route_month.csv.gz"
     treat_path = ROOT / "data" / "treatment.csv"
     if speeds_path.exists() and treat_path.exists():
         speeds = pd.read_csv(speeds_path, dtype=str)
         treat = pd.read_csv(treat_path, dtype=str)
         labels = route_label_table(df, set(treat["route"].astype(str).str.strip().str.upper()))
-        labels.to_csv(tables / "route_labels.csv", index=False)
+        labels.to_csv(tables / "route_labels.csv", index=False, lineterminator="\n")
         rm, curve, info = per_mile_curves(rmf, speeds, treat, last_complete_month=lcm)
-        rm.to_csv(tables / "fines_per_1000_miles_route_month.csv", index=False)
-        curve.to_csv(tables / "fines_per_1000_miles_by_months_since_start.csv", index=False)
+        rm.to_csv(tables / "fines_per_1000_miles_route_month.csv", index=False, lineterminator="\n")
+        curve.to_csv(tables / "fines_per_1000_miles_by_months_since_start.csv", index=False, lineterminator="\n")
         info["fines_without_route_label"] = int((df["issued"] & (df["route"].astype(str).str.strip() == "")).sum())
         info["label_actions"] = labels[labels["action"] != "camera route"].to_dict("records")
         S["per_1000_bus_miles"] = {"computed": True, **info, "last_complete_month": lcm,
@@ -1420,8 +1422,8 @@ def compute_all(breaks: list[str] | None = None) -> dict:
             rows.append(r)
         S["per_mile_rows"] = rows
     S = jsonable(S)
-    (RESULTS / "summary.json").write_text(json.dumps(S, indent=1))
-    (RESULTS / "README.md").write_text(write_readme(S))
+    (RESULTS / "summary.json").write_text(json.dumps(S, indent=1), encoding="utf-8")
+    (RESULTS / "README.md").write_text(write_readme(S), encoding="utf-8")
     return S
 
 

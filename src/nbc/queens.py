@@ -110,7 +110,7 @@ def _get(query: str) -> list[dict]:
     import requests
 
     if (RAW / "BLOCKED.txt").exists():
-        raise Blocked((RAW / "BLOCKED.txt").read_text())
+        raise Blocked((RAW / "BLOCKED.txt").read_text(encoding="utf-8"))
     if _N_REQUESTS >= MAX_REQUESTS:
         raise RuntimeError(f"request budget of {MAX_REQUESTS} used up")
     _N_REQUESTS += 1
@@ -120,7 +120,8 @@ def _get(query: str) -> list[dict]:
         RAW.mkdir(parents=True, exist_ok=True)
         (RAW / "BLOCKED.txt").write_text(
             f"{utc_now()} HTTP {r.status_code} from {BASE_URL}\n{r.text[:500]}\n"
-            "No further requests to data.ny.gov today (rule: stop on the first 429/403).\n")
+            "No further requests to data.ny.gov today (rule: stop on the first 429/403).\n",
+            encoding="utf-8")
         raise Blocked(f"HTTP {r.status_code}")
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
@@ -157,13 +158,13 @@ def fetch(months=MONTHS) -> dict:
         if len(rows) >= LIMIT:
             raise RuntimeError(f"{m}: {len(rows)} rows hit the limit {LIMIT}")
         path.write_text(json.dumps({"dataset": DATASET, "month": m, "query": pair_query(y, mo), "parts": parts,
-                                    "pulled_utc": utc_now(), "n": len(rows), "rows": rows}))
+                                    "pulled_utc": utc_now(), "n": len(rows), "rows": rows}), encoding="utf-8")
         log[m] = f"{len(rows)} rows, {time.time() - t0:.0f} s, parts {parts}"
         print(m, log[m], flush=True)
     cpath = RAW / f"{DATASET}_month_counts.json"
     if not cpath.exists():
         rows = _get(count_query())
-        cpath.write_text(json.dumps({"query": count_query(), "pulled_utc": utc_now(), "rows": rows}))
+        cpath.write_text(json.dumps({"query": count_query(), "pulled_utc": utc_now(), "rows": rows}), encoding="utf-8")
         log["counts"] = rows
     for which in ("timepoint", "next_timepoint"):
         spath = RAW / f"{DATASET}_stops_{which}.json"
@@ -171,7 +172,8 @@ def fetch(months=MONTHS) -> dict:
             rows = _get(stops_query(which))
             if len(rows) >= LIMIT:
                 raise RuntimeError(f"stops {which}: {len(rows)} rows hit the limit")
-            spath.write_text(json.dumps({"query": stops_query(which), "pulled_utc": utc_now(), "rows": rows}))
+            spath.write_text(json.dumps({"query": stops_query(which), "pulled_utc": utc_now(), "rows": rows}),
+                             encoding="utf-8")
             log[f"stops_{which}"] = f"{len(rows)} rows"
     compact()
     compact_stops()
@@ -185,14 +187,14 @@ def compact_stops() -> pd.DataFrame:
     for which in ("timepoint", "next_timepoint"):
         spath = RAW / f"{DATASET}_stops_{which}.json"
         if spath.exists():
-            frames.append(pd.DataFrame(json.loads(spath.read_text())["rows"]))
+            frames.append(pd.DataFrame(json.loads(spath.read_text(encoding="utf-8"))["rows"]))
     s = pd.concat(frames, ignore_index=True)
     for c in ("lat", "lon", "n_rows"):
         s[c] = pd.to_numeric(s[c], errors="coerce")
     s = (s.sort_values(["stop_id", "n_rows"], ascending=[True, False])
           .groupby("stop_id", as_index=False)
           .agg(stop_name=("stop_name", "first"), lat=("lat", "first"), lon=("lon", "first"), n_rows=("n_rows", "sum")))
-    s.to_csv(STOPS_CSV, index=False)
+    s.to_csv(STOPS_CSV, index=False, lineterminator="\n")
     return s
 
 
@@ -204,7 +206,7 @@ def compact() -> pd.DataFrame:
         path = RAW / f"{DATASET}_{m[:7]}.json"
         if not path.exists():
             continue
-        j = json.loads(path.read_text())
+        j = json.loads(path.read_text(encoding="utf-8"))
         f = pd.DataFrame(j["rows"])
         f.insert(0, "month", m)
         frames.append(f)
@@ -214,7 +216,7 @@ def compact() -> pd.DataFrame:
         df[c] = pd.to_numeric(df[c])
     cpath = RAW / f"{DATASET}_month_counts.json"
     if cpath.exists():
-        counts = {int(r["month"]): int(r["n_rows"]) for r in json.loads(cpath.read_text())["rows"]}
+        counts = {int(r["month"]): int(r["n_rows"]) for r in json.loads(cpath.read_text(encoding="utf-8"))["rows"]}
         got = df.groupby(df["month"].str[5:7].astype(int))["n_rows"].sum().to_dict()
         bad = {k: (got.get(k), v) for k, v in counts.items() if got.get(k) != v}
         if bad:
@@ -223,7 +225,7 @@ def compact() -> pd.DataFrame:
             "road_distance", "stop_order", "trips", "n_rows"]
     df = df[cols].sort_values(cols[:7]).reset_index(drop=True)
     PAIRS_CSV.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(PAIRS_CSV, index=False, compression="gzip")
+    df.to_csv(PAIRS_CSV, index=False, compression={"method": "gzip", "mtime": 0}, lineterminator="\n")
     return df
 
 
@@ -613,7 +615,7 @@ def compare_to_committed(log: dict) -> dict:
         path = study.RESULTS / stage / "summary.json"
         if not path.exists():
             continue
-        committed = json.loads(path.read_text())["runs"].get(name, {})
+        committed = json.loads(path.read_text(encoding="utf-8"))["runs"].get(name, {})
         w, _, suffix = which.partition("_")
         mine = log.get(f"{w}_frozen" + (f"_{suffix}" if suffix else ""), {})
         a, b = committed.get("summaries_pct", {}), mine.get("summaries_pct", {})
@@ -671,7 +673,7 @@ def write_phase_table(table: pd.DataFrame, frozen_queens: list[str], path: Path 
     cols = ["route", "phase", "evidence", "months_compared", "break_months", "in_frozen_queens_window",
             "months_with_trips"] + [c for c in t.columns if c.startswith("d_")] + ["mileage_change_p1", "mileage_change_p2"]
     t = t[cols]
-    t.to_csv(path, index=False)
+    t.to_csv(path, index=False, lineterminator="\n")
     return t
 
 
@@ -721,7 +723,7 @@ def main(argv: list[str] | None = None) -> int:
         "breaks_used": run["breaks"]["queens_phase"]["breaks"],
         "runs": log,
     }
-    (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(summary), indent=1))
+    (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(summary), indent=1), encoding="utf-8")
     show = {k: {kk: v[kk] for kk in ("n_routes_with_post_estimates", "post_e0_11_pct")}
             for k, v in summary["results"].items()}
     same = {k: v["identical"] for k, v in summary["frozen_rerun_vs_committed"].items()}

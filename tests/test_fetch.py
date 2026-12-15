@@ -27,7 +27,7 @@ def test_user_agent_is_plain_project_name():
 
 def test_http_get_refuses_when_blocked(tmp_path, monkeypatch):
     blocked = tmp_path / "BLOCKED.txt"
-    blocked.write_text("HTTP 429\n")
+    blocked.write_text("HTTP 429\n", encoding="utf-8")
     monkeypatch.setattr(fetch, "BLOCKED_FILE", blocked)
     with pytest.raises(fetch.SourceBlocked):
         fetch.http_get(fetch.BASE + "/resource/ki2b-sg5y.json")
@@ -55,7 +55,7 @@ def test_429_records_block_and_stops(tmp_path, monkeypatch):
         fetch.http_get(fetch.BASE + "/resource/x.csv")
     assert Sess.calls == 1  # no retry on 429
     assert (tmp_path / "raw" / "BLOCKED.txt").exists()
-    assert "HTTP 429" in (tmp_path / "README.md").read_text()
+    assert "HTTP 429" in (tmp_path / "README.md").read_text(encoding="utf-8")
     with pytest.raises(fetch.SourceBlocked):  # and nothing more goes out
         fetch.http_get(fetch.BASE + "/resource/x.csv")
     assert Sess.calls == 1

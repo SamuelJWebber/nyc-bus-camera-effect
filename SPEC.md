@@ -241,3 +241,10 @@ All made on 2026-12-15 after the confirmation and held-out runs; none changes th
    f .. f+5 sit inside the outcome window, which biases the comparison toward zero. A selection by warning-month records
    (s .. f-1, in neither window), per bus trip-mile, is reported beside the frozen one, with every check
    (`results/stretches/`).
+12. **Control anticipation sensitivity and held-out wording** (red-team review). Added `control_anticipation` inside
+   `sensitivity_after_breaker_round1` in `src/nbc/robust.py` and `results/robust/summary.json`, requiring
+   waiting-route controls to be at least 3, 6, or 12 months before their own camera start on the verdict set
+   (-0.07%, -0.02%, -0.23%, all "no") and 3 or 6 months on the held-out set H (-0.77% [-1.76, +0.11] across 14
+   routes; -1.40% [-2.24, -0.67] "cannot tell" across 8 routes at 6 months). Updated the page's held-out summary
+   wording to avoid unqualified "agree", surfacing `post_e0_6` (-0.4% [-1.5, +0.5]), month-by-month thinning,
+   `control_anticipation`, and the Set B pre-camera control pool overlap. None changes the headline verdict.

@@ -15,7 +15,7 @@ R = study.RESULTS
 
 
 def _load(stage):
-    return json.loads((R / stage / "summary.json").read_text())["runs"]
+    return json.loads((R / stage / "summary.json").read_text(encoding="utf-8"))["runs"]
 
 
 def _s(runs, name, window):
@@ -78,7 +78,7 @@ def main():
     }
     hv, cv = out["held_out_ACE_2025_26"]["verdict"], out["verdict_set_A_plus_B"]["verdict"]
     out["headline"] = {"verdict": cv, "held_out_verdict": hv, "held_out_agrees": hv == cv}
-    (R / "verdict.json").write_text(json.dumps(out, indent=1))
+    (R / "verdict.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out["headline"]), json.dumps({k: v.get("verdict") for k, v in out.items() if isinstance(v, dict) and "verdict" in v}))
 
 

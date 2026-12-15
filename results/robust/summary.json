@@ -10,16 +10,16 @@
    "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
-     "est": -0.0010404280565175633,
-     "lo": -0.009738746292289012,
-     "hi": 0.008963038381867813,
+     "est": -0.0010404280565175638,
+     "lo": -0.009738746292289014,
+     "hi": 0.00896303838186781,
      "se": 0.004757037141497048,
      "n_e": 12
     },
     "pre": {
-     "est": -0.0037493054922095644,
-     "lo": -0.012952058101743024,
-     "hi": 0.004087794190879715,
+     "est": -0.003749305492209566,
+     "lo": -0.012952058101743026,
+     "hi": 0.0040877941908797144,
      "se": 0.004239754532522263,
      "n_e": 9
     },
@@ -54,7 +54,7 @@
      "n_e": 9
     }
    },
-   "seconds": 0.9
+   "seconds": 1.0
   }
  },
  "R10_placebo_in_space": {
@@ -64,7 +64,7 @@
    "0.5": -0.01,
    "0.975": 0.82
   },
-  "fake_post_sd_logpoints": 0.004171135278418355,
+  "fake_post_sd_logpoints": 0.0041711352784183555,
   "bootstrap_se_logpoints_of_real": 0.004890517030793477,
   "real_post_pct": -0.02,
   "permutation_p_two_sided": 0.96,
@@ -111,6 +111,32 @@
     "lo": -1.24,
     "hi": 0.85,
     "interval": "t across events (ignores control-mean noise)"
+   },
+   "control_anticipation": {
+    "months_3": {
+     "est": -0.07,
+     "lo": -0.91,
+     "hi": 0.93,
+     "n_events_post": 23,
+     "anticipation_months": 3,
+     "reading": "no"
+    },
+    "months_6": {
+     "est": -0.02,
+     "lo": -0.86,
+     "hi": 0.97,
+     "n_events_post": 23,
+     "anticipation_months": 6,
+     "reading": "no"
+    },
+    "months_12": {
+     "est": -0.23,
+     "lo": -1.0,
+     "hi": 0.59,
+     "n_events_post": 23,
+     "anticipation_months": 12,
+     "reading": "no"
+    }
    },
    "without_B62_B26_low_enforcement": {
     "est": 0.04,
@@ -222,6 +248,24 @@
     "lo": -1.3,
     "hi": 0.15,
     "interval": "t across events (ignores control-mean noise)"
+   },
+   "control_anticipation": {
+    "months_3": {
+     "est": -0.77,
+     "lo": -1.76,
+     "hi": 0.11,
+     "n_events_post": 14,
+     "anticipation_months": 3,
+     "reading": "no"
+    },
+    "months_6": {
+     "est": -1.4,
+     "lo": -2.24,
+     "hi": -0.67,
+     "n_events_post": 8,
+     "anticipation_months": 6,
+     "reading": "cannot tell"
+    }
    },
    "without_BX5": {
     "est": -0.05,

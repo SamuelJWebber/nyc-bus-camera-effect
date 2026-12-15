@@ -245,7 +245,7 @@ def test_http_refuses_other_hosts_and_stop_file(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "OTHER_BLOCK_FILES", ())
     with pytest.raises(ValueError):
         S.http_get("https://example.com/x")
-    (tmp_path / "STOP-DATA-NY-GOV").write_text("x")
+    (tmp_path / "STOP-DATA-NY-GOV").write_text("x", encoding="utf-8")
     with pytest.raises(S.SourceBlocked):
         S.http_get("https://data.ny.gov/resource/kh8p-hcbm.csv")
 
@@ -270,7 +270,7 @@ def test_http_429_writes_stop_file(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "_session", Sess())
     with pytest.raises(S.SourceBlocked):
         S.http_get("https://data.ny.gov/resource/kh8p-hcbm.csv")
-    txt = (tmp_path / "STOP-DATA-NY-GOV").read_text()
+    txt = (tmp_path / "STOP-DATA-NY-GOV").read_text(encoding="utf-8")
     assert "HTTP 429" in txt and "UTC" in txt
     with pytest.raises(S.SourceBlocked):  # and nothing more is requested
         S.http_get("https://data.ny.gov/resource/kh8p-hcbm.csv")
@@ -414,7 +414,7 @@ def test_pull_warning_violations_query_window_labels_and_user_agent(tmp_path, mo
     assert "first_occurrence >= '2024-09-01T00:00:00' AND first_occurrence < '2024-11-01T00:00:00'" in q
     assert "bus_route_id IN ('B35', 'S46')" in q and "violation_status = 'VIOLATION ISSUED'" in q
     assert q == S.violation_query(["B35", "S46"], T("2024-09-01"), T("2024-11-01"))  # same form as f..f+5
-    side = S.warning_violation_path(meta).with_suffix(".json").read_text()
+    side = S.warning_violation_path(meta).with_suffix(".json").read_text(encoding="utf-8")
     assert "nyc-bus-cameras-study" in side
     S.pull_warning_violations(meta)  # cached: no second request
     assert len(calls) == 1

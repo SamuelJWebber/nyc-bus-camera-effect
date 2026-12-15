@@ -452,11 +452,11 @@ def fetch(out: Path = LANES_CSV, raw_dir: Path | None = None) -> pd.DataFrame:
         raise RuntimeError(f"expected {n} rows, got {len(recs)}")
     if raw_dir is not None:
         raw_dir.mkdir(parents=True, exist_ok=True)
-        (raw_dir / "ycrg-ses3.json").write_text(json.dumps(recs))
-        (raw_dir / "ycrg-ses3_meta.json").write_text(json.dumps(meta))
+        (raw_dir / "ycrg-ses3.json").write_text(json.dumps(recs), encoding="utf-8")
+        (raw_dir / "ycrg-ses3_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     df = lanes_from_records(recs)
     out.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out, index=False)
+    df.to_csv(out, index=False, lineterminator="\n")
     return df
 
 
@@ -891,7 +891,7 @@ def robustness(flags: pd.DataFrame, matches: pd.DataFrame) -> dict:
                                         "bus_lane_years": fl["bus_lane_years"].get(x)} for x in sorted(e_sub["route"])})
         out[name] = d
     per = pd.concat(per_event, ignore_index=True)
-    per.to_csv(OUT / "per_event_post_cells.csv", index=False)
+    per.to_csv(OUT / "per_event_post_cells.csv", index=False, lineterminator="\n")
     return out, r
 
 
@@ -911,16 +911,16 @@ def main(argv=None):
     seg = load_segments()
     seg = seg[seg["route"].isin(set(routes.loc[~routes["express"], "route"]))].reset_index(drop=True)
     matches = match_segments(seg, lanes, rb)
-    matches.to_csv(OUT / "segment_matches.csv", index=False)
+    matches.to_csv(OUT / "segment_matches.csv", index=False, lineterminator="\n")
     ev = study.build_events(starts, "AB")
     flags = route_flags(routes, seg, matches, ev)
-    flags.to_csv(FLAGS_CSV, index=False)
+    flags.to_csv(FLAGS_CSV, index=False, lineterminator="\n")
     norm = normalisation_check(seg, lanes, rb)
-    norm.to_csv(OUT / "normalisation_check.csv", index=False)
+    norm.to_csv(OUT / "normalisation_check.csv", index=False, lineterminator="\n")
     rec = sbs_recall(match_segments(seg, lanes, rb, use_labels=False), lanes)
-    rec.to_csv(OUT / "sbs_lane_recall.csv", index=False)
+    rec.to_csv(OUT / "sbs_lane_recall.csv", index=False, lineterminator="\n")
     hc = hand_check_table(matches, flags)
-    hc.to_csv(OUT / "hand_check.csv", index=False)
+    hc.to_csv(OUT / "hand_check.csv", index=False, lineterminator="\n")
     print(f"{len(flags)} local routes; fixed-camera corridor {int(_true(flags['fixed_camera_corridor']).sum())}; "
           f"bus lane {int(_true(flags['bus_lane']).sum())}")
     if mode == "flags":

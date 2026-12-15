@@ -73,7 +73,7 @@ def test_stop_streets():
 
 def test_fixed_camera_list_is_docs_dates_section_6():
     """The hard-coded corridor list is the one in docs/DATES.md section 6 (asterisks dropped), borough by borough."""
-    text = (study.ROOT / "docs" / "DATES.md").read_text()
+    text = (study.ROOT / "docs" / "DATES.md").read_text(encoding="utf-8")
     block = text.split("**NYC DOT fixed (stationary) bus-lane cameras**", 1)[1].split("Consequence:", 1)[0]
     items = re.findall(r"^- (.+?)(?=^- |\Z)", block, flags=re.M | re.S)
     listed = {}

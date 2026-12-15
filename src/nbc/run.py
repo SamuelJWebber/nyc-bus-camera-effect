@@ -23,7 +23,7 @@ SPEC = study.ROOT / "SPEC.md"
 
 
 def frozen() -> bool:
-    return "Version: **v1" in SPEC.read_text()
+    return "Version: **v1" in SPEC.read_text(encoding="utf-8")
 
 
 def estimate(panel, routes, events, cfg: Config, control_rule="not_yet_treated_eventually", borough_match=True,
@@ -89,8 +89,8 @@ class Runner:
                           "summaries_logpoints": d, "summaries_pct": {k: as_pct(v) for k, v in d.items()},
                           "seconds": round(time.time() - t0, 1)}
         if save_curve:
-            res.att.to_csv(self.out / f"att_{name}.csv", index=False)
-            res.per_event.to_csv(self.out / f"per_event_{name}.csv", index=False)
+            res.att.to_csv(self.out / f"att_{name}.csv", index=False, lineterminator="\n")
+            res.per_event.to_csv(self.out / f"per_event_{name}.csv", index=False, lineterminator="\n")
         return res
 
     def save(self, extra=None):
@@ -100,8 +100,8 @@ class Runner:
                 "redesigns_used": self.redesigns}
         if extra:
             meta.update(extra)
-        self.starts.to_csv(self.out / "camera_starts.csv", index=False)
-        (self.out / "summary.json").write_text(json.dumps(study.to_jsonable(meta), indent=1))
+        self.starts.to_csv(self.out / "camera_starts.csv", index=False, lineterminator="\n")
+        (self.out / "summary.json").write_text(json.dumps(study.to_jsonable(meta), indent=1), encoding="utf-8")
 
 
 def overnight_events(ev):
@@ -138,7 +138,7 @@ def standard_battery(r: Runner, label: str, ev: pd.DataFrame, which: str):
         tw = estimator.twfe_static(p, r.routes, ev)
         r.log[f"{label}_naive_twfe_static"] = study.to_jsonable(tw)
         twe = estimator.twfe_event_study(p, r.routes, ev, e_min=r.cfg.e_min, e_max=r.cfg.e_max)
-        twe.to_csv(r.out / f"twfe_{label}.csv", index=False)
+        twe.to_csv(r.out / f"twfe_{label}.csv", index=False, lineterminator="\n")
     except Exception as exc:
         r.log[f"{label}_naive_twfe"] = {"error": repr(exc)}
     return res

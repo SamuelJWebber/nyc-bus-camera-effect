@@ -72,7 +72,7 @@ def placebo_in_space(r: Runner, ev: pd.DataFrame, n: int = N_PLACEBO, seed: int 
         fakes.append(float(res.summaries.set_index("window").loc["post", "estimate"]))
     fakes = np.array(fakes)
     fakes = fakes[np.isfinite(fakes)]
-    real = json.loads((study.RESULTS / "confirm" / "summary.json").read_text())["runs"]["AB_primary"]
+    real = json.loads((study.RESULTS / "confirm" / "summary.json").read_text(encoding="utf-8"))["runs"]["AB_primary"]
     real_post = real["summaries_logpoints"]["post"]
     return {
         "n_draws": int(len(fakes)),
@@ -162,12 +162,22 @@ def sensitivity(r: Runner) -> dict:
     sets = {"AB": study.build_events(r.starts, "AB"), "A": study.build_events(r.starts, "A"),
             "B": study.build_events(r.starts, "B"), "H": study.build_events(r.starts, "H")}
 
-    def est(ev, windows=None):
+    def est(ev, windows=None, anticipation=0):
         return estimator.estimate(p, r.routes, ev, e_min=cfg.e_min, e_max=cfg.e_max, min_controls=cfg.min_controls,
-                                  n_boot=cfg.n_boot, seed=cfg.seed, windows=windows or {"post": cfg.post_window})
+                                  anticipation=anticipation, n_boot=cfg.n_boot, seed=cfg.seed,
+                                  windows=windows or {"post": cfg.post_window})
     for k, ev in sets.items():
         res = est(ev)
         out[k] = {"pretrend": pretrend_sensitivity(res), "route_first_mean": route_first(res)}
+    for k, ants in (("AB", (3, 6, 12)), ("H", (3, 6))):
+        ca = {}
+        for ant in ants:
+            res = est(sets[k], anticipation=ant)
+            d = summary_pct(res, "post")
+            d["anticipation_months"] = ant
+            d["reading"] = _cls(d["est"], d["lo"], d["hi"])
+            ca[f"months_{ant}"] = d
+        out[k]["control_anticipation"] = ca
     h = sets["H"]
     res = est(h[h["route"] != "BX5"])
     out["H"]["without_BX5"] = summary_pct(res, "post")
@@ -276,7 +286,7 @@ def main():
     out = {"spec_note": "R10 and R11 were pre-listed in SPEC v1 section 12 but first run after the freeze."}
     # R11
     share = corridor_sharing(r.routes, r.starts)
-    share.to_csv(OUT / "corridor_sharing.csv", index=False)
+    share.to_csv(OUT / "corridor_sharing.csv", index=False, lineterminator="\n")
     sharers = set(share.loc[share["share_with_other_camera_routes"] >= STOP_SHARE, "route"])
     routes11 = r.routes.copy()
     routes11.loc[routes11["route"].isin(sharers), "eligible_control"] = False
@@ -290,11 +300,11 @@ def main():
     out["R10_placebo_in_space"] = placebo_in_space(r, ev)
     # citywide trend, SPEC section 11
     out["citywide_trend_AB"] = citywide_trend(r, ev)
-    ba = json.loads((study.RESULTS / "confirm" / "summary.json").read_text())["runs"]["AB_naive_before_after"]
+    ba = json.loads((study.RESULTS / "confirm" / "summary.json").read_text(encoding="utf-8"))["runs"]["AB_naive_before_after"]
     out["mta_style_before_after_AB_pct"] = round(pct(ba["estimate"]), 2)
     out["sensitivity_after_breaker_round1"] = sensitivity(r)
     out["power_placebo_step"] = power_placebo(r, ev)
-    (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(out), indent=1))
+    (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(out), indent=1), encoding="utf-8")
     print(json.dumps(study.to_jsonable({k: v for k, v in out.items()}), indent=1)[:4000])
 
 

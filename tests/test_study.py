@@ -142,3 +142,33 @@ def test_default_redesign_split_is_unconditional_and_no_jump_rule():
     routes = pd.DataFrame({"route": ["A", "C"], "borough": "Bx"})
     out = study.split_segments(panel, routes, Config(), [{"date": "2022-06-26", "routes": ["A"]}])
     assert out.attrs["cuts"] == {"A": ["2022-06-01"]}
+
+
+def test_control_anticipation_regression():
+    """Requiring controls >= k months from their own camera start drops near-start controls cleanly."""
+    from nbc import estimator
+    months = pd.date_range("2022-01-01", periods=15, freq="MS")
+    # T starts at 2022-07 (b=2022-06); C1..C3 start at 2022-11 (4 months after t=2022-07), C4..C6 start at 2023-03 (8 months after)
+    starts = {"T": "2022-07-01", "C1": "2022-11-01", "C2": "2022-11-01", "C3": "2022-11-01",
+              "C4": "2023-03-01", "C5": "2023-03-01", "C6": "2023-03-01"}
+    rows = [dict(route=r, month=m, borough="X", y=1.0, usable=True, segment=0) for r in starts for m in months]
+    panel = pd.DataFrame(rows)
+    routes = pd.DataFrame([dict(route=r, borough="X", first_camera_month=pd.Timestamp(s), eligible_control=True)
+                           for r, s in starts.items()])
+    ev = pd.DataFrame([dict(event_id="T|ACE", route="T", ref_month=pd.Timestamp("2022-06-01"),
+                            event_month=pd.Timestamp("2022-07-01"))])
+    r0 = estimator.estimate(panel, routes, ev, e_min=0, e_max=0, anticipation=0, n_boot=0)
+    r6 = estimator.estimate(panel, routes, ev, e_min=0, e_max=0, anticipation=6, n_boot=0)
+    assert len(r0.control_routes("T|ACE", 0)) == 6
+    assert set(r6.control_routes("T|ACE", 0)) == {"C4", "C5", "C6"}
+
+    robust_json = study.RESULTS / "robust" / "summary.json"
+    if robust_json.exists():
+        import json
+        d = json.loads(robust_json.read_text(encoding="utf-8"))
+        sens = d.get("sensitivity_after_breaker_round1") or {}
+        assert "control_anticipation" in sens["AB"] and "control_anticipation" in sens["H"]
+        assert set(sens["AB"]["control_anticipation"]) == {"months_3", "months_6", "months_12"}
+        assert set(sens["H"]["control_anticipation"]) == {"months_3", "months_6"}
+        h6 = sens["H"]["control_anticipation"]["months_6"]
+        assert h6["n_events_post"] == 8 and h6["reading"] == "cannot tell"

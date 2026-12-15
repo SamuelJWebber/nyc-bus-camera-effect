@@ -5,6 +5,8 @@ import csv
 import json
 import math
 import re
+import shutil
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -59,13 +61,13 @@ def built(tmp_path_factory):
         need(page.PATHS[k])
     out = tmp_path_factory.mktemp("dist") / "index.html"
     page.build(out)
-    return out.read_text()
+    return out.read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
 def verdict():
     need(page.PATHS["verdict"])
-    return json.loads(page.PATHS["verdict"].read_text())
+    return json.loads(page.PATHS["verdict"].read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -82,12 +84,12 @@ def paragraph(html: str, pid: str) -> str:
 
 
 def zero_n_months(path: Path) -> set[int]:
-    with open(path, newline="") as fh:
+    with open(path, newline="", encoding="utf-8") as fh:
         return {int(r["e"]) for r in csv.DictReader(fh) if int(float(r["n_events"] or 0)) == 0 or not r["att"]}
 
 
 def drawn_months(path: Path) -> list[int]:
-    with open(path, newline="") as fh:
+    with open(path, newline="", encoding="utf-8") as fh:
         return sorted(int(r["e"]) for r in csv.DictReader(fh) if int(float(r["n_events"] or 0)) > 0 and r["att"])
 
 
@@ -111,13 +113,28 @@ def test_held_out_line_matches_verdict_json(built, verdict):
     n_post = hv.get("n_events_with_post_estimates", hv.get("n_events_with_estimates"))
     assert f"{n_post} of {hv['n_events']} routes" in held
     agrees = bool(verdict["headline"]["held_out_agrees"])
-    assert ("do not agree" in held) == (not agrees) and ("agree" in held)
+    hword = str(verdict["headline"]["held_out_verdict"])
+    if agrees and hword == "no":
+        assert "routes that got cameras in 2025–26 show no gain over their first six months or so either" in held
+        assert "Set B" in held
+    else:
+        assert ("do not agree" in held) == (not agrees) and ("agree" in held)
     assert pct_str(h["est"]) in held and pct_str(h["lo"]) in held and pct_str(h["hi"]) in held
     few = sorted(int(e) for e, n in verdict["events_by_e"]["H"].items() if 0 <= int(e) <= 11 and 0 < n < page.FEW_ROUTES)
     if few:
         assert f"months {few[0]}–{few[-1]}" in held or f"months {few[0]}" in held
         n = verdict["events_by_e"]["H"][str(few[0])]
         assert f"rest on {n} route" in held
+    robust = json.loads(page.PATHS["robust_summary"].read_text(encoding="utf-8")) if page.PATHS["robust_summary"].exists() else {}
+    hsens = (robust.get("sensitivity_after_breaker_round1") or {}).get("H") or {}
+    p06 = hsens.get("post_e0_6") or {}
+    if p06:
+        assert pct_str(p06["est"]) in held
+    ca6 = (hsens.get("control_anticipation") or {}).get("months_6") or {}
+    if ca6:
+        assert pct_str(ca6["est"]) in held
+        assert "cannot tell" in held
+        assert f"{ca6['n_events_post']} routes" in held
 
 
 def test_fmt_pct():
@@ -199,7 +216,7 @@ def test_builds_without_optional_results(tmp_path, monkeypatch):
     for k in ("repeat_summary", "stretches_summary", "robust_summary"):
         monkeypatch.setitem(page.PATHS, k, tmp_path / "missing" / f"{k}.json")
     out = page.build(tmp_path / "index.html")
-    html = out.read_text()
+    html = out.read_text(encoding="utf-8")
     m = re.search(r'<section id="repeat".*?</section>', html, re.S)
     assert m and "Pending" in m.group(0)
     assert 'id="stretches"' not in html and 'id="robust"' not in html
@@ -211,10 +228,11 @@ def test_unknown_optional_layouts_do_not_break_the_page(tmp_path, monkeypatch):
         need(page.PATHS[k])
     odd = tmp_path / "odd.json"
     odd.write_text(json.dumps({"headline": "something", "x": {"summaries_logpoints": {"est": 0.01, "lo": 0, "hi": 0.02},
-                                                               "summaries_pct": {"est": 1.0, "lo": 0.0, "hi": 2.0}}}))
+                                                               "summaries_pct": {"est": 1.0, "lo": 0.0, "hi": 2.0}}}),
+                   encoding="utf-8")
     for k in ("repeat_summary", "stretches_summary", "robust_summary"):
         monkeypatch.setitem(page.PATHS, k, odd)
-    html = page.build(tmp_path / "index.html").read_text()
+    html = page.build(tmp_path / "index.html").read_text(encoding="utf-8")
     assert 'id="stretches"' in html and 'id="robust"' in html and 'id="repeat"' in html
     sec = re.search(r'<section id="robust".*?</section>', html, re.S).group(0)
     assert "logpoints" not in sec and "+1.0%" in sec
@@ -242,7 +260,7 @@ def test_no_signed_zero_anywhere(built):
 
 
 def test_route_counts_use_post_estimates(built):
-    summ = json.loads(page.PATHS["confirm_summary"].read_text())
+    summ = json.loads(page.PATHS["confirm_summary"].read_text(encoding="utf-8"))
     r1 = next(v for k, v in summ["runs"].items() if k.startswith("AB_R1_"))
     if "n_events_with_post_estimates" not in r1:
         pytest.skip("results predate n_events_with_post_estimates")
@@ -252,7 +270,7 @@ def test_route_counts_use_post_estimates(built):
 
 
 def test_sureness_block(built, verdict):
-    robust = json.loads(page.PATHS["robust_summary"].read_text()) if page.PATHS["robust_summary"].exists() else {}
+    robust = json.loads(page.PATHS["robust_summary"].read_text(encoding="utf-8")) if page.PATHS["robust_summary"].exists() else {}
     pt = (robust.get("sensitivity_after_breaker_round1") or {}).get("AB", {}).get("pretrend")
     if not pt:
         pytest.skip("no pre-trend sensitivity in results/robust/summary.json")
@@ -296,7 +314,7 @@ def test_set_a_note_gives_both_readings(built, verdict):
     assert pct_str(a["pre_e-12_-4_pct"]["est"]) in note and "not flat" in note
     # breaker round 2, finding 3: both readings shown, neither chosen
     assert "not a camera effect" not in note and "drift that was already there" not in note
-    robust = json.loads(page.PATHS["robust_summary"].read_text())
+    robust = json.loads(page.PATHS["robust_summary"].read_text(encoding="utf-8"))
     tr = robust["sensitivity_after_breaker_round1"]["A"]["pretrend"]["linear_trend_fit_e-12_to_-4"]
     assert pct_str(tr["est"]) in note and "does not settle" in note
 
@@ -325,8 +343,83 @@ def test_repeat_section_no_9pct_comparison_and_dot_measure(built):
     text = re.sub(r"<[^>]+>", " ", sec.group(0))
     # breaker round 2, finding 1: the 12-month share is not set against the 9%
     assert "against the MTA" not in text and "against the MTA’s" not in text
-    d = json.loads(page.PATHS["repeat_summary"].read_text())
+    d = json.loads(page.PATHS["repeat_summary"].read_text(encoding="utf-8"))
     y22 = next(y for y in d["fines_by_calendar_year"] if y["year"] == 2022)
     assert f"{100 * y22['share_2']:.1f}%" in text and "86% / 9% / 5%" in text
     # finding 4: the warnings-removed share sits beside the as-specified one
     assert f"{100 * d['repeat_12m_no_warnings']['overall']['share_repeat_12m']:.1f}%" in text
+
+
+# --------------------------------------------------------------------------------------------- P0-P2 upgrades
+
+def test_dist_matches_fresh_build(tmp_path):
+    need(page.DEFAULT_OUT)
+    out = page.build(tmp_path / "index.html").read_text(encoding="utf-8")
+    disk = page.DEFAULT_OUT.read_text(encoding="utf-8")
+    norm = lambda s: re.sub(r"Built \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", "Built TIMESTAMP", s)
+    assert norm(out) == norm(disk)
+
+
+def test_embedded_js_passes_node_check(built, tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    scripts = re.findall(r"<script(?![^>]*application/json)[^>]*>(.*?)</script>", built, re.S)
+    assert scripts, "no inline JS script found"
+    for idx, src in enumerate(scripts):
+        js_file = tmp_path / f"script_{idx}.js"
+        js_file.write_text(src, encoding="utf-8")
+        res = subprocess.run([node, "--check", str(js_file)], capture_output=True, text=True, encoding="utf-8")
+        assert res.returncode == 0, res.stderr
+
+
+def test_every_table_wrapped_in_tablewrap(built):
+    tables = re.findall(r"<table\b", built)
+    wrapped = re.findall(r'<div class="tablewrap scroll"><table\b', built)
+    assert tables and len(wrapped) == len(tables)
+
+
+def test_css_has_print_and_focus_visible(built):
+    css = "".join(re.findall(r"<style>(.*?)</style>", built, re.S))
+    assert "@media print" in css
+    assert "overflow:visible" in css
+    assert "break-inside:avoid" in css
+    assert ":focus-visible" in css
+    assert "overflow-wrap:anywhere" in css
+    assert "--s2:#c84b0d" in css and "--axis:#767676" in css and "--strip:#8c8c8c" in css
+    assert 'id="theme-toggle"' in built
+    assert 'id="export-csv"' in built and 'id="export-json"' in built
+
+
+def test_xss_escaping_in_optional_inputs(tmp_path, monkeypatch):
+    for k in ("verdict", "att_ab", "att_h"):
+        need(page.PATHS[k])
+    xss = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
+    rob = tmp_path / "robust.json"
+    rob.write_text(json.dumps({
+        "spec_note": xss,
+        "R10_placebo_in_space": {"n_draws": 10, "fake_post_pct_quantiles": {"0.025": -1.0, "0.5": 0.0, "0.975": 1.0},
+                                  "real_post_pct": 0.0, "permutation_p_two_sided": 0.9, "share_fake_outside_pm2pct": 0.0},
+        "R11": {"rule": xss, "waiting_routes_before": 10, "waiting_routes_after": 8,
+                "result": {"n_events": 24, "n_events_with_post_estimates": 23,
+                           "summaries_pct": {"post": {"est": -0.1, "lo": -0.9, "hi": 0.8}}}},
+        "sensitivity_after_breaker_round1": {
+            "AB": {"pretrend": {"none": {"est": 0.0, "lo": -0.8, "hi": 0.8, "reading": xss}}},
+            "H": {"without_XSS<script>": {"est": -0.1, "lo": -0.9, "hi": 0.7, "n_events_post": 10}},
+        },
+    }), encoding="utf-8")
+    monkeypatch.setitem(page.PATHS, "robust_summary", rob)
+    html = page.build(tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "<script>alert(1)</script>" not in html
+    assert "<img src=x" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+
+def test_limits_section_has_deterrence_and_dilution(built):
+    sec = re.search(r'<section id="limits".*?</section>', built, re.S)
+    assert sec
+    text = re.sub(r"<[^>]+>", " ", sec.group(0))
+    assert "Citywide deterrence" in text
+    assert "within-route dilution" in text
+    assert f"{MINUS}0.1%" in text and f"{MINUS}0.4%" in text
+    assert "+0.7%" in text and f"{MINUS}1.3% to +3.2%" in text and "no clear difference" in text

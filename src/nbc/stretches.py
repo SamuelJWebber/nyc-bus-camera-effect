@@ -142,7 +142,8 @@ def _blocked() -> Path | None:
 def _record_stop(url: str, status: int, text: str) -> None:
     STOP_FILE.parent.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    STOP_FILE.write_text(f"{now}\nHTTP {status} from data.ny.gov\nURL: {url}\nBody (first 500 chars):\n{text[:500]}\n")
+    STOP_FILE.write_text(f"{now}\nHTTP {status} from data.ny.gov\nURL: {url}\nBody (first 500 chars):\n{text[:500]}\n",
+                         encoding="utf-8")
 
 
 def http_get(url: str, params: dict | None = None, retries: int = 2, user_agent: str | None = None) -> bytes:
@@ -462,11 +463,11 @@ def _cached(path: Path, dataset: str, query: str, user_agent: str | None = None)
     rows = soql(dataset, query, user_agent=user_agent)
     path.parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
-    df.to_csv(path, index=False)
+    df.to_csv(path, index=False, lineterminator="\n")
     path.with_suffix(".json").write_text(json.dumps({
         "dataset": dataset, "query": query, "rows": len(df),
         "pulled_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "user_agent": user_agent or USER_AGENT}, indent=1))
+        "user_agent": user_agent or USER_AGENT}, indent=1), encoding="utf-8")
     return _read_cache(path)
 
 
@@ -1308,7 +1309,7 @@ def _switch_reading(ds: dict) -> str:
 
 def request_record(status: dict | None = None) -> dict:
     """What was fetched, from the cache sidecars (one per request group), and whether any stop was hit."""
-    side = [json.loads(p.read_text()) for p in sorted(CACHE.glob("*.json"))]
+    side = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(CACHE.glob("*.json"))]
     times = sorted(x["pulled_utc"] for x in side)
     by_ua: dict = {}
     for x in side:
@@ -1455,7 +1456,7 @@ def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
         "speed_weighting": "trip-weighted (bus_trip_count exists in both stretch datasets); plain means not used",
         "requests": request_record(status),
     }
-    pr.to_csv(OUT / "per_route.csv", index=False)
+    pr.to_csv(OUT / "per_route.csv", index=False, lineterminator="\n")
     cols_first = ["route", "set", "group_set", "direction", "from_id", "to_id", "from_name", "to_name", "miles",
                   "rd_min", "rd_max", "lat0", "lon0", "lat1", "lon1", "presence", "n_pre", "n_post", "y_pre", "y_post",
                   "delta", "delta_pre", "fines", "intensity", "log1p_intensity", "group", "fines_own_only",
@@ -1463,17 +1464,17 @@ def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
                   "group_dir_pooled", "group_median_intensity", "trips", "n_months", "key"]
     if len(ps):
         ps = ps[[c for c in cols_first if c in ps.columns] + [c for c in ps.columns if c not in cols_first]]
-    ps.to_csv(OUT / "per_stretch.csv", index=False)
+    ps.to_csv(OUT / "per_stretch.csv", index=False, lineterminator="\n")
     for name, (pv, _) in runs["frozen"].items():
-        pv.to_csv(OUT / f"per_route_check_{name}.csv", index=False)
-    pw.to_csv(OUT / "warning_selection" / "per_route.csv", index=False)
+        pv.to_csv(OUT / f"per_route_check_{name}.csv", index=False, lineterminator="\n")
+    pw.to_csv(OUT / "warning_selection" / "per_route.csv", index=False, lineterminator="\n")
     for name, (pv, _) in runs["warning_trip_mile"].items():
-        pv.to_csv(OUT / "warning_selection" / f"per_route_check_{name}.csv", index=False)
+        pv.to_csv(OUT / "warning_selection" / f"per_route_check_{name}.csv", index=False, lineterminator="\n")
     for sel in ("frozen_trip_mile", "warning_mile"):
-        base[sel][0].to_csv(OUT / "warning_selection" / f"per_route_selection_{sel}.csv", index=False)
-    rm.to_csv(OUT / "dataset_switch_route_months.csv", index=False)
+        base[sel][0].to_csv(OUT / "warning_selection" / f"per_route_selection_{sel}.csv", index=False, lineterminator="\n")
+    rm.to_csv(OUT / "dataset_switch_route_months.csv", index=False, lineterminator="\n")
     from nbc.study import to_jsonable
-    (OUT / "summary.json").write_text(json.dumps(to_jsonable(summary), indent=1))
+    (OUT / "summary.json").write_text(json.dumps(to_jsonable(summary), indent=1), encoding="utf-8")
     return summary
 
 

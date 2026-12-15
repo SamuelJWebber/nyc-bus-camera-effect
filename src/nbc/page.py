@@ -126,7 +126,7 @@ def range_words(rs: list[tuple[int, int]]) -> str:
 
 def load_json(path: Path):
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             return json.load(fh)
     except (OSError, ValueError):
         return None
@@ -163,7 +163,7 @@ def read_att(path: Path) -> dict[int, dict]:
     """e -> {gap, lo, hi, n, ctrl, is_base} in percent; only months with n_events > 0 and an estimate."""
     out: dict[int, dict] = {}
     try:
-        fh = open(path, newline="")
+        fh = open(path, newline="", encoding="utf-8")
     except OSError:
         return out
     with fh:
@@ -195,7 +195,7 @@ def reference_months(path: Path, att: dict[int, dict]) -> dict:
     flagged = [e for e, r in att.items() if r["is_base"]]
     info = {"base_e": flagged[0] if flagged else None, "counts": Counter(), "others": {}, "n": 0}
     try:
-        fh = open(path, newline="")
+        fh = open(path, newline="", encoding="utf-8")
     except OSError:
         return info
     seen: dict[str, int] = {}
@@ -415,7 +415,7 @@ def post_weights(path: Path, window=(0, 11)) -> dict:
     """Each route's implied weight in the first-year mean: cells e in window, weight 1/(12 * routes at e)."""
     cells: dict[int, set[str]] = {}
     try:
-        fh = open(path, newline="")
+        fh = open(path, newline="", encoding="utf-8")
     except OSError:
         return {}
     with fh:
@@ -443,7 +443,8 @@ def n_post(d: dict | None):
     return v if is_num(v) else d.get("n_events_with_estimates")
 
 
-def headline(verdict: dict, set_counts: dict, hw: dict | None = None) -> tuple[str, str, str]:
+def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
+             robust: dict | None = None) -> tuple[str, str, str]:
     v = verdict.get("verdict_set_A_plus_B", {}) or {}
     word = str(get(verdict, "headline", "verdict", default=v.get("verdict", "")) or "")
     post = v.get("post_e0_11_pct") or {}
@@ -462,12 +463,11 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None) -> tuple[s
               f'weekday speed moved <strong>{fmt_pct(est)}</strong> relative to same-borough routes still waiting '
               f'for cameras (95% interval {fmt_ci(lo, hi)}), {tail}.')
 
-    # held-out line
+    # held-out line (Red-Team Item 6: avoid unqualified "agree"; surface post_e0_6, thinning, control_anticipation, Set B pool overlap)
     hv = verdict.get("held_out_ACE_2025_26", {}) or {}
     hpost = hv.get("post_e0_11_pct") or {}
     agrees = get(verdict, "headline", "held_out_agrees")
     hword = str(get(verdict, "headline", "held_out_verdict", default=hv.get("verdict", "")) or "")
-    verb = "agree" if agrees else "do not agree"
     ev_h = get(verdict, "events_by_e", "H", default={}) or {}
     few = {}
     for k, n in ev_h.items():
@@ -477,23 +477,57 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None) -> tuple[s
             continue
         if 0 <= e <= 11 and is_num(n) and 0 < n < FEW_ROUTES:
             few[e] = int(n)
-    caveat = ""
+    caveat_parts = []
     if few:
         ns = sorted(set(few.values()))
         nword = (f"{ns[0]} route" + ("" if ns[0] == 1 else "s")) if len(ns) == 1 else f"{ns[0]}{NDASH}{ns[-1]} routes"
         names = sorted({rt for e in few for rt in (hw or {}).get("routes_at", {}).get(e, [])})
         if names:
             nword += f" ({', '.join(names)})"
-        caveat = (f" Caution: their months {range_words(ranges(list(few)))} after the first fine rest on "
-                  f"{esc(nword)}, yet count for {len(few)} of the 12 months in that average")
+        thin_bits = []
+        for te in (6, 7):
+            tn = ev_h.get(str(te))
+            if is_num(tn):
+                thin_bits.append(f"{fmt_int(tn)} at month {te}")
+        thin_txt = f" (thinning to {', '.join(thin_bits)}, and {esc(nword)} at months {range_words(ranges(list(few)))})" if thin_bits else ""
+        c0 = (f"Caution: their months {range_words(ranges(list(few)))} after the first fine rest on "
+              f"{esc(nword)}, yet count for {len(few)} of the 12 months in that average")
         weights = (hw or {}).get("weights") or {}
         if len(names) == 1 and names[0] in weights:
-            caveat += f", so {esc(names[0])} carries about {weights[names[0]] * 100:.0f}% of it"
-        caveat += " (other ways of averaging are below, with the separate sets)."
+            c0 += f", so {esc(names[0])} carries about {weights[names[0]] * 100:.0f}% of it"
+        c0 += f"{thin_txt}."
+        caveat_parts.append(c0)
+    hsens = get(robust, "sensitivity_after_breaker_round1", "H", default={}) or {}
+    p06 = hsens.get("post_e0_6")
+    if isinstance(p06, dict) and is_num(p06.get("est")):
+        m06 = [int(ev_h[str(e)]) for e in range(0, 7) if is_num(ev_h.get(str(e)))]
+        per_m = "5+ routes per month" if m06 and min(m06) >= 5 else f"{fmt_int(min(m06))}+ routes per month" if m06 else "more routes per month"
+        caveat_parts.append(
+            f"Over months 0{NDASH}6 ({per_m}), the estimate is {fmt_pct(p06.get('est'))} "
+            f"({fmt_ci(p06.get('lo'), p06.get('hi'))}).")
+    ca = hsens.get("control_anticipation") or {}
+    ca6 = ca.get("months_6")
+    if isinstance(ca6, dict) and is_num(ca6.get("est")):
+        ca_read = ca6.get("reading") or band_reading(ca6)
+        caveat_parts.append(
+            f"Requiring controls ≥ 6 months from their own cameras leaves {fmt_int(ca6.get('n_events_post'))} "
+            f"routes and gives {fmt_pct(ca6.get('est'))} ({fmt_ci(ca6.get('lo'), ca6.get('hi'))}, "
+            f"‘{esc(ca_read)}’).")
+    if agrees and hword == "no":
+        caveat_parts.append("Set B’s waiting-route controls also came from these routes’ pre-camera pool.")
+    if caveat_parts:
+        caveat_parts.append("(Other ways of averaging are below, with the separate sets.)")
+    caveat = (" " + " ".join(caveat_parts)) if caveat_parts else ""
     npost, nall = n_post(hv), hv.get("n_events")
-    held = (f'The held-out routes (cameras from 2025 and 2026, looked at only after the method was frozen) {verb}, '
-            f'on the {fmt_int(npost)} of {fmt_int(nall)} routes with up to 12 months after the first fine so far: '
-            f'{fmt_pct(hpost.get("est"))} (95% interval {fmt_ci(hpost.get("lo"), hpost.get("hi"))}), '
+    if agrees and hword == "no":
+        held_lead = (f"Held-out check: routes that got cameras in 2025{NDASH}26 show no gain over their first six "
+                     f"months or so either (looked at only after the method was frozen)")
+    else:
+        verb = "agree" if agrees else "do not agree"
+        held_lead = (f"The held-out routes (cameras from 2025 and 2026, looked at only after the method was frozen) "
+                     f"{verb}")
+    held = (f'{held_lead}, on the {fmt_int(npost)} of {fmt_int(nall)} routes with up to 12 months after the first '
+            f'fine so far: {fmt_pct(hpost.get("est"))} (95% interval {fmt_ci(hpost.get("lo"), hpost.get("hi"))}), '
             f'verdict ‘{esc(hword)}’.{caveat}')
 
     a, b = set_counts.get("A"), set_counts.get("B")
@@ -564,9 +598,9 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
         ncol = 5 if rule is not None else 4
         if not isinstance(d, dict) or not is_num(d.get("est")):
             return f'<tr><th scope="row">{label}</th><td colspan="{ncol}">not in the results</td></tr>'
-        rule_cell = f"<td>{rule}</td>" if rule is not None else ""
+        rule_cell = f"<td>{esc(rule)}</td>" if rule is not None else ""
         return (f'<tr><th scope="row">{label}</th><td class="num">{fmt_pct(d.get("est"))}</td>'
-                f'<td class="num">{fmt_ci(d.get("lo"), d.get("hi"))}</td><td class="num">{routes}</td>'
+                f'<td class="num">{fmt_ci(d.get("lo"), d.get("hi"))}</td><td class="num">{esc(routes)}</td>'
                 f'{rule_cell}{last_cell}</tr>')
 
     def band_cell(d):
@@ -630,16 +664,21 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
                  '<th scope="col">Routes</th><th scope="col">Rule</th><th scope="col">Result</th></tr></thead>')
     head_other = ('<thead><tr><th scope="col">Cut</th><th scope="col">Estimate</th><th scope="col">95% interval</th>'
                   f'<th scope="col">Routes</th><th scope="col">Inside ±{BAND:.0f}%?</th></tr></thead>')
+    fbar = ('<div class="filter-bar no-print"><label for="checks-filter" class="small">Filter checks:</label>'
+            '<input type="search" id="checks-filter" class="filter-input" '
+            'placeholder="e.g. R1, peak, placebo…" aria-label="Filter checks tables">'
+            '<span id="checks-count" class="small" aria-live="polite"></span></div>')
     return (
         '<section id="checks" aria-labelledby="h-checks"><h2 id="h-checks">Checks</h2>'
         '<p>All on the verdict set, first year of fines (months 0–11) unless stated; percent change in weekday '
         'speed against waiting routes. “Routes” counts camera routes with at least one month after the (real or '
         'fake) first fine.</p>'
-        f'<div class="scroll"><table class="checks">{head_main}<tbody>{"".join(main)}</tbody></table></div>'
+        f'{fbar}'
+        f'<div class="tablewrap scroll"><table class="checks">{head_main}<tbody>{"".join(main)}</tbody></table></div>'
         '<h3>Other cuts of the same question</h3>'
         f'<p>These have no pass rule. The last column says whether the interval stays inside the brief’s '
         f'±{BAND:.0f}% band, that is, whether the cut on its own would also say ‘no’.</p>'
-        f'<div class="scroll"><table class="checks">{head_other}<tbody>{"".join(other)}</tbody></table></div>'
+        f'<div class="tablewrap scroll"><table class="checks">{head_other}<tbody>{"".join(other)}</tbody></table></div>'
         '</section>')
 
 
@@ -702,8 +741,15 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
     wo_key = next((k for k in sens if k.startswith("without_")), "")
     if wo:
         names = [t for t in wo_key.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
-        tr(f"Without {' and '.join(names) or 'the barely-enforced routes'}, which drew almost no fines "
+        tr(f"Without {esc(' and '.join(names)) or 'the barely-enforced routes'}, which drew almost no fines "
            f"({fmt_int(wo.get('n_events_post'))} routes)", wo)
+    ca = sens.get("control_anticipation") or {}
+    if isinstance(ca, dict):
+        for ck, cv in ca.items():
+            if isinstance(cv, dict) and is_num(cv.get("est")):
+                ant = cv.get("anticipation_months") or ck.split("_")[-1]
+                tr(f"Controls ≥ {esc(ant)} months from their own cameras ({fmt_int(cv.get('n_events_post'))} routes)",
+                   cv)
     r10 = get(robust, "R10_placebo_in_space")
     if isinstance(r10, dict):
         q = r10.get("fake_post_pct_quantiles") or {}
@@ -743,16 +789,16 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
             f"allowing for the before-period, and the other checks below, keep the ‘no’.</p>")
     src = "Source: <code>results/robust/summary.json</code>"
     if power:
-        prow = "".join(f'<tr><th scope="row">{_step_label(p["step"])}</th><td class="num">{p["yes"]:.0%}</td>'
+        prow = "".join(f'<tr><th scope="row">{esc(_step_label(p["step"]))}</th><td class="num">{p["yes"]:.0%}</td>'
                        f'<td class="num">{p["cannot"]:.0%}</td><td class="num">{p["no"]:.0%}</td></tr>' for p in power)
-        paras.append('<div class="scroll"><table class="power"><thead><tr><th scope="col">Made-up true effect</th>'
+        paras.append('<div class="tablewrap scroll"><table class="power"><thead><tr><th scope="col">Made-up true effect</th>'
                      '<th scope="col">Reads ‘yes’</th><th scope="col">‘Cannot tell’</th><th scope="col">‘No’</th>'
                      f'</tr></thead><tbody>{prow}</tbody></table></div>')
         src += (" (power: <code>power_placebo_step</code>; the before-period test is applied to each set, the two "
                 "placebos are assumed to pass, so ‘yes’ is an upper bound)")
     return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
             + "".join(paras)
-            + '<div class="scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
+            + '<div class="tablewrap scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
               'First year of fines</th><th scope="col">Reading</th></tr></thead>'
             + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings use the brief’s '
               f'±{BAND:.0f}% rule on the interval.</p></section>')
@@ -763,11 +809,12 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
     hv = verdict.get("held_out_ACE_2025_26", {}) or {}
     rows = []
 
-    def tr(label, d, n):
+    def tr(label, d, n, reading=None):
         if isinstance(d, dict) and is_num(d.get("est")):
-            rows.append(f'<tr><th scope="row">{label}</th><td class="num">{fmt_int(n)}</td>'
+            r_txt = reading or d.get("reading") or band_reading(d)
+            rows.append(f'<tr><th scope="row">{esc(label)}</th><td class="num">{fmt_int(n)}</td>'
                         f'<td class="num">{fmt_pct(d["est"])}<br><span class="ci">{fmt_ci(d.get("lo"), d.get("hi"))}'
-                        f'</span></td><td>{esc(band_reading(d))}</td></tr>')
+                        f'</span></td><td>{esc(r_txt)}</td></tr>')
 
     tr("As in the headline (months 0–11)", hv.get("post_e0_11_pct"), n_post(hv))
     rf = sens.get("route_first_mean")
@@ -777,13 +824,27 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
             names = [t for t in k.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
             tr(f"Without {' and '.join(names) or k}", x, x.get("n_events_post"))
     p06 = sens.get("post_e0_6")
-    tr("Months 0–6 only (more routes per month)", p06, get(p06, "n_events_post"))
+    tr("Months 0–6 only (5+ routes per month)", p06, get(p06, "n_events_post"))
+    ca = sens.get("control_anticipation") or {}
+    if isinstance(ca, dict):
+        for ck, cv in ca.items():
+            if isinstance(cv, dict) and is_num(cv.get("est")):
+                ant = cv.get("anticipation_months") or ck.split("_")[-1]
+                tr(f"Controls ≥ {ant} months from own cameras", cv, cv.get("n_events_post"),
+                   cv.get("reading"))
     if len(rows) < 2:
         return ""
+    ev_h = get(verdict, "events_by_e", "H", default={}) or {}
+    thin_note = ""
+    if is_num(ev_h.get("6")) and is_num(ev_h.get("7")):
+        thin_note = (f" Route counts thin from {fmt_int(ev_h.get('0'))} at month 0 to {fmt_int(ev_h.get('6'))} at "
+                     f"month 6, {fmt_int(ev_h.get('7'))} at month 7, and 1 (BX5) at months 8–11.")
     return ('<h3>The held-out set, averaged other ways</h3>'
-            '<div class="scroll"><table class="naive"><thead><tr><th scope="col">Held-out first year</th>'
+            '<div class="tablewrap scroll"><table class="naive"><thead><tr><th scope="col">Held-out first year</th>'
             '<th scope="col">Routes</th><th scope="col">Estimate</th><th scope="col">Reading</th></tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table></div>')
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            f'<p class="small">Set B’s waiting-route controls also drew on these 2025–26 routes’ pre-camera pool, '
+            f'so the two sets are not independent.{thin_note}</p>')
 
 
 SET_LABELS = [
@@ -883,7 +944,7 @@ def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> st
         '<section id="sets" aria-labelledby="h-sets"><h2 id="h-sets">The separate sets</h2>'
         '<p>First year of fines and before-period: percent change against waiting routes, 95% interval underneath. '
         'Verdicts use the brief’s rule.</p>'
-        '<div class="scroll"><table class="sets"><thead><tr><th scope="col">Set</th><th scope="col">Routes with '
+        '<div class="tablewrap scroll"><table class="sets"><thead><tr><th scope="col">Set</th><th scope="col">Routes with '
         'months after the first fine</th><th scope="col">First year (months 0–11)</th><th scope="col">Before (months '
         f'{MINUS}12 to {MINUS}4)</th><th scope="col">Placebo: 12 months early</th><th scope="col">Placebo: '
         '1–5 a.m.</th><th scope="col">Verdict</th></tr></thead>'
@@ -952,7 +1013,7 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
         f'{fmt_pct(d_ba)}, close to the MTA’s figure; set against routes still waiting for cameras, the same '
         f'routes show {fmt_pct(dpost.get("est"))}. On the verdict set the before/after is already {fmt_pct(ab_ba)}, '
         f'and against waiting routes nothing is left ({fmt_pct(vpost.get("est"))}).{trend_txt}{tw_txt}</p>'
-        '<div class="scroll"><table class="naive"><thead><tr><th scope="col">Method</th><th scope="col">Routes</th>'
+        '<div class="tablewrap scroll"><table class="naive"><thead><tr><th scope="col">Method</th><th scope="col">Routes</th>'
         f'<th scope="col">First year of fines</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
         '<p class="small">Before/after = mean log weekday speed in months 0–11 minus months '
         f'{MINUS}15 to {MINUS}4, no comparison routes.'
@@ -1032,7 +1093,7 @@ def _repeat_body(d: dict) -> str:
                      f'{fmt_share(y22.get("share_3plus"))}: the same. As more routes got cameras the twice-or-more '
                      f'share grew. The 12-month figure above follows each vehicle for a full year from its first '
                      f'fine, so it is higher and not comparable.</p>')
-        cal_html = (intro + '<div class="scroll"><table class="repeat"><thead><tr><th scope="col">Calendar year'
+        cal_html = (intro + '<div class="tablewrap scroll"><table class="repeat"><thead><tr><th scope="col">Calendar year'
                     '</th><th scope="col">Vehicles fined</th><th scope="col">Once</th><th scope="col">Exactly twice'
                     '</th><th scope="col">Three or more</th><th scope="col">NYC DOT’s report</th></tr></thead>'
                     f'<tbody>{"".join(rows)}</tbody></table></div>')
@@ -1053,7 +1114,7 @@ def _repeat_body(d: dict) -> str:
                           f'<td class="num">{fmt_share(w.get("share_repeat_12m")) if w else "—"}</td></tr>')
     table = ""
     if groups:
-        table = ('<div class="scroll"><table class="repeat"><thead><tr><th scope="col">Group</th><th scope="col">'
+        table = ('<div class="tablewrap scroll"><table class="repeat"><thead><tr><th scope="col">Group</th><th scope="col">'
                  'Vehicles in base</th><th scope="col">Fined again within 12 months</th><th scope="col">Warnings '
                  f'left out</th></tr></thead><tbody>{"".join(groups)}</tbody></table></div>')
     variants = [v for v in (r.get("variants") or []) if isinstance(v, dict) and is_num(v.get("share"))]
@@ -1108,7 +1169,7 @@ def optional_section(path: Path, sid: str, title: str) -> str:
     if found:
         rows = "".join(f'<tr><th scope="row">{esc(p)}</th><td class="num">{val(p, x["est"])}</td>'
                        f'<td class="num">{val(p, x["lo"])} to {val(p, x["hi"])}</td></tr>' for p, x in found)
-        parts.append('<div class="scroll"><table><thead><tr><th scope="col">Result (as named in the file)</th>'
+        parts.append('<div class="tablewrap scroll"><table><thead><tr><th scope="col">Result (as named in the file)</th>'
                      '<th scope="col">Estimate</th><th scope="col">95% interval</th></tr></thead>'
                      f"<tbody>{rows}</tbody></table></div>")
     if not parts:
@@ -1151,7 +1212,7 @@ def stretch_path_change_note(d: dict) -> str:
     """Which route the primary stretch result rests on (a path-changed stretch), and the figure without them."""
     route, gap = None, None
     try:
-        with open(PATHS["stretches_per_route"], newline="") as fh:
+        with open(PATHS["stretches_per_route"], newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r.get("group") != "primary" or not r.get("D_w_pct"):
                     continue
@@ -1164,7 +1225,7 @@ def stretch_path_change_note(d: dict) -> str:
     dropped = _pct3(get(d, "checks_primary", "path_change_stretches_dropped", "headline_D_mile_weighted"))
     readme = ""
     try:
-        readme = PATHS["stretches_readme"].read_text()
+        readme = PATHS["stretches_readme"].read_text(encoding="utf-8")
     except OSError:
         pass
     if dropped is None and readme:
@@ -1261,7 +1322,7 @@ def stretches_section(path: Path) -> str:
                         f'<td class="num">{fmt_int(get(v, "n_routes"))}</td><td class="num">{fmt_pct(x["est"])}'
                         f'<br><span class="ci">{fmt_ci(x["lo"], x["hi"])}</span></td>{wcell}</tr>')
     if rows:
-        paras.append('<div class="scroll"><table class="naive"><thead><tr><th scope="col">Check</th>'
+        paras.append('<div class="tablewrap scroll"><table class="naive"><thead><tr><th scope="col">Check</th>'
                      '<th scope="col">Set</th><th scope="col">Routes</th><th scope="col">Busy minus other stretches, '
                      'picked by first-year fines</th><th scope="col">Picked by warning notices</th></tr></thead>'
                      f'<tbody>{"".join(rows)}</tbody></table></div>'
@@ -1370,7 +1431,8 @@ def other_enforcement_parts(corr: dict | None, queens: dict | None) -> list[str]
     return parts
 
 
-def limits_section(confirm: dict, ref: dict) -> str:
+def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
+                   stretches: dict | None = None) -> str:
     cbd = get(confirm, "config", "cbd_share_threshold")
     cbd_txt = f"{fmt_share(cbd, 0)} or more" if is_num(cbd) else "a share"
     none_txt = ""
@@ -1380,6 +1442,23 @@ def limits_section(confirm: dict, ref: dict) -> str:
         if "S46" in ref["no_estimate"]:
             none_txt += (" in any run (S46\u2019s last month before cameras falls inside the fare-free bus pilot, and no "
                          "comparison crosses the pilot\u2019s end)")
+    ba_raw = get(confirm, "runs", "AB_naive_before_after", "estimate")
+    ba_pct = get(robust, "mta_style_before_after_AB_pct")
+    if not is_num(ba_pct) and is_num(ba_raw):
+        ba_pct = pct_from_log(ba_raw)
+    cw_pct = get(robust, "citywide_trend_AB", "citywide_trend_pct")
+    deter_extra = ""
+    if is_num(ba_pct) and is_num(cw_pct):
+        deter_extra = (f" Over the verdict set’s windows, before/after weekday speed changed {fmt_pct(ba_pct)} on "
+                       f"camera routes vs {fmt_pct(cw_pct)} on never-camera routes — neither group sped up, so "
+                       f"citywide deterrence could only be hidden if offset by a matching citywide slowdown.")
+    pw = _pct3(get(stretches, "primary_warning_selection", "headline_D_mile_weighted"))
+    dilution_extra = ""
+    if pw:
+        dilution_extra = (f" Under warning-month selection (ranking stretches by warning notices per bus trip-mile "
+                          f"before fines began), high-violation stretches changed {fmt_pct(pw['est'])} "
+                          f"({fmt_ci(pw['lo'], pw['hi'])}, {esc(_direction(pw))}) relative to other stretches on "
+                          f"the same route.")
     items = [
         "<strong>Cameras often came with new bus lanes.</strong> NYC DOT says it brings cameras “as soon as "
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
@@ -1387,8 +1466,12 @@ def limits_section(confirm: dict, ref: dict) -> str:
         "<strong>Waiting routes were not unenforced.</strong> Many of them already ran on streets with DOT’s fixed "
         "bus-lane cameras. What is measured is “bus-mounted cameras added”, not “enforcement begins”. Dropping "
         "those routes as comparisons does not change the answer (above).",
-        "<strong>A blunt measure.</strong> A route’s monthly average weekday speed, end to end, may hide a real "
-        "effect on the stretches where cars actually block the bus.",
+        "<strong>Citywide deterrence or shared drivers across camera and waiting routes.</strong> If cameras deter "
+        "blocking beyond camera corridors, or if shared citywide drivers move camera and waiting routes together, "
+        f"comparing against waiting routes cancels any common shift.{deter_extra}",
+        "<strong>A blunt measure (within-route dilution).</strong> A route’s monthly average weekday speed, end to "
+        "end, may dilute a real effect on the stretches where cars actually block the bus, though stretch-level "
+        f"checks show no gain either.{dilution_extra}",
         f"<strong>Staten Island</strong> has too few waiting routes to compare against{none_txt}.",
         f"<strong>Congestion pricing.</strong> Routes with {cbd_txt} of their mileage inside the Manhattan toll zone "
         "are not used from January 2025, as camera routes or as comparisons.",
@@ -1432,22 +1515,36 @@ def footer(manifest, spec_text: str) -> str:
 # --------------------------------------------------------------------------------------------- the page
 
 CSS = """
-:root{color-scheme:light;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
---zone:#f0f0f0;--strip:#c2c2c2;--s1:#257de0;--s2:#f47230;--border:rgba(11,11,11,.10);--tipbg:#ffffff;
---band-op:.16}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
---grid:#303030;--axis:#474747;--zone:#242424;--strip:#5a5a5a;--s1:#338ced;--s2:#e76624;
---border:rgba(255,255,255,.12);--tipbg:#222222;--band-op:.24}}
+:root{color-scheme:light;--surface:#ffffff;--ink:#191919;--ink2:#595959;--grid:#e7e7e7;--axis:#767676;
+--zone:#f0f0f0;--strip:#8c8c8c;--s1:#257de0;--s2:#c84b0d;--border:rgba(11,11,11,.14);--tipbg:#ffffff;
+--band-op:.16;--ctrl-bg:#f7f7f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--surface:#191919;--ink:#efefef;--ink2:#a6a6a6;
+--grid:#333333;--axis:#787878;--zone:#242424;--strip:#6e6e6e;--s1:#4da1f7;--s2:#f0783c;
+--border:rgba(255,255,255,.16);--tipbg:#222222;--band-op:.24;--ctrl-bg:#242424}}
+:root[data-theme="dark"]{color-scheme:dark;--surface:#191919;--ink:#efefef;--ink2:#a6a6a6;
+--grid:#333333;--axis:#787878;--zone:#242424;--strip:#6e6e6e;--s1:#4da1f7;--s2:#f0783c;
+--border:rgba(255,255,255,.16);--tipbg:#222222;--band-op:.24;--ctrl-bg:#242424}
 *{box-sizing:border-box}
+*:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
 [hidden]{display:none!important}
+html,body{max-width:100%;overflow-x:clip}
 body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,
 "Helvetica Neue",Arial,sans-serif}
 main{max-width:960px;margin:0 auto;padding:24px 20px 40px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:4px}
+.btn{appearance:none;background:var(--ctrl-bg);color:var(--ink);border:1px solid var(--border);border-radius:6px;
+padding:5px 10px;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer}
+.btn:hover{border-color:var(--axis)}
+.controls-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.filter-input{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;
+padding:4px 8px;font:inherit;font-size:.88rem;min-width:180px;max-width:100%}
 h1{font-size:1.6rem;line-height:1.25;margin:.2em 0 .5em;font-weight:650}
 h2{font-size:1.2rem;margin:2em 0 .5em;font-weight:650}
 h3{font-size:1rem;margin:1.5em 0 .4em}
 p{margin:.5em 0}
-a{color:inherit}
+a{color:inherit;overflow-wrap:anywhere}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
 .kicker{color:var(--ink2);font-size:.9rem;margin:0}
 .answer{font-size:1.2rem;line-height:1.45;margin:.4em 0 .6em}
 .verdict-word{font-size:1.5rem}
@@ -1464,7 +1561,7 @@ color:var(--ink2)}
 .kb{background:var(--s1);opacity:var(--band-op)}
 .kz{background:var(--zone);outline:1px solid var(--grid)}
 .legend label{cursor:pointer;color:var(--ink)}
-.chart-wrap{position:relative}
+.chart-wrap{position:relative;max-width:100%}
 svg.chart{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
 svg.chart:focus{outline:2px solid var(--s1);outline-offset:4px}
 svg.chart:focus:not(:focus-visible){outline:none}
@@ -1503,7 +1600,7 @@ font-size:.85rem;line-height:1.35;min-width:200px;max-width:270px}
 .caption{color:var(--ink2);font-size:.9rem;margin:6px 0}
 details{margin:10px 0}
 summary{cursor:pointer;color:var(--ink);font-size:.95rem}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap,.scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
 thead th{color:var(--ink2);font-weight:600;border-bottom:1px solid var(--axis)}
@@ -1519,25 +1616,60 @@ tbody th{font-weight:normal}
 .warn-note{border-left:3px solid var(--axis);padding-left:10px}
 .pending{color:var(--ink2);font-style:italic}
 footer{margin-top:3em;border-top:1px solid var(--grid);padding-top:1em}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:619px){main{padding:16px 14px 32px}h1{font-size:1.35rem}.answer{font-size:1.08rem}
-.verdict-word{font-size:1.3rem}table{font-size:.85rem}th,td{padding:5px 6px}}
+.verdict-word{font-size:1.3rem}table{font-size:.85rem}th,td{padding:5px 6px}
+.filter-input{min-width:0;width:100%}}
 @media (max-width:619px){.tip{position:static;max-width:none;min-width:0;box-shadow:none;margin:2px 0 6px;
 min-height:6.4em}
 table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 table.stack,table.stack tbody,table.stack tr{display:block;width:100%}
 table.stack tr{border-bottom:1px solid var(--grid);padding:8px 0}
 table.stack th[scope=row]{display:block;border:0;padding:0 0 4px;font-weight:600}
-table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border:0;padding:2px 0}
+table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border:0;padding:2px 0;min-width:0}
+table.stack td.num{white-space:normal}
 table.stack td::before{content:attr(data-label);color:var(--ink2);flex:0 1 45%}
-table.stack td .cv{text-align:right;white-space:normal}
+table.stack td .cv{text-align:right;white-space:normal;overflow-wrap:anywhere}
 table.months th[scope=row]{white-space:nowrap}}
 @media (forced-colors:active){.chart .band{fill:CanvasText;opacity:.15}.chart .line-ab,.chart .line-h{stroke:CanvasText}}
+@media print{
+:root,:root[data-theme="dark"]{color-scheme:light;--surface:#ffffff;--ink:#191919;--ink2:#4a4a4a;
+--grid:#dddddd;--axis:#767676;--zone:#f0f0f0;--strip:#8c8c8c;--s1:#257de0;--s2:#c84b0d;
+--border:rgba(11,11,11,.15);--tipbg:#ffffff;--band-op:.16;--ctrl-bg:#ffffff}
+body{background:#ffffff;color:#191919}
+.no-print,.legend input,.filter-bar,.tip,#theme-toggle,#export-csv,#export-json{display:none!important}
+.tablewrap{overflow:visible!important}
+figure,table,tr{break-inside:avoid;page-break-inside:avoid}
+}
 """
 
 JS = r"""
 (function(){
+  var root=document.documentElement, themeBtn=document.getElementById('theme-toggle');
+  var mql=window.matchMedia?window.matchMedia('(prefers-color-scheme:dark)'):null;
+  function sysTheme(){return mql&&mql.matches?'dark':'light';}
+  function savedTheme(){try{return localStorage.getItem('nbc-theme');}catch(_){return null;}}
+  function applyTheme(t,persist){
+    if(t==='dark'||t==='light'){root.setAttribute('data-theme',t);}
+    else{t=sysTheme();root.removeAttribute('data-theme');}
+    if(themeBtn){
+      var dark=t==='dark';
+      themeBtn.setAttribute('aria-pressed',dark?'true':'false');
+      themeBtn.textContent=dark?'Light theme':'Dark theme';
+    }
+    if(persist){try{localStorage.setItem('nbc-theme',t);}catch(_){}}
+  }
+  applyTheme(savedTheme(),false);
+  if(themeBtn){
+    themeBtn.addEventListener('click',function(){
+      var cur=root.getAttribute('data-theme')||sysTheme();
+      applyTheme(cur==='dark'?'light':'dark',true);
+    });
+  }
+  if(mql&&mql.addEventListener){
+    mql.addEventListener('change',function(){if(!savedTheme()) applyTheme(null,false);});
+  }
+
   var el=document.getElementById('chart-data'); if(!el) return;
   var D=JSON.parse(el.textContent), rows={}, showH=false;
   D.rows.forEach(function(r){rows[r.e]=r;});
@@ -1591,9 +1723,16 @@ JS = r"""
       render(e); tip.hidden=false; active=function(){show(e);};
       if(narrow.matches) return;
       var b=svg.getBoundingClientRect(), w=wrap.getBoundingClientRect(), s=scale();
-      var px=b.left-w.left+x*s, tw=tip.offsetWidth;
-      var left=px+14; if(left+tw>w.width) left=px-14-tw; if(left<0) left=Math.max(0,Math.min(w.width-tw,px-tw/2));
-      tip.style.left=left+'px'; tip.style.top=(b.top-w.top+mt*s+6)+'px';
+      var tw=tip.offsetWidth, th=tip.offsetHeight;
+      var minLeft=Math.max(0,8-w.left), maxLeft=Math.min(w.width-tw,window.innerWidth-w.left-tw-8);
+      if(maxLeft<minLeft) maxLeft=minLeft;
+      var px=b.left-w.left+x*s, left=px+14;
+      if(left>maxLeft) left=px-14-tw;
+      left=Math.max(minLeft,Math.min(maxLeft,left));
+      var minTop=Math.max(0,8-w.top), maxTop=Math.min(Math.max(0,w.height-th),window.innerHeight-w.top-th-8);
+      if(maxTop<minTop) maxTop=minTop;
+      var top=Math.max(minTop,Math.min(maxTop,b.top-w.top+mt*s+6));
+      tip.style.left=left+'px'; tip.style.top=top+'px';
     }
     function hide(){cur=null;xh.setAttribute('visibility','hidden');hla.setAttribute('visibility','hidden');
       hlh.setAttribute('visibility','hidden');active=null;idle();}
@@ -1618,6 +1757,56 @@ JS = r"""
   });}
   if(narrow.addEventListener) narrow.addEventListener('change',idle);
   idle();
+
+  function csvSafe(v){
+    if(v==null) return '';
+    var s=String(v);
+    if(/^[=+\-@\t\r]/.test(s)) s="'"+s;
+    if(/[",\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function downloadBlob(name,text,mime){
+    var blob=new Blob([text],{type:mime});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }
+  var expJson=document.getElementById('export-json'), expCsv=document.getElementById('export-csv');
+  if(expJson){expJson.addEventListener('click',function(){
+    downloadBlob('nyc-bus-cameras-monthly.json',JSON.stringify(D.rows,null,2),'application/json;charset=utf-8');
+  });}
+  if(expCsv){expCsv.addEventListener('click',function(){
+    var hdr=['e','ab_gap_pct','ab_lo_pct','ab_hi_pct','ab_n_routes','ab_mean_controls','h_gap_pct','h_lo_pct','h_hi_pct','h_n_routes'];
+    var out=[hdr.join(',')];
+    D.rows.forEach(function(r){
+      var a=r.ab||{}, h=r.h||{};
+      out.push([r.e,a.gap,a.lo,a.hi,a.n,a.ctrl,h.gap,h.lo,h.hi,h.n].map(csvSafe).join(','));
+    });
+    downloadBlob('nyc-bus-cameras-monthly.csv',out.join('\r\n')+'\r\n','text/csv;charset=utf-8');
+  });}
+
+  function bindFilter(inputId,tableSel,countId){
+    var inp=document.getElementById(inputId), cnt=document.getElementById(countId);
+    if(!inp) return;
+    var tables=document.querySelectorAll(tableSel);
+    function update(){
+      var q=inp.value.trim().toLowerCase(), shown=0, total=0;
+      tables.forEach(function(tb){
+        tb.querySelectorAll('tbody tr').forEach(function(tr){
+          total+=1;
+          var ok=!q||tr.textContent.toLowerCase().indexOf(q)!==-1;
+          tr.hidden=!ok;
+          if(ok) shown+=1;
+        });
+      });
+      if(cnt) cnt.textContent=q?(shown+' of '+total+' rows'):(total+' rows');
+    }
+    inp.addEventListener('input',update);
+    update();
+  }
+  bindFilter('checks-filter','#checks table.checks','checks-count');
+  bindFilter('month-filter','table.months','months-count');
 })();
 """
 
@@ -1664,14 +1853,18 @@ def table_view(ab: dict, h: dict, ref: dict) -> str:
             cells += ['<td colspan="3">—</td>']
         rows.append("<tr>" + "".join(cells) + "</tr>")
     return (
-        '<details><summary>Table: every month behind the chart</summary><div class="scroll"><table class="months">'
+        '<details><summary>Table: every month behind the chart</summary>'
+        '<div class="filter-bar no-print"><label for="month-filter" class="small">Filter months:</label>'
+        '<input type="search" id="month-filter" class="filter-input" placeholder="e.g. +0, reference, −12…" '
+        'aria-label="Filter monthly table"><span id="months-count" class="small" aria-live="polite"></span></div>'
+        '<div class="tablewrap scroll"><table class="months">'
         '<thead><tr><th scope="col">Month from first fine</th><th scope="col">Gap, verdict set</th>'
         '<th scope="col">95% interval</th><th scope="col">Camera routes</th><th scope="col">Waiting routes (mean)</th>'
         '<th scope="col">Gap, held-out</th><th scope="col">95% interval</th><th scope="col">Held-out routes</th>'
         f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div></details>')
 
 
-_TABLE = re.compile(r'<table class="(checks|sets|naive|repeat|sure)">(.*?)</table>', re.S)
+_TABLE = re.compile(r'<table class="(checks|sets|naive|repeat|sure|power)">(.*?)</table>', re.S)
 _CELL = re.compile(r"<(th|td)([^>]*)>(.*?)</\1>", re.S)
 
 
@@ -1713,9 +1906,11 @@ def build_html() -> tuple[str, list[str]]:
     robust = robust if isinstance(robust, dict) else None
     manifest = load_json(PATHS["manifest"]) or {}
     try:
-        spec_text = PATHS["spec"].read_text()
+        spec_text = PATHS["spec"].read_text(encoding="utf-8")
     except OSError:
         spec_text = ""
+    stretches = load_json(PATHS["stretches_summary"])
+    stretches = stretches if isinstance(stretches, dict) else None
     ab = read_att(PATHS["att_ab"])
     h = read_att(PATHS["att_h"])
     ref = reference_months(PATHS["per_event_ab"], ab)
@@ -1724,7 +1919,7 @@ def build_html() -> tuple[str, list[str]]:
     set_counts = {"A": get(verdict, "set_A_ABLE_2022_23", "n_events"),
                   "B": get(verdict, "set_B_ACE_2024_new_routes", "n_events")}
     hw = post_weights(PATHS["per_event_h"])
-    answer, held, who = headline(verdict, set_counts, hw)
+    answer, held, who = headline(verdict, set_counts, hw, robust)
 
     ydom = y_domain(ab, h)
     desc = chart_desc(ab, verdict)
@@ -1784,7 +1979,10 @@ def build_html() -> tuple[str, list[str]]:
 <body>
 <main>
 <header>
+<div class="topbar">
 <p class="kicker">nyc-bus-cameras · event study on data.ny.gov bus speeds</p>
+<button type="button" id="theme-toggle" class="btn no-print" aria-pressed="false">Dark theme</button>
+</div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>
 <p class="answer" id="answer">{answer}</p>
 <p class="held" id="held-out">{held}</p>
@@ -1799,6 +1997,10 @@ cameras, month by month</p></figcaption>
 <span class="item"><span class="key-band kb"></span>95% interval</span>
 <span class="item"><input type="checkbox" id="show-h"><label for="show-h">show held-out routes of 2025–26
 ({fmt_int(n_post(hv))} routes)</label><span class="key-line k2 h-key" hidden></span></span>
+</div>
+<div class="controls-bar no-print">
+<button type="button" id="export-csv" class="btn">Export CSV</button>
+<button type="button" id="export-json" class="btn">Export JSON</button>
 </div>
 <div class="chart-wrap">
 <div class="tip" id="tip" role="status" aria-live="polite" hidden></div>
@@ -1818,7 +2020,7 @@ alike. Hover, tap, or focus the chart and use the arrow keys to read each month.
 {repeat_section(PATHS["repeat_summary"])}
 {stretches_section(PATHS["stretches_summary"])}
 {robust_section(PATHS["robust_summary"], robust, verdict)}
-{limits_section(confirm, ref)}
+{limits_section(confirm, ref, robust, stretches)}
 {footer(manifest, spec_text)}
 </main>
 <script type="application/json" id="chart-data">{data_json}</script>
@@ -1833,7 +2035,7 @@ def build(out: Path = DEFAULT_OUT) -> Path:
     page, warnings = build_html()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page)
+    out.write_text(page, encoding="utf-8")
     for w in warnings:
         print(f"WARNING: {w}", file=sys.stderr)
     return out
