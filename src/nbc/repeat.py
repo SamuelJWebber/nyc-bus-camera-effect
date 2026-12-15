@@ -64,6 +64,18 @@ ACE_START = pd.Timestamp("2024-06-20")
 WINDOW_DAYS = 365
 FINE_BINS = [(1, 1, "1"), (2, 2, "2"), (3, 4, "3-4"), (5, 9, "5-9"), (10, None, "10+")]
 MTA_FIGURE = 0.09
+# SPEC.md section 3: the implementation date starts a 60-day warning period; first fine = that date + 60 days
+# (nbc.study.Config.warning_days). docs/DATES.md: NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60.
+WARNING_DAYS = 60
+# NYC DOT, "New York City Bus Lane Camera Enforcement - 2024 Report" (docs/PRIOR-ART.md row 3, opened): of vehicles
+# ticketed in the calendar year, the share ticketed once, exactly twice, three or more times in that year.
+DOT_REPORTED = {
+    2022: {"share_1": 0.86, "share_2": 0.09, "share_3plus": 0.05},
+    2023: {"share_1": 0.80, "share_2": 0.12, "share_3plus": 0.08},
+}
+DOT_SOURCE = ("NYC DOT, 'New York City Bus Lane Camera Enforcement - 2024 Report' (covers 2022-23; docs/PRIOR-ART.md "
+              "row 3, opened). DOT's count is of its bus-lane camera tickets; PRIOR-ART item 4 reads it as all "
+              "cameras (fixed and bus-mounted). This file has bus-mounted cameras only.")
 # cudb-vcni splits the M14 SBS into its two branches; the violation file and ki2b-sg5y call it M14+.
 SPEEDS_ROUTE_ALIASES = {"M14A+": "M14+", "M14D+": "M14+"}
 # Violation-file labels mapped to the camera route they stand for (fines-per-mile only; listed in the README):
@@ -382,9 +394,80 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float | None, float | N
 
 
 def fines_of(df: pd.DataFrame) -> pd.DataFrame:
-    """Fines with a vehicle hash, sorted by vehicle, time, type (the type code breaks exact-time ties)."""
-    f = df.loc[df["issued"] & (df["veh"] >= 0), ["veh", "ts", "vtype", "route"]]
+    """Fines with a vehicle hash, sorted by vehicle, time, type (the type code breaks exact-time ties). Carries the
+    record-level `warning` flag along when `df` has one."""
+    cols = ["veh", "ts", "vtype", "route"] + (["warning"] if "warning" in df.columns else [])
+    f = df.loc[df["issued"] & (df["veh"] >= 0), cols]
     return f.sort_values(["veh", "ts", "vtype"], kind="stable").reset_index(drop=True)
+
+
+# ----------------------------------------------------------------------------------------------------- warnings
+
+
+def first_fine_dates(treatment: pd.DataFrame, warning_days: int = WARNING_DAYS) -> pd.DataFrame:
+    """For each (route, violation type code): the programme that covers that type on that route and its first-fine
+    date, = implementation date (data/treatment.csv, from ki2b-sg5y) + `warning_days`, the exact day (SPEC.md
+    section 3; nbc.study.camera_starts dates f the same way but keeps only the month).
+
+    ABLE covers bus-lane records (code 0) on ABLE routes. ACE covers double-parking and bus-stop records (1, 2) on
+    every route with an ACE date (on ABLE routes this is the 2024 ACE-on-ABLE switch), and bus-lane records too on
+    routes whose cameras were ACE only. A type with no covering programme on a route (e.g. double parking on an
+    ABLE route with no ACE date) gets no row.
+    """
+    t = treatment.copy()
+    t["route"] = t["route"].astype(str).str.strip().str.upper()
+    t["implementation_date"] = pd.to_datetime(t["implementation_date"]).dt.normalize()
+    able = t[t["program"] == "ABLE"].groupby("route")["implementation_date"].min()
+    ace = t[t["program"] == "ACE"].groupby("route")["implementation_date"].min()
+    rows = []
+    for route in sorted(set(able.index) | set(ace.index)):
+        for code in (0, 1, 2):
+            if code == 0 and route in able.index:
+                prog, impl = "ABLE", able[route]
+            elif route in ace.index and (code != 0 or route not in able.index):
+                prog, impl = "ACE", ace[route]
+            else:
+                continue
+            rows.append({"route": route, "vtype": code, "program": prog, "implementation_date": impl,
+                         "first_fine": impl + pd.Timedelta(days=warning_days)})
+    return pd.DataFrame(rows)
+
+
+def warning_flags(df: pd.DataFrame, treatment: pd.DataFrame, warning_days: int = WARNING_DAYS) -> pd.DataFrame:
+    """Record-level warning-window flag (breaker round 2, finding 4). The file has no warning status: in each
+    route-programme's 60-day warning period the notices are recorded as "VIOLATION ISSUED".
+
+    A record is a warning if it is dated before the first-fine date of the programme that covers its violation type
+    on its route (first_fine_dates). Route labels are read as for the per-mile rates (split_route_label,
+    FINE_ROUTE_ALIASES); a label naming two routes takes the earlier of their first-fine dates. Records whose label
+    gives no dated programme (no route label, or a route not in the camera-start file) are `undated` and are not
+    flagged as warnings. Returns columns first_fine (NaT if undated), warning, undated, aligned with df.index.
+    """
+    ff = first_fine_dates(treatment, warning_days)
+    lookup = {(r, int(v)): d for r, v, d in zip(ff["route"], ff["vtype"], ff["first_fine"])}
+    route = df["route"]
+    if isinstance(route.dtype, pd.CategoricalDtype):
+        codes = route.cat.codes.to_numpy().astype(np.int64)
+        labels = [str(c) for c in route.cat.categories]
+    else:
+        codes, uniq = pd.factorize(route.astype(str))
+        labels = [str(u) for u in uniq]
+    table = np.full((len(labels) + 1, len(TYPES)), np.datetime64("NaT"), dtype="datetime64[ns]")
+    for i, lab in enumerate(labels):
+        parts = [FINE_ROUTE_ALIASES.get(p, p) for p in split_route_label(lab)]
+        for code in range(len(TYPES)):
+            dates = [lookup[(p, code)] for p in parts if (p, code) in lookup]
+            if dates:
+                table[i, code] = np.datetime64(min(dates), "ns")
+    codes = np.where(codes < 0, len(labels), codes)  # missing label -> the all-NaT last row
+    vt = df["vtype"].to_numpy().astype(np.int64)
+    first = np.full(len(df), np.datetime64("NaT"), dtype="datetime64[ns]")
+    ok = vt >= 0
+    first[ok] = table[codes[ok], vt[ok]]
+    ts = df["ts"].to_numpy().astype("datetime64[ns]")
+    undated = np.isnat(first)
+    warning = ~undated & (ts < first)
+    return pd.DataFrame({"first_fine": first, "warning": warning, "undated": undated}, index=df.index)
 
 
 def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAYS) -> pd.DataFrame:
@@ -396,12 +479,17 @@ def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAY
     rep12_incl_same_day (another fine, same day allowed, within window days), f1_tie (2+ fines at F1's exact time),
     n_fines_12m / n_days_12m (fines / distinct fine dates on days d1..d1+window), fines3_12m / days3_12m (3 or more:
     context for the dataset overview's "more than 2 violations" recidivist wording; not the SPEC measure).
+    Variants: rep12_excl_next_day (a fine on days 2..window), rep12_same_type (a later-date fine of F1's type within
+    the window), rep12_same_route (same, on F1's route label). If `fines` has a boolean `warning` column (see
+    warning_flags): f1_warning (F1 is a warning-window notice) and rep12_fine_after_notice (a later-date fine
+    outside any warning window, days 1..window).
     """
     veh = fines["veh"].to_numpy()
     if len(veh) == 0:
         return pd.DataFrame(columns=["veh", "n_fines", "n_days", "d1", "f1_ts", "f1_type", "gap2", "rep12",
                                      "rep_ever", "in_base", "same_day_dup", "f1_day_dup", "rep12_incl_same_day",
-                                     "f1_tie"])
+                                     "f1_tie", "n_fines_12m", "n_days_12m", "fines3_12m", "days3_12m",
+                                     "rep12_excl_next_day", "rep12_same_type", "rep12_same_route"])
     if np.any(np.diff(veh) < 0):
         raise ValueError("fines must be sorted by vehicle")
     day = day_number(fines["ts"])
@@ -448,6 +536,23 @@ def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAY
     out["n_days_12m"] = n_days_12m  # distinct fine dates in d1 .. d1+365, F1's date included
     out["fines3_12m"] = n_fines_12m >= 3
     out["days3_12m"] = n_days_12m >= 3
+    # definitional variants (summary.json repeat_12m.variants)
+    later_in_win = later & in_win
+    out["rep12_excl_next_day"] = np.bincount(grp, weights=later_in_win & (diff >= 2), minlength=len(starts)) > 0
+    vt = fines["vtype"].to_numpy()
+    out["rep12_same_type"] = np.bincount(grp, weights=later_in_win & (vt == np.repeat(vt[starts], n)),
+                                         minlength=len(starts)) > 0
+    if "route" in fines.columns:
+        rcode, uniq = pd.factorize(fines["route"])
+        blank = [i for i, u in enumerate(uniq) if str(u).strip() == ""]
+        rcode = np.where(np.isin(rcode, blank), -1, rcode)
+        same_route = (rcode >= 0) & (rcode == np.repeat(rcode[starts], n))
+        out["rep12_same_route"] = np.bincount(grp, weights=later_in_win & same_route, minlength=len(starts)) > 0
+    if "warning" in fines.columns:
+        warn = fines["warning"].to_numpy(dtype=bool)
+        out["f1_warning"] = warn[starts]  # the first "fine" is a warning-window notice
+        # F1 = first notice (warning or fine), repeat = a fine outside any warning window, days 1..window
+        out["rep12_fine_after_notice"] = np.bincount(grp, weights=later_in_win & ~warn, minlength=len(starts)) > 0
     return out
 
 
@@ -531,6 +636,48 @@ def fines_per_vehicle_by_year(fines: pd.DataFrame) -> pd.DataFrame:
         r["top_1pct_share_of_fines"] = np.sort(n)[::-1][:k1].sum() / tot
         rows.append(r)
     return pd.DataFrame(rows)
+
+
+def _year_split(veh: np.ndarray, year: np.ndarray) -> pd.DataFrame:
+    """Per calendar year: vehicles fined that year, fines, and shares of those vehicles with 1, exactly 2, 3+ fines."""
+    if len(veh) == 0:
+        return pd.DataFrame(columns=["year", "n_vehicles", "n_fines", "share_1", "share_2", "share_3plus",
+                                     "share_2plus"])
+    c = pd.DataFrame({"year": year, "veh": veh}).groupby(["year", "veh"]).size().rename("n").reset_index()
+    g = c.groupby("year")["n"]
+    out = pd.DataFrame({"n_vehicles": g.size(), "n_fines": g.sum(),
+                        "share_1": g.apply(lambda s: (s == 1).mean()),
+                        "share_2": g.apply(lambda s: (s == 2).mean()),
+                        "share_3plus": g.apply(lambda s: (s >= 3).mean())}).reset_index()
+    out["share_2plus"] = out["share_2"] + out["share_3plus"]
+    out["year"] = out["year"].astype(int)
+    return out
+
+
+def fines_by_calendar_year(fines: pd.DataFrame, first_ts: pd.Timestamp | None = None,
+                           last_ts: pd.Timestamp | None = None) -> pd.DataFrame:
+    """NYC DOT's definition (breaker round 2, finding 1): vehicles fined in a calendar year, by their number of fines
+    in that same year: 1, exactly 2, 3 or more. With every issued record (warnings included, as specified) and, if
+    `fines` has a `warning` column, with warning-window records left out (`_no_warnings` columns). `first_ts` /
+    `last_ts` (the file's first record and the cut) mark the years the file covers only in part. DOT's published
+    splits (DOT_REPORTED) sit beside 2022 and 2023."""
+    year = fines["ts"].dt.year.to_numpy()
+    out = _year_split(fines["veh"].to_numpy(), year)
+    if "warning" in fines.columns:
+        keep = ~fines["warning"].to_numpy(dtype=bool)
+        nw = _year_split(fines["veh"].to_numpy()[keep], year[keep])
+        nw = nw.rename(columns={c: f"{c}_no_warnings" for c in nw.columns if c != "year"})
+        out = out.merge(nw, on="year", how="left")
+        out["share_of_fines_in_warning_windows"] = 1 - out["n_fines_no_warnings"].fillna(0) / out["n_fines"]
+    first = first_ts if first_ts is not None else fines["ts"].min()
+    last = last_ts if last_ts is not None else fines["ts"].max()
+    out["period"] = [f"{max(pd.Timestamp(y, 1, 1), first.normalize()).date()}.."
+                     f"{min(pd.Timestamp(y, 12, 31), last.normalize()).date()}" for y in out["year"]]
+    out["complete_year"] = [(pd.Timestamp(y, 1, 1) >= first.normalize()) and
+                            (pd.Timestamp(y, 12, 31) <= last.normalize()) for y in out["year"]]
+    for k in ("share_1", "share_2", "share_3plus"):
+        out[f"dot_{k}"] = out["year"].map(lambda y: DOT_REPORTED.get(int(y), {}).get(k, np.nan))
+    return out
 
 
 def year_overlap(veh: np.ndarray, year: np.ndarray) -> tuple[pd.DataFrame, dict]:
