@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-15T17:21:12Z",
+ "generated_utc": "2026-12-15T17:23:43Z",
  "spec": "SPEC.md section 14 (v0, committed before these numbers)",
  "data": {
   "dataset": "kh8p-hcbm",
@@ -211,7 +211,7 @@
   "breaks_used": []
  },
  "repeat_12m": {
-  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2026-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", which includes the warning notices of each route's 60-day warning period (the file has no warning status); repeat_12m_no_warnings leaves them out.",
+  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2026-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", which includes the warning notices sent in each route's 60-day warning period (the file has no warning status).",
   "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), so a base set by the last record would give its last cohorts follow-up years that end in near-empty months. The base is set by the end of the last complete month instead (manager's instruction, 2026-12-15); the literal version is reported as 'spec_literal'.",
   "cut": "2026-09-30",
   "base_f1_through": "2025-09-30",

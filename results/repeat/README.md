@@ -1,6 +1,6 @@
 # Repeat offending in the bus-camera violation file (SPEC.md section 14)
 
-Generated 2026-12-15T17:21:12Z by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov `kh8p-hcbm`. Every number here is "seen on the data"; the code that makes them is fixture-proven (`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`. The warning-window count, the calendar-year table and the definitional variants are after-freeze changes (see "After-freeze changes").
+Generated 2026-12-15T17:23:43Z by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov `kh8p-hcbm`. Every number here is "seen on the data"; the code that makes them is fixture-proven (`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`. The warning-window count, the calendar-year table and the definitional variants are after-freeze changes (see "After-freeze changes").
 
 ## The answer
 
@@ -24,7 +24,7 @@ How the 12-month share is defined moves it by points; its binomial 95% interval 
 
 - **Fine (as specified, the headline)**: a record with status "VIOLATION ISSUED". Exempt (bus, emergency, commercial under 20 minutes, other), technical-issue and driver/vehicle-info-missing records are not fines and are ignored. The file has no warning status, so this count **includes warning notices**.
 - **Warning-window notice**: an issued record dated before the first-fine date of the programme that covers its violation type on its route. ABLE covers bus-lane records on ABLE routes; ACE covers double-parking and bus-stop records on ABLE routes (the 2024 ACE-on-ABLE switch) and all types on routes whose cameras were ACE only. First-fine date = the route-programme's implementation date in `data/treatment.csv` (ki2b-sg5y) + 60 days, the exact day, not the month (SPEC.md section 3; NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). A label naming two routes (`BX28-BX38`, `Q10/Q80`) takes the earlier date. Dates per route and type: `tables/first_fine_dates.csv`.
-- **Undated records**: 5,199 issued records up to the cut have no dated programme (by label: (no route label) 5,199; by year: 2019 3, 2020 5, 2022 5,191). They are **kept as fines** in both versions. 5,191 of them fall on days when no route was in a warning window for their violation type, so they cannot be warnings whatever route they were on; the other 8 cannot be placed.
+- **Undated records**: 5,199 issued records up to the cut have no dated programme (5,199 with no route label; by year: 2019 3, 2020 5, 2022 5,191). They are **kept as fines** in both versions. 5,191 of them fall on days when no route was in a warning window for their violation type, so they cannot be warnings whatever route they were on; the other 8 cannot be placed.
 - **Fine (warnings removed)**: an issued record that is not a warning-window notice.
 - **F1**: a vehicle's first fine in the file. Its calendar date is the date part of first_occurrence, which the file gives in New York local time. Without warnings, F1 is the first fine dated on or after its programme's first-fine date, and a vehicle whose only notices were warnings is not in the base.
 - **Repeat within 12 months**: another fine on a later calendar date, 1 to 365 days after F1's date. A second fine on F1's own date does not count; a fine on day 366 does not count. This answers "of the vehicles fined, how many were fined again within a year of their first fine?"
@@ -74,7 +74,7 @@ Context, not the SPEC measure: the dataset's own overview calls a vehicle a reci
 
 ### 1a. Warning notices in the count
 
-Up to the cut, 534,003 of 4,136,873 issued records (12.9%) fall in a warning window (59 of them dated before the implementation date itself). The 2024 ACE-on-ABLE switch alone gives 132,791 double-parking and bus-stop records on the June-batch ABLE routes dated 2024-06-20 to 2024-08-18, before DOF's fine schedule took effect (167,499 with the September-batch ABLE routes). For 194,003 of the 1,108,752 base vehicles (17.5%) the first "fine" is a warning (ABLE era (F1 before 2024-06-20): 9.0%; ACE era (F1 from 2024-06-20): 20.7%).
+Up to the cut, 534,003 of 4,136,873 issued records (12.9%) fall in a warning window (59 of them dated before the implementation date itself). The 2024 ACE-on-ABLE switch alone gives 132,791 double-parking and bus-stop records on the June-batch ABLE routes dated 2024-06-20 to 2024-08-18, before DOF's fine schedule took effect (167,499 with the September-batch ABLE routes). For 194,003 of the 1,108,752 base vehicles (17.5%) the first "fine" is a warning (ABLE era 9.0%; ACE era 20.7%).
 
 | year | issued records | in a warning window | share |
 |---|---:|---:|---:|

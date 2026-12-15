@@ -1285,8 +1285,8 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         f"Among vehicles whose first fine (F1) is at least 365 days before {cut_ts.date()}, the end of the last "
         "complete month (the base), the share with another fine on a later New York calendar date within 365 days "
         "of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", "
-        "which includes the warning notices of each route's 60-day warning period (the file has no warning "
-        "status); repeat_12m_no_warnings leaves them out.", v_lit)
+        "which includes the warning notices sent in each route's 60-day warning period (the file has no warning "
+        "status).", v_lit)
     rt.to_csv(tables / "repeat_12m.csv", index=False)
     rt_lit.to_csv(tables / "repeat_12m_spec_literal_last_record.csv", index=False)
     ov = S["repeat_12m"]["overall"]

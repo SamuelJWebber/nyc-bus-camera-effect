@@ -987,10 +987,13 @@ def repeat_section(path: Path) -> str:
 
 
 def _repeat_body(d: dict) -> str:
+    """After breaker round 2 (findings 1, 4, 11): no 12-month-vs-9% comparison; warnings-removed figures beside the
+    as-specified ones; DOT's calendar-year measure; definitional variants instead of census intervals."""
     r = d["repeat_12m"]
     ov = r["overall"]
-    mta = r.get("mta_figure")
     share = ov["share_repeat_12m"]
+    nw = get(d, "repeat_12m_no_warnings", default={}) or {}
+    nwo = nw.get("overall") or {}
     data = d.get("data", {}) or {}
     inc, total = data.get("months_included"), data.get("months_in_file")
     missing = data.get("months_missing") or []
@@ -1001,36 +1004,75 @@ def _repeat_body(d: dict) -> str:
         partial = (f'<p class="warn-note"><strong>Partial.</strong> The violation file has been pulled only up to '
                    f'{esc(last)} ({fmt_int(n_inc)} of {fmt_int(total)} months), so everything below is about the '
                    f'bus-lane-camera years; the ACE years are pending.</p>')
-    mta_txt = (f"the MTA’s {fmt_share(mta, 0)}" if is_num(mta) else "the MTA’s 9%")
     lead = (f'<p class="lead-num"><strong>{fmt_share(share)}</strong> of {fmt_int(ov.get("n_base"))} vehicles were '
-            f'fined again on a later day within 12 months of their first fine (95% interval '
-            f'{fmt_share(ov.get("ci95_lo"))} to {fmt_share(ov.get("ci95_hi"))}), against {mta_txt}.</p>')
-    defin = (f'<p class="small">Definition: {esc(r.get("definition", ""))} Base: first fine on or before '
-             f'{esc(r.get("base_f1_through", "?"))}. The 9% is quoted in the brief; its source and definition were not '
-             f'seen here (one candidate, NYC DOT’s 2022 count, is the share of ticketed vehicles that got exactly '
-             f'two tickets in one year), so the two numbers may not measure the same thing. Only fines count '
-             f'(exempt and unreadable records do not); a hash stands for a licence plate, not a driver; and '
-             f'being fined again also depends on how many routes had cameras, which grew year by year.</p>')
+            f'fined again on a later day within 12 months of their first fine')
+    if is_num(nwo.get("share_repeat_12m")):
+        lead += (f' ({fmt_share(nwo["share_repeat_12m"])} if the warning notices mailed before each route’s '
+                 f'fines began are left out)')
+    lead += ".</p>"
+    # DOT's calendar-year measure
+    cal = [y for y in (d.get("fines_by_calendar_year") or []) if isinstance(y, dict) and y.get("complete_year")]
+    cal_html = ""
+    y22 = next((y for y in cal if y.get("year") == 2022), None)
+    if cal:
+        rows = []
+        for y in cal:
+            dot = y.get("dot_reported") or {}
+            dot_txt = (f'{fmt_share(dot.get("share_1"), 0)} / {fmt_share(dot.get("share_2"), 0)} / '
+                       f'{fmt_share(dot.get("share_3plus"), 0)}' if dot else "")
+            rows.append(f'<tr><th scope="row">{esc(y.get("year"))}</th><td class="num">{fmt_int(y.get("n_vehicles"))}</td>'
+                        f'<td class="num">{fmt_share(y.get("share_1"))}</td><td class="num">{fmt_share(y.get("share_2"))}'
+                        f'</td><td class="num">{fmt_share(y.get("share_3plus"))}</td><td class="num">{dot_txt}</td></tr>')
+        intro = ""
+        if y22 and isinstance(y22.get("dot_reported"), dict):
+            intro = (f'<p>The often-quoted 9% is a different measure. NYC DOT’s 2024 camera report counts the '
+                     f'vehicles ticketed in one calendar year by how many tickets they got that year: in 2022, 86% '
+                     f'once, 9% exactly twice, 5% three or more. Counted the same way, this file gives '
+                     f'{fmt_share(y22.get("share_1"))}, {fmt_share(y22.get("share_2"))} and '
+                     f'{fmt_share(y22.get("share_3plus"))}: the same. As more routes got cameras the twice-or-more '
+                     f'share grew. The 12-month figure above follows each vehicle for a full year from its first '
+                     f'fine, so it is higher and not comparable.</p>')
+        cal_html = (intro + '<div class="scroll"><table class="repeat"><thead><tr><th scope="col">Calendar year'
+                    '</th><th scope="col">Vehicles fined</th><th scope="col">Once</th><th scope="col">Exactly twice'
+                    '</th><th scope="col">Three or more</th><th scope="col">NYC DOT’s report</th></tr></thead>'
+                    f'<tbody>{"".join(rows)}</tbody></table></div>')
+    # groups, as specified and without warnings
+    nwg = {}
+    for dim in ("by_era", "by_first_fine_type", "by_f1_year"):
+        for g in nw.get(dim) or []:
+            nwg[(dim, g.get("group"))] = g
     groups = []
     for dim, lab in (("by_era", "Era of first fine"), ("by_first_fine_type", "Type of first fine"),
                      ("by_f1_year", "Year of first fine")):
         for g in r.get(dim) or []:
+            w = nwg.get((dim, g.get("group"))) or {}
             groups.append(f'<tr><th scope="row">{esc(lab)}: {esc(g.get("group"))}</th>'
                           f'<td class="num">{fmt_int(g.get("n_base"))}</td>'
                           f'<td class="num">{fmt_share(g.get("share_repeat_12m"))}</td>'
-                          f'<td class="num">{fmt_share(g.get("ci95_lo"))} to {fmt_share(g.get("ci95_hi"))}</td></tr>')
+                          f'<td class="num">{fmt_share(w.get("share_repeat_12m")) if w else "—"}</td></tr>')
     table = ""
     if groups:
         table = ('<div class="scroll"><table class="repeat"><thead><tr><th scope="col">Group</th><th scope="col">'
-                 'Vehicles in base</th><th scope="col">Fined again within 12 months</th><th scope="col">95% interval'
-                 f'</th></tr></thead><tbody>{"".join(groups)}</tbody></table></div>')
+                 'Vehicles in base</th><th scope="col">Fined again within 12 months</th><th scope="col">Warnings '
+                 f'left out</th></tr></thead><tbody>{"".join(groups)}</tbody></table></div>')
+    variants = [v for v in (r.get("variants") or []) if isinstance(v, dict) and is_num(v.get("share"))]
+    var_html = ""
+    if variants:
+        lis = "".join(f'<li>{esc(v.get("label", v.get("name")))}: <strong>{fmt_share(v["share"])}</strong></li>'
+                      for v in variants)
+        var_html = ('<details><summary>How much the definition matters (it moves the number far more than chance '
+                    f'does)</summary><ul class="small">{lis}</ul></details>')
     fpv = get(d, "fines_per_vehicle", "whole_file", default={}) or {}
     extra = ""
     if is_num(fpv.get("share_of_vehicles_with_2plus")):
         extra = (f'<p>Across the whole pull, {fmt_share(fpv.get("share_of_vehicles_with_2plus"))} of fined vehicles '
                  f'have two or more fines, and they hold {fmt_share(fpv.get("share_of_fines_to_vehicles_with_2plus"))}'
                  f' of all fines.</p>')
-    return partial + lead + table + extra + defin
+    defin = (f'<p class="small">Definition: {esc(r.get("definition", ""))} Base: first fine on or before '
+             f'{esc(r.get("base_f1_through", "?"))}. Exempt and unreadable records are not fines; a hash stands for '
+             f'a licence plate, not a driver; and being fined again also depends on how many routes had cameras, '
+             f'which grew year by year. All seen on the data.</p>')
+    return partial + lead + table + extra + cal_html + var_html + defin
 
 
 def optional_section(path: Path, sid: str, title: str) -> str:

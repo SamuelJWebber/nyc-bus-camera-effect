@@ -316,3 +316,17 @@ def test_other_enforcement_parts_reads_r13_and_queens():
     assert "the 5 verdict-set routes" in text and "34 in the June phase" in text
     assert page.other_enforcement_parts(None, None) == []
     assert page.other_enforcement_parts({"R13": {"odd": 1}}, {"results": {}}) == []
+
+
+def test_repeat_section_no_9pct_comparison_and_dot_measure(built):
+    sec = re.search(r'<section id="repeat".*?</section>', built, re.S)
+    if not sec or "Pending" in sec.group(0):
+        pytest.skip("no repeat results")
+    text = re.sub(r"<[^>]+>", " ", sec.group(0))
+    # breaker round 2, finding 1: the 12-month share is not set against the 9%
+    assert "against the MTA" not in text and "against the MTA’s" not in text
+    d = json.loads(page.PATHS["repeat_summary"].read_text())
+    y22 = next(y for y in d["fines_by_calendar_year"] if y["year"] == 2022)
+    assert f"{100 * y22['share_2']:.1f}%" in text and "86% / 9% / 5%" in text
+    # finding 4: the warnings-removed share sits beside the as-specified one
+    assert f"{100 * d['repeat_12m_no_warnings']['overall']['share_repeat_12m']:.1f}%" in text
