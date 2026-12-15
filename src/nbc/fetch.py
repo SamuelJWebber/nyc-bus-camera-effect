@@ -22,6 +22,7 @@ import argparse
 import csv
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import sys
@@ -644,19 +645,20 @@ def first_last_from_monthly(rows: list[dict]) -> list[dict]:
 def route_labels_for(route: str, labels: Iterable[str]) -> list[str]:
     """Violation bus_route_id labels that belong to a treatment route.
 
-    Exact match, plus combined overlap labels such as 'BX28-BX38' or 'BX28-38' that
-    contain the route as one part.
+    Exact match; combined overlap labels that contain the route as one part, joined by
+    '-' or '/' ('BX28-BX38', 'BX28-38', 'Q10/Q80', 'BX12/BX22'); and labels with a stray
+    '?' ('Q44?+' -> 'Q44+'). A local route never matches its SBS twin ('B82' is not 'B82+').
     """
     route = route.upper()
     out = []
     for lab in labels:
         if not lab:
             continue
-        L = lab.upper()
+        L = lab.upper().replace("?", "").strip()
         if L == route:
             out.append(lab)
             continue
-        parts = [p.strip() for p in L.split("-")]
+        parts = [p.strip() for p in L.replace("/", "-").split("-") if p.strip()]
         if len(parts) > 1:
             prefix = "".join(ch for ch in parts[0] if ch.isalpha())
             expanded = [parts[0]] + [p if p[:1].isalpha() else prefix + p for p in parts[1:]]
@@ -690,7 +692,8 @@ def pull_violations(before: int = 30, after: int = 150) -> None:
     write_csv(DATA / "violations_route_month.csv", rows, VIOL_MONTH_OUT)
     update_manifest(
         "data/violations_route_month.csv", source=VIOL,
-        query=viol_month_query("<YYYY-MM-01>").replace("'<YYYY-MM-01>T00:00:00'", "'<month start>'"),
+        query=viol_month_query("2000-01-01").replace("'2000-01-01T00:00:00'", "'<month start>'")
+        .replace("'2000-02-01T00:00:00'", "'<next month start>'") + " (one request per month)",
         pulled_utc=utc_now(), rows=len(rows), records=n_sum, dataset_count=total,
         months=f"{months[0]}..{months[-1]} ({len(months)})",
     )
@@ -718,7 +721,8 @@ def pull_violations(before: int = 30, after: int = 150) -> None:
         lab_map = {t["route"]: route_labels_for(t["route"], labels) for t in ts}
         all_labels = sorted({lab for v in lab_map.values() for lab in v})
         start, end = add_days(date, -before), add_days(date, after + 1)
-        path = dd / f"{date}.csv"
+        tag = hashlib.sha1("|".join(all_labels).encode()).hexdigest()[:8]
+        path = dd / f"{date}_{tag}.csv"  # new label set -> new file
         if path.exists() and end > add_days(today, -3):
             path.unlink()  # window still open: refresh
         if not all_labels:
@@ -750,11 +754,11 @@ def pull_violations(before: int = 30, after: int = 150) -> None:
                     })
     out.sort(key=lambda r: (r["implementation_date"], r["route"], r["program"], r["day"],
                             r["bus_route_id"], r["violation_type"], r["violation_status"]))
-    write_csv(DATA / "violations_route_daily_start.csv", out,
+    write_csv(DATA / "violations_route_daily_start.csv.gz", out,
               ["route", "program", "implementation_date", "bus_route_id", "day",
                "days_from_implementation", "violation_type", "violation_status", "n"])
     update_manifest(
-        "data/violations_route_daily_start.csv", source=VIOL,
+        "data/violations_route_daily_start.csv.gz", source=VIOL,
         query=("per implementation date D: SELECT bus_route_id, date_trunc_ymd(first_occurrence) AS day, "
                "violation_type, violation_status, count(*) AS n WHERE bus_route_id IN (<labels of the routes "
                f"starting on D>) AND first_occurrence >= D-{before}d AND first_occurrence < D+{after + 1}d "

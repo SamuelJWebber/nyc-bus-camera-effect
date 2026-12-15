@@ -33,5 +33,27 @@
     "rows": 103,
     "source": "ki2b-sg5y",
     "source_rows": 102
+  },
+  "data/violations_route_daily_start.csv": {
+    "pulled_utc": "2026-12-15T16:07:10Z",
+    "query": "per implementation date D: SELECT bus_route_id, date_trunc_ymd(first_occurrence) AS day, violation_type, violation_status, count(*) AS n WHERE bus_route_id IN (<labels of the routes starting on D>) AND first_occurrence >= D-30d AND first_occurrence < D+151d GROUP BY bus_route_id, day, violation_type, violation_status",
+    "rows": 131842,
+    "source": "kh8p-hcbm",
+    "windows": 34
+  },
+  "data/violations_route_first_last.csv": {
+    "pulled_utc": "2026-12-15T16:07:53Z",
+    "query": "derived from the per-month aggregates above (min of monthly min, max of monthly max, sum of counts)",
+    "rows": 210,
+    "source": "kh8p-hcbm"
+  },
+  "data/violations_route_month.csv": {
+    "dataset_count": 7597185,
+    "months": "2019-10-01..2026-12-01 (87)",
+    "pulled_utc": "2026-12-15T16:07:53Z",
+    "query": "SELECT bus_route_id, violation_type, violation_status, count(*) AS n, min(first_occurrence) AS first_occurrence_min, max(first_occurrence) AS first_occurrence_max WHERE first_occurrence >= '<month start>' AND first_occurrence < '<next month start>' GROUP BY bus_route_id, violation_type, violation_status ORDER BY bus_route_id, violation_type, violation_status (one request per month)",
+    "records": 7597185,
+    "rows": 29644,
+    "source": "kh8p-hcbm"
   }
 }

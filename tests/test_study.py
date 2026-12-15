@@ -36,6 +36,14 @@ def _viol():
     })
 
 
+def test_testing_records_do_not_move_start():
+    """Records that were never issued (camera testing) do not move the camera start earlier."""
+    v = _viol()
+    v.loc[0, "violation_status"] = "TECHNICAL ISSUE/OTHER"
+    st = study.camera_starts(Config(), _treat(), v).set_index(["route", "program"])
+    assert st.loc[("R1", "ABLE"), "s"] == pd.Timestamp("2020-02-01")
+
+
 def test_camera_starts_detection_and_first_fine():
     """s moves earlier when the violation file shows >= threshold records earlier; f = month(impl + 60 days); b = s-1."""
     st = study.camera_starts(Config(), _treat(), _viol()).set_index(["route", "program"])
@@ -86,7 +94,7 @@ def test_split_segments_finds_route_specific_jump_only():
             rows.append(dict(route=f"R{r}", month=m, borough="X", mileage=mil, y=np.log(10.0), usable=True))
     panel = pd.DataFrame(rows)
     routes = pd.DataFrame({"route": [f"R{r}" for r in range(6)], "borough": "X"})
-    out = study.split_segments(panel, routes, Config(), [])
+    out = study.split_segments(panel, routes, Config(jump_threshold=0.25), [])
     cuts = out.attrs["cuts"]
     assert list(cuts) == ["R0"]
     seg = out[out.route == "R0"].set_index("month")["segment"]
@@ -104,7 +112,7 @@ def test_redesign_split_only_when_mileage_changes():
     panel = pd.DataFrame(rows)
     routes = pd.DataFrame({"route": ["A", "B"], "borough": "Bx"})
     # jump threshold high so only the redesign rule acts
-    out = study.split_segments(panel, routes, Config(jump_threshold=5.0), [{"date": "2022-06-26", "routes": ["A", "B"]}])
+    out = study.split_segments(panel, routes, Config(jump_threshold=5.0, redesign_mileage_threshold=0.10), [{"date": "2022-06-26", "routes": ["A", "B"]}])
     assert out.attrs["cuts"] == {"B": ["2022-06-01"]}
     assert not out[(out.route == "A") & (out.month == "2022-06-01")]["usable"].iloc[0]  # month dropped for both
     assert out[out.route == "A"]["segment"].max() == 0
@@ -122,3 +130,14 @@ def test_redesign_split_only_when_mileage_changes():
 def test_verdict_rule(post, pre, plac, expected):
     """SPEC section 9 thresholds, in percent of speed."""
     assert study.verdict(post, pre, plac) == expected
+
+
+def test_default_redesign_split_is_unconditional_and_no_jump_rule():
+    """Frozen-candidate default: every route a redesign lists is split at its month; mileage swings alone split nothing."""
+    months = pd.date_range("2022-01-01", periods=12, freq="MS")
+    rows = [dict(route=r, month=m, borough="Bx", mileage=1000 * (2.0 if (r == "C" and i >= 6) else 1.0), y=0.0, usable=True)
+            for r in ("A", "C") for i, m in enumerate(months)]
+    panel = pd.DataFrame(rows)
+    routes = pd.DataFrame({"route": ["A", "C"], "borough": "Bx"})
+    out = study.split_segments(panel, routes, Config(), [{"date": "2022-06-26", "routes": ["A"]}])
+    assert out.attrs["cuts"] == {"A": ["2022-06-01"]}

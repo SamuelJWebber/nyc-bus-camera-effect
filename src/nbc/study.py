@@ -35,11 +35,14 @@ class Config:
     """[D] choices of SPEC.md, with their v0 defaults."""
 
     weekday_day_type: str = "1"
-    detect_threshold: int = 50  # records in an earlier month that move the camera start s earlier
+    detect_threshold: int = 50  # ISSUED records (warnings or fines) in an earlier month that move s earlier
     warning_days: int = 60  # f = month(implementation_date + warning_days)
     cbd_share_threshold: float = 0.05
-    redesign_mileage_threshold: float = 0.10
-    jump_threshold: float = 0.25
+    # Design decision (2026-12-15): weekday mileage in cudb-vcni swings +-20% month to month on unchanged routes
+    # (M15+ 2019: 45k-58k), so mileage tests flag service and data swings, not path changes. v0 used 0.10 / 0.25;
+    # None = split every route a redesign lists at its date, and no generic jump rule (robustness R12 re-runs 0.25).
+    redesign_mileage_threshold: float | None = None
+    jump_threshold: float | None = None
     covid_drop: bool = False
     min_controls: int = 3
     e_min: int = -24
@@ -108,6 +111,7 @@ def load_hourly(bands=("h01_04",)) -> pd.DataFrame:
     h = pd.read_csv(DATA / "hourly_route_month.csv.gz", dtype={"route_id": str})
     h["month"] = pd.to_datetime(h["month"])
     h = h[h["band"].isin(bands)]
+    h["route_id"] = h["route_id"].replace(ROUTE_ALIASES)
     g = h.groupby(["route_id", "month"], as_index=False).agg(m=("sum_mileage", "sum"), t=("sum_time", "sum"))
     g = g[(g["m"] > 0) & (g["t"] > 0)]
     g["y"] = np.log(g["m"] / g["t"])
@@ -117,6 +121,8 @@ def load_hourly(bands=("h01_04",)) -> pd.DataFrame:
 def load_violation_months() -> pd.DataFrame:
     v = pd.read_csv(DATA / "violations_route_month.csv", dtype={"bus_route_id": str})
     v["month"] = pd.to_datetime(v["month"]).dt.to_period("M").dt.to_timestamp()
+    if "count" not in v.columns and "n" in v.columns:
+        v = v.rename(columns={"n": "count"})
     return v
 
 
@@ -131,7 +137,8 @@ def camera_starts(cfg: Config, treatment: pd.DataFrame | None = None, viol: pd.D
         impl = r["implementation_date"]
         s = month(impl)
         types = ABLE_TYPES if r["program"] == "ABLE" else ACE_TYPES
-        vr = v[(v["bus_route_id"] == r["route"]) & (v["violation_type"].isin(types))]
+        vr = v[(v["bus_route_id"] == r["route"]) & (v["violation_type"].isin(types))
+               & (v["violation_status"] == "VIOLATION ISSUED")]
         bym = vr.groupby("month")["count"].sum()
         earlier = bym[(bym.index < s) & (bym >= cfg.detect_threshold)]
         # for ABLE on a route, only records before any ACE start are relevant; for ACE, ACE types only
@@ -225,14 +232,16 @@ def split_segments(panel: pd.DataFrame, routes: pd.DataFrame, cfg: Config, redes
             before = x[(x.index >= add_months(m0, -3)) & (x.index < m0)].mean()
             after = x[(x.index > m0) & (x.index <= add_months(m0, 3))].mean()
             drop.add((route, m0))
-            if np.isfinite(before) and np.isfinite(after) and abs(after - before) > np.log1p(cfg.redesign_mileage_threshold):
+            if cfg.redesign_mileage_threshold is None:
+                cuts.setdefault(route, []).append(m0)
+            elif np.isfinite(before) and np.isfinite(after) and abs(after - before) > np.log1p(cfg.redesign_mileage_threshold):
                 cuts.setdefault(route, []).append(m0)
     # 2. route-specific jumps relative to the borough
     months = lm.index
     roll_b = lm.rolling(3, min_periods=3).median().shift(1)  # t-3..t-1
     roll_a = lm[::-1].rolling(3, min_periods=3).median()[::-1].shift(-1)  # t+1..t+3
     jump = roll_a - roll_b
-    for b_name in borough.unique():
+    for b_name in (borough.unique() if cfg.jump_threshold is not None else []):
         cols = [c for c in jump.columns if borough.get(c) == b_name]
         if not cols:
             continue
@@ -279,7 +288,7 @@ def build_panel(cfg: Config, outcome: str = "y", redesigns: list[dict] | None = 
     if cbd_share is None:
         cbd_share = pd.read_csv(DATA / "route_cbd_share.csv", dtype={"route_id": str})
     cbd_col = [c for c in cbd_share.columns if "share" in c][0]
-    cbd_routes = set(cbd_share.loc[cbd_share[cbd_col] >= cfg.cbd_share_threshold, "route_id"])
+    cbd_routes = set(cbd_share.loc[cbd_share[cbd_col] >= cfg.cbd_share_threshold, "route_id"].replace(ROUTE_ALIASES))
     panel.loc[panel["route"].isin(cbd_routes) & (panel["month"] >= CONGESTION_PRICING), "usable"] = False
     if cfg.covid_drop:
         panel.loc[(panel["month"] >= "2020-03-01") & (panel["month"] <= "2021-06-01"), "usable"] = False
