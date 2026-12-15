@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-15T16:50:52Z",
+ "generated_utc": "2026-12-15T17:21:12Z",
  "spec": "SPEC.md section 14 (v0, committed before these numbers)",
  "data": {
   "dataset": "kh8p-hcbm",
@@ -211,10 +211,11 @@
   "breaks_used": []
  },
  "repeat_12m": {
-  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2026-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used.",
+  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2026-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", which includes the warning notices of each route's 60-day warning period (the file has no warning status); repeat_12m_no_warnings leaves them out.",
   "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), so a base set by the last record would give its last cohorts follow-up years that end in near-empty months. The base is set by the end of the last complete month instead (manager's instruction, 2026-12-15); the literal version is reported as 'spec_literal'.",
   "cut": "2026-09-30",
   "base_f1_through": "2025-09-30",
+  "last_record_date": "2026-12-08",
   "overall": {
    "dimension": "overall",
    "group": "all",
@@ -405,7 +406,7 @@
   ],
   "vehicles_with_tied_f1_time": 775,
   "mta_figure": 0.09,
-  "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. The dataset's own overview defines a recidivist as a vehicle with more than 2 violations within a given period, which is a different measure.",
+  "mta_figure_note": "The brief quotes a 9% repeat figure. docs/PRIOR-ART.md finds two sources: NYC DOT's 2024 report (opened), where 9% is the share of vehicles ticketed in calendar 2022 that got exactly two tickets that year (86% once, 9% twice, 5% three or more; 2023: 80/12/8), and an MTA statement that 9% received more than one (window not given; the MTA's own calculation was not seen). share_repeat_12m is a different measure (fined again on a later day within 365 days of the first fine) and is not comparable with either. DOT's measure is computed here in fines_by_calendar_year, which gives 9.1% for 2022.",
   "spec_literal": {
    "last_record_date": "2026-12-08",
    "base_f1_through": "2025-12-08",
@@ -553,8 +554,762 @@
      "share_3plus_fine_days_within_12m": 0.231183017197704
     }
    ]
+  },
+  "variants": [
+   {
+    "name": "as_specified",
+    "label": "As specified (the headline): every \"VIOLATION ISSUED\" record is a fine, warning-window notices included; repeat = a fine 1-365 days after F1's date; base F1 at least 365 days before the cut (2026-09-30)",
+    "share": 0.3975992827972351,
+    "n_base": 1108752,
+    "n_repeat": 440839,
+    "note": ""
+   },
+   {
+    "name": "warnings_removed",
+    "label": "Warning-window notices removed: only records dated on or after the covering programme's first-fine date count, for F1 and for the repeat",
+    "share": 0.3827753010719529,
+    "n_base": 1002003,
+    "n_repeat": 383542,
+    "note": "repeat_12m_no_warnings.overall; vehicles whose only notices were warnings leave the base"
+   },
+   {
+    "name": "spec_literal_base",
+    "label": "SPEC-literal base: F1 at least 365 days before the file's last record (2026-12-08), all fines, no cut",
+    "share": 0.3958996884807741,
+    "n_base": 1202494,
+    "n_repeat": 476067,
+    "note": "follow-up years of the last cohorts end in months the file has not yet filled"
+   },
+   {
+    "name": "same_day_counted",
+    "label": "A second fine on F1's own date counts as a repeat",
+    "share": 0.4128452530412572,
+    "n_base": 1108752,
+    "n_repeat": 457743,
+    "note": ""
+   },
+   {
+    "name": "next_day_dropped",
+    "label": "Fines on the day after F1 do not count: repeat = a fine 2-365 days after F1's date",
+    "share": 0.3907447292090567,
+    "n_base": 1108752,
+    "n_repeat": 433239,
+    "note": "counting as non-repeaters all vehicles whose first later fine came the next day, even if fined again later in the year, gives 38.0%"
+   },
+   {
+    "name": "warnings_removed_next_day_dropped",
+    "label": "Warnings removed and next-day fines not counted",
+    "share": 0.3761246223813701,
+    "n_base": 1002003,
+    "n_repeat": 376878,
+    "note": ""
+   },
+   {
+    "name": "first_notice_then_fine",
+    "label": "F1 = first notice, warning or fine; the repeat must be a fine outside any warning window",
+    "share": 0.37293461477408835,
+    "n_base": 1108752,
+    "n_repeat": 413492,
+    "note": "same base as the headline"
+   },
+   {
+    "name": "same_type",
+    "label": "The repeat must be the same violation type as F1",
+    "share": 0.28599903314717806,
+    "n_base": 1108752,
+    "n_repeat": 317102,
+    "note": ""
+   },
+   {
+    "name": "same_route",
+    "label": "The repeat must be on F1's route",
+    "share": 0.2154701862995512,
+    "n_base": 1108752,
+    "n_repeat": 238903,
+    "note": "camera routes grew from 1 to about 100; most repeats are on another route"
+   }
+  ],
+  "variants_note": "The ci95 fields are Wilson binomial intervals. The base is a census of every fined vehicle, so they show only binomial noise (about +-0.1 point); the definitional choices in `variants` move the share by points. After-freeze addition (2026-12-15, breaker round 2 finding 11)."
+ },
+ "repeat_12m_no_warnings": {
+  "definition": "As repeat_12m, but records dated in a warning window (before the first-fine date of the programme that covers their type on their route; see warning_window) are not fines: F1 is a vehicle's first fine dated on or after that date, and only such fines count as repeats. Base: that F1 at least 365 days before 2026-09-30. After-freeze change (2026-12-15, breaker round 2 finding 4).",
+  "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), so a base set by the last record would give its last cohorts follow-up years that end in near-empty months. The base is set by the end of the last complete month instead (manager's instruction, 2026-12-15); the literal version is reported as 'spec_literal'.",
+  "cut": "2026-09-30",
+  "base_f1_through": "2025-09-30",
+  "last_record_date": "2026-12-08",
+  "overall": {
+   "dimension": "overall",
+   "group": "all",
+   "n_base": 1002003,
+   "n_repeat_12m": 383542,
+   "share_repeat_12m": 0.3827753010719529,
+   "ci95_lo": 0.3818240366085155,
+   "ci95_hi": 0.3837274643593148,
+   "n_repeat_ever": 479096,
+   "share_repeat_ever": 0.47813828900711874,
+   "share_12m_if_same_day_counted": 0.397204399587626,
+   "share_3plus_fines_within_12m": 0.20644548968416263,
+   "share_3plus_fine_days_within_12m": 0.19368504884715915
+  },
+  "by_first_fine_type": [
+   {
+    "dimension": "first_fine_type",
+    "group": "bus_lane",
+    "n_base": 407141,
+    "n_repeat_12m": 130567,
+    "share_repeat_12m": 0.32069234000014735,
+    "ci95_lo": 0.31926035426177285,
+    "ci95_hi": 0.3221277093157299,
+    "n_repeat_ever": 195218,
+    "share_repeat_ever": 0.47948499414207857,
+    "share_12m_if_same_day_counted": 0.32689412267494555,
+    "share_3plus_fines_within_12m": 0.15968914945927823,
+    "share_3plus_fine_days_within_12m": 0.1536445604839601
+   },
+   {
+    "dimension": "first_fine_type",
+    "group": "bus_stop",
+    "n_base": 316802,
+    "n_repeat_12m": 124288,
+    "share_repeat_12m": 0.39232075555078566,
+    "ci95_lo": 0.390621824173935,
+    "ci95_hi": 0.3940222982771493,
+    "n_repeat_ever": 140211,
+    "share_repeat_ever": 0.44258243319170965,
+    "share_12m_if_same_day_counted": 0.4238262384707167,
+    "share_3plus_fines_within_12m": 0.22407055511013188,
+    "share_3plus_fine_days_within_12m": 0.19835102051123416
+   },
+   {
+    "dimension": "first_fine_type",
+    "group": "double_parked",
+    "n_base": 278060,
+    "n_repeat_12m": 128687,
+    "share_repeat_12m": 0.46280299215996545,
+    "ci95_lo": 0.4609502273835477,
+    "ci95_hi": 0.4646567846915591,
+    "n_repeat_ever": 143667,
+    "share_repeat_ever": 0.5166762569229663,
+    "share_12m_if_same_day_counted": 0.46982305977127237,
+    "share_3plus_fines_within_12m": 0.2548262964827735,
+    "share_3plus_fine_days_within_12m": 0.24699705099618788
+   }
+  ],
+  "by_f1_year": [
+   {
+    "dimension": "f1_year",
+    "group": "2019",
+    "n_base": 1784,
+    "n_repeat_12m": 577,
+    "share_repeat_12m": 0.3234304932735426,
+    "ci95_lo": 0.3021230170089653,
+    "ci95_hi": 0.3454967443124836,
+    "n_repeat_ever": 875,
+    "share_repeat_ever": 0.4904708520179372,
+    "share_12m_if_same_day_counted": 0.3301569506726457,
+    "share_3plus_fines_within_12m": 0.17544843049327355,
+    "share_3plus_fine_days_within_12m": 0.17208520179372197
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2020",
+    "n_base": 39312,
+    "n_repeat_12m": 8892,
+    "share_repeat_12m": 0.2261904761904762,
+    "ci95_lo": 0.2220817336458987,
+    "ci95_hi": 0.23035272531092701,
+    "n_repeat_ever": 15714,
+    "share_repeat_ever": 0.39972527472527475,
+    "share_12m_if_same_day_counted": 0.23206654456654457,
+    "share_3plus_fines_within_12m": 0.10401404151404152,
+    "share_3plus_fine_days_within_12m": 0.1001984126984127
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2021",
+    "n_base": 35907,
+    "n_repeat_12m": 5666,
+    "share_repeat_12m": 0.15779652992452725,
+    "ci95_lo": 0.15406251405807497,
+    "ci95_hi": 0.16160375825306217,
+    "n_repeat_ever": 13274,
+    "share_repeat_ever": 0.36967722171164397,
+    "share_12m_if_same_day_counted": 0.15807502715347982,
+    "share_3plus_fines_within_12m": 0.04932185924750049,
+    "share_3plus_fine_days_within_12m": 0.04901551229565266
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2022",
+    "n_base": 33476,
+    "n_repeat_12m": 5920,
+    "share_repeat_12m": 0.1768431114828534,
+    "ci95_lo": 0.17279314312610708,
+    "ci95_hi": 0.1809672375324293,
+    "n_repeat_ever": 14008,
+    "share_repeat_ever": 0.41844903811685985,
+    "share_12m_if_same_day_counted": 0.17705221651332298,
+    "share_3plus_fines_within_12m": 0.05971442227267296,
+    "share_3plus_fine_days_within_12m": 0.059445572947783486
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2023",
+    "n_base": 115714,
+    "n_repeat_12m": 33086,
+    "share_repeat_12m": 0.2859291010595088,
+    "ci95_lo": 0.28333275658928475,
+    "ci95_hi": 0.28853965845568436,
+    "n_repeat_ever": 59151,
+    "share_repeat_ever": 0.5111827436610955,
+    "share_12m_if_same_day_counted": 0.28831429213405463,
+    "share_3plus_fines_within_12m": 0.12352870007086438,
+    "share_3plus_fine_days_within_12m": 0.12095338507008659
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2024",
+    "n_base": 326627,
+    "n_repeat_12m": 154015,
+    "share_repeat_12m": 0.4715317472223668,
+    "ci95_lo": 0.46982015823921763,
+    "ci95_hi": 0.4732440058276616,
+    "n_repeat_ever": 181398,
+    "share_repeat_ever": 0.5553674374745505,
+    "share_12m_if_same_day_counted": 0.48604677506758476,
+    "share_3plus_fines_within_12m": 0.279493122124013,
+    "share_3plus_fine_days_within_12m": 0.26521383719043434
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2025",
+    "n_base": 449183,
+    "n_repeat_12m": 175386,
+    "share_repeat_12m": 0.39045556042860036,
+    "ci95_lo": 0.38902982844093065,
+    "ci95_hi": 0.39188316607071155,
+    "n_repeat_ever": 194676,
+    "share_repeat_ever": 0.43340019546599046,
+    "share_12m_if_same_day_counted": 0.4108948913917045,
+    "share_3plus_fines_within_12m": 0.2072718691490996,
+    "share_3plus_fine_days_within_12m": 0.1902454010948767
+   }
+  ],
+  "by_era": [
+   {
+    "dimension": "era",
+    "group": "ABLE era (F1 before 2024-06-20)",
+    "n_base": 285968,
+    "n_repeat_12m": 77507,
+    "share_repeat_12m": 0.2710338219660941,
+    "ci95_lo": 0.26940777920175274,
+    "ci95_hi": 0.27266601613438923,
+    "n_repeat_ever": 134555,
+    "share_repeat_ever": 0.4705246740894086,
+    "share_12m_if_same_day_counted": 0.27425446203771053,
+    "share_3plus_fines_within_12m": 0.1221395400884015,
+    "share_3plus_fine_days_within_12m": 0.11908675096514296
+   },
+   {
+    "dimension": "era",
+    "group": "ACE era (F1 from 2024-06-20)",
+    "n_base": 716035,
+    "n_repeat_12m": 306035,
+    "share_repeat_12m": 0.4274022917874126,
+    "ci95_lo": 0.42625684370283967,
+    "ci95_hi": 0.42854851882724554,
+    "n_repeat_ever": 344541,
+    "share_repeat_ever": 0.4811789926470075,
+    "share_12m_if_same_day_counted": 0.4463077922168609,
+    "share_3plus_fines_within_12m": 0.24011535748950819,
+    "share_3plus_fine_days_within_12m": 0.22347790261649222
+   }
+  ],
+  "vehicles_with_tied_f1_time": 487,
+  "mta_figure": 0.09,
+  "mta_figure_note": "The brief quotes a 9% repeat figure. docs/PRIOR-ART.md finds two sources: NYC DOT's 2024 report (opened), where 9% is the share of vehicles ticketed in calendar 2022 that got exactly two tickets that year (86% once, 9% twice, 5% three or more; 2023: 80/12/8), and an MTA statement that 9% received more than one (window not given; the MTA's own calculation was not seen). share_repeat_12m is a different measure (fined again on a later day within 365 days of the first fine) and is not comparable with either. DOT's measure is computed here in fines_by_calendar_year, which gives 9.1% for 2022.",
+  "spec_literal": {
+   "last_record_date": "2026-12-08",
+   "base_f1_through": "2025-12-08",
+   "overall": {
+    "dimension": "overall",
+    "group": "all",
+    "n_base": 1092992,
+    "n_repeat_12m": 417019,
+    "share_repeat_12m": 0.38153893166647146,
+    "ci95_lo": 0.3806286707395732,
+    "ci95_hi": 0.38245002528331373,
+    "n_repeat_ever": 512820,
+    "share_repeat_ever": 0.46918916149432016,
+    "share_12m_if_same_day_counted": 0.39641461236678766,
+    "share_3plus_fines_within_12m": 0.20529153003864622,
+    "share_3plus_fine_days_within_12m": 0.1922530082562361
+   },
+   "by_f1_year": [
+    {
+     "dimension": "f1_year",
+     "group": "2019",
+     "n_base": 1784,
+     "n_repeat_12m": 577,
+     "share_repeat_12m": 0.3234304932735426,
+     "ci95_lo": 0.3021230170089653,
+     "ci95_hi": 0.3454967443124836,
+     "n_repeat_ever": 875,
+     "share_repeat_ever": 0.4904708520179372,
+     "share_12m_if_same_day_counted": 0.3301569506726457,
+     "share_3plus_fines_within_12m": 0.17544843049327355,
+     "share_3plus_fine_days_within_12m": 0.17208520179372197
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2020",
+     "n_base": 39312,
+     "n_repeat_12m": 8892,
+     "share_repeat_12m": 0.2261904761904762,
+     "ci95_lo": 0.2220817336458987,
+     "ci95_hi": 0.23035272531092701,
+     "n_repeat_ever": 15721,
+     "share_repeat_ever": 0.3999033374033374,
+     "share_12m_if_same_day_counted": 0.23206654456654457,
+     "share_3plus_fines_within_12m": 0.10401404151404152,
+     "share_3plus_fine_days_within_12m": 0.1001984126984127
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2021",
+     "n_base": 35907,
+     "n_repeat_12m": 5666,
+     "share_repeat_12m": 0.15779652992452725,
+     "ci95_lo": 0.15406251405807497,
+     "ci95_hi": 0.16160375825306217,
+     "n_repeat_ever": 13276,
+     "share_repeat_ever": 0.3697329211574345,
+     "share_12m_if_same_day_counted": 0.15807502715347982,
+     "share_3plus_fines_within_12m": 0.04932185924750049,
+     "share_3plus_fine_days_within_12m": 0.04901551229565266
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2022",
+     "n_base": 33476,
+     "n_repeat_12m": 5920,
+     "share_repeat_12m": 0.1768431114828534,
+     "ci95_lo": 0.17279314312610708,
+     "ci95_hi": 0.1809672375324293,
+     "n_repeat_ever": 14013,
+     "share_repeat_ever": 0.41859839885290956,
+     "share_12m_if_same_day_counted": 0.17705221651332298,
+     "share_3plus_fines_within_12m": 0.05971442227267296,
+     "share_3plus_fine_days_within_12m": 0.059445572947783486
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2023",
+     "n_base": 115714,
+     "n_repeat_12m": 33086,
+     "share_repeat_12m": 0.2859291010595088,
+     "ci95_lo": 0.28333275658928475,
+     "ci95_hi": 0.28853965845568436,
+     "n_repeat_ever": 59162,
+     "share_repeat_ever": 0.5112778056242114,
+     "share_12m_if_same_day_counted": 0.28831429213405463,
+     "share_3plus_fines_within_12m": 0.12352870007086438,
+     "share_3plus_fine_days_within_12m": 0.12095338507008659
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2024",
+     "n_base": 326627,
+     "n_repeat_12m": 154015,
+     "share_repeat_12m": 0.4715317472223668,
+     "ci95_lo": 0.46982015823921763,
+     "ci95_hi": 0.4732440058276616,
+     "n_repeat_ever": 181462,
+     "share_repeat_ever": 0.555563379634874,
+     "share_12m_if_same_day_counted": 0.48604677506758476,
+     "share_3plus_fines_within_12m": 0.279493122124013,
+     "share_3plus_fine_days_within_12m": 0.26521383719043434
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2025",
+     "n_base": 540172,
+     "n_repeat_12m": 208863,
+     "share_repeat_12m": 0.38666017490725174,
+     "ci95_lo": 0.3853623196087911,
+     "ci95_hi": 0.387959642237367,
+     "n_repeat_ever": 228311,
+     "share_repeat_ever": 0.4226635219892923,
+     "share_12m_if_same_day_counted": 0.40699073628399846,
+     "share_3plus_fines_within_12m": 0.20479773109305924,
+     "share_3plus_fine_days_within_12m": 0.18792717875047207
+    }
+   ],
+   "by_era": [
+    {
+     "dimension": "era",
+     "group": "ABLE era (F1 before 2024-06-20)",
+     "n_base": 285968,
+     "n_repeat_12m": 77507,
+     "share_repeat_12m": 0.2710338219660941,
+     "ci95_lo": 0.26940777920175274,
+     "ci95_hi": 0.27266601613438923,
+     "n_repeat_ever": 134588,
+     "share_repeat_ever": 0.47064007161640464,
+     "share_12m_if_same_day_counted": 0.27425446203771053,
+     "share_3plus_fines_within_12m": 0.1221395400884015,
+     "share_3plus_fine_days_within_12m": 0.11908675096514296
+    },
+    {
+     "dimension": "era",
+     "group": "ACE era (F1 from 2024-06-20)",
+     "n_base": 807024,
+     "n_repeat_12m": 339512,
+     "share_repeat_12m": 0.42069628660362024,
+     "ci95_lo": 0.4196196004678162,
+     "ci95_hi": 0.4217737277120249,
+     "n_repeat_ever": 378232,
+     "share_repeat_ever": 0.46867503320842996,
+     "share_12m_if_same_day_counted": 0.43970191716727136,
+     "share_3plus_fines_within_12m": 0.23475633934058962,
+     "share_3plus_fine_days_within_12m": 0.2181793849997026
+    }
+   ]
   }
  },
+ "warning_window": {
+  "rule": "A record is a warning-window notice if it is dated before the first-fine date of the programme that covers its violation type on its route: ABLE covers bus-lane records on ABLE routes; ACE covers double-parking and bus-stop records on ABLE routes (the 2024 ACE-on-ABLE switch) and all types on routes whose cameras were ACE only. First-fine date = implementation date in data/treatment.csv (ki2b-sg5y) + 60 days, the exact day (SPEC.md section 3; NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). The file has no warning status: warning notices are recorded as \"VIOLATION ISSUED\". A label naming two routes takes the earlier first-fine date.",
+  "warning_days": 60,
+  "through": "2026-09-30",
+  "after_freeze_change": "2026-12-15, breaker round 2 finding 4",
+  "counts": {
+   "issued_records_through_cut": 4136873,
+   "issued_in_warning_windows": 534003,
+   "issued_in_warning_windows_dated_before_implementation_date": 59,
+   "ace_on_able_june_2024_batch_dp_bs_2024_06_20_to_08_18": 132791,
+   "ace_on_able_dp_bs_before_their_ace_first_fine": 167499,
+   "issued_without_dated_programme": 5199,
+   "issued_whole_file": 4143278,
+   "issued_in_warning_windows_whole_file": 534275,
+   "base_vehicles": 1108752,
+   "base_vehicles_whose_f1_is_a_warning": 194003
+  },
+  "shares": {
+   "issued_records_in_warning_windows": 0.12908373063422543,
+   "base_vehicles_whose_f1_is_a_warning": 0.17497420523254975
+  },
+  "by_year": [
+   {
+    "year": 2019,
+    "issued": 7561,
+    "in_warning_window": 5437,
+    "undated": 3,
+    "share_in_warning_window": 0.7190847771458801
+   },
+   {
+    "year": 2020,
+    "issued": 63446,
+    "in_warning_window": 669,
+    "undated": 5,
+    "share_in_warning_window": 0.010544399962172556
+   },
+   {
+    "year": 2021,
+    "issued": 50909,
+    "in_warning_window": 0,
+    "undated": 0,
+    "share_in_warning_window": 0.0
+   },
+   {
+    "year": 2022,
+    "issued": 65649,
+    "in_warning_window": 15543,
+    "undated": 5191,
+    "share_in_warning_window": 0.2367591280902984
+   },
+   {
+    "year": 2023,
+    "issued": 198509,
+    "in_warning_window": 18638,
+    "undated": 0,
+    "share_in_warning_window": 0.09388994957407473
+   },
+   {
+    "year": 2024,
+    "issued": 973561,
+    "in_warning_window": 339874,
+    "undated": 0,
+    "share_in_warning_window": 0.3491039595875348
+   },
+   {
+    "year": 2025,
+    "issued": 1568647,
+    "in_warning_window": 81012,
+    "undated": 0,
+    "share_in_warning_window": 0.05164450638033923
+   },
+   {
+    "year": 2026,
+    "issued": 1208591,
+    "in_warning_window": 72830,
+    "undated": 0,
+    "share_in_warning_window": 0.060260253468708606
+   }
+  ],
+  "by_programme": [
+   {
+    "programme": "no dated programme",
+    "issued": 5199,
+    "in_warning_window": 0
+   },
+   {
+    "programme": "ABLE (bus lane, ABLE routes)",
+    "issued": 837630,
+    "in_warning_window": 40698
+   },
+   {
+    "programme": "ACE on ABLE routes (double parking, bus stop)",
+    "issued": 1505423,
+    "in_warning_window": 167499
+   },
+   {
+    "programme": "ACE on ACE-only routes (all types)",
+    "issued": 1788621,
+    "in_warning_window": 325806
+   }
+  ],
+  "f1_is_warning_by_era": [
+   {
+    "group": "ABLE era (F1 before 2024-06-20)",
+    "n_base": 304409,
+    "share": 0.08994477824243041
+   },
+   {
+    "group": "ACE era (F1 from 2024-06-20)",
+    "n_base": 804343,
+    "share": 0.20715416184389
+   }
+  ],
+  "f1_is_warning_by_f1_year": [
+   {
+    "group": "2019",
+    "n_base": 5823,
+    "share": 0.737077108019921
+   },
+   {
+    "group": "2020",
+    "n_base": 38985,
+    "share": 0.015082724124663332
+   },
+   {
+    "group": "2021",
+    "n_base": 35686,
+    "share": 0.0
+   },
+   {
+    "group": "2022",
+    "n_base": 45179,
+    "share": 0.2664954956949025
+   },
+   {
+    "group": "2023",
+    "n_base": 119997,
+    "share": 0.08590214755368884
+   },
+   {
+    "group": "2024",
+    "n_base": 434642,
+    "share": 0.3479323213127125
+   },
+   {
+    "group": "2025",
+    "n_base": 428440,
+    "share": 0.0362921295864065
+   }
+  ],
+  "undated": {
+   "issued_records": 5199,
+   "by_year": {
+    "2019": 3,
+    "2020": 5,
+    "2022": 5191
+   },
+   "by_label": {
+    "(no route label)": 5199
+   },
+   "on_days_no_route_was_in_a_warning_window_for_their_type": 5191,
+   "on_days_some_route_was_in_a_warning_window_for_their_type": 8,
+   "handling": "kept as fines (never flagged as warnings), in both versions"
+  },
+  "tables": [
+   "tables/warning_window_by_year.csv",
+   "tables/warning_window_by_route_label.csv",
+   "tables/first_fine_dates.csv"
+  ]
+ },
+ "fines_by_calendar_year": [
+  {
+   "year": 2019,
+   "n_vehicles": 5823,
+   "n_fines": 7561,
+   "share_1": 0.8605529795637987,
+   "share_2": 0.08397733127253992,
+   "share_3plus": 0.055469689163661344,
+   "share_2plus": 0.13944702043620127,
+   "n_vehicles_no_warnings": 1784,
+   "n_fines_no_warnings": 2124,
+   "share_1_no_warnings": 0.8974215246636771,
+   "share_2_no_warnings": 0.06726457399103139,
+   "share_3plus_no_warnings": 0.03531390134529148,
+   "share_2plus_no_warnings": 0.10257847533632286,
+   "share_of_fines_in_warning_windows": 0.7190847771458801,
+   "period": "2019-10-07..2019-12-31",
+   "complete_year": false,
+   "dot_reported": null
+  },
+  {
+   "year": 2020,
+   "n_vehicles": 40308,
+   "n_fines": 63446,
+   "share_1": 0.8088468790314578,
+   "share_2": 0.10536369951374416,
+   "share_3plus": 0.08578942145479805,
+   "share_2plus": 0.1911531209685422,
+   "n_vehicles_no_warnings": 39825,
+   "n_fines_no_warnings": 62777,
+   "share_1_no_warnings": 0.8089391086001255,
+   "share_2_no_warnings": 0.10516007532956685,
+   "share_3plus_no_warnings": 0.0859008160703076,
+   "share_2plus_no_warnings": 0.19106089139987445,
+   "share_of_fines_in_warning_windows": 0.010544399962172601,
+   "period": "2020-01-01..2020-12-31",
+   "complete_year": true,
+   "dot_reported": null
+  },
+  {
+   "year": 2021,
+   "n_vehicles": 40054,
+   "n_fines": 50909,
+   "share_1": 0.8612872621960354,
+   "share_2": 0.09237529335397214,
+   "share_3plus": 0.04633744444999251,
+   "share_2plus": 0.13871273780396465,
+   "n_vehicles_no_warnings": 40054,
+   "n_fines_no_warnings": 50909,
+   "share_1_no_warnings": 0.8612872621960354,
+   "share_2_no_warnings": 0.09237529335397214,
+   "share_3plus_no_warnings": 0.04633744444999251,
+   "share_2plus_no_warnings": 0.13871273780396465,
+   "share_of_fines_in_warning_windows": 0.0,
+   "period": "2021-01-01..2021-12-31",
+   "complete_year": true,
+   "dot_reported": null
+  },
+  {
+   "year": 2022,
+   "n_vehicles": 50940,
+   "n_fines": 65649,
+   "share_1": 0.8580290537887711,
+   "share_2": 0.09136238712210444,
+   "share_3plus": 0.05060855908912446,
+   "share_2plus": 0.1419709462112289,
+   "n_vehicles_no_warnings": 38932,
+   "n_fines_no_warnings": 50106,
+   "share_1_no_warnings": 0.8601921298674612,
+   "share_2_no_warnings": 0.09113325798828727,
+   "share_3plus_no_warnings": 0.04867461214425151,
+   "share_2plus_no_warnings": 0.1398078701325388,
+   "share_of_fines_in_warning_windows": 0.23675912809029842,
+   "period": "2022-01-01..2022-12-31",
+   "complete_year": true,
+   "dot_reported": {
+    "share_1": 0.86,
+    "share_2": 0.09,
+    "share_3plus": 0.05
+   }
+  },
+  {
+   "year": 2023,
+   "n_vehicles": 132537,
+   "n_fines": 198509,
+   "share_1": 0.7853278707078023,
+   "share_2": 0.12901303032360775,
+   "share_3plus": 0.0856590989685899,
+   "share_2plus": 0.21467212929219764,
+   "n_vehicles_no_warnings": 124153,
+   "n_fines_no_warnings": 179871,
+   "share_1_no_warnings": 0.7955989786795326,
+   "share_2_no_warnings": 0.12594137878263112,
+   "share_3plus_no_warnings": 0.07845964253783638,
+   "share_2plus_no_warnings": 0.2044010213204675,
+   "share_of_fines_in_warning_windows": 0.0938899495740747,
+   "period": "2023-01-01..2023-12-31",
+   "complete_year": true,
+   "dot_reported": {
+    "share_1": 0.8,
+    "share_2": 0.12,
+    "share_3plus": 0.08
+   }
+  },
+  {
+   "year": 2024,
+   "n_vehicles": 488969,
+   "n_fines": 973561,
+   "share_1": 0.6495197037030978,
+   "share_2": 0.17486384617429734,
+   "share_3plus": 0.1756164501226049,
+   "share_2plus": 0.35048029629690225,
+   "n_vehicles_no_warnings": 369035,
+   "n_fines_no_warnings": 633687,
+   "share_1_no_warnings": 0.6986275014565014,
+   "share_2_no_warnings": 0.16603032232715054,
+   "share_3plus_no_warnings": 0.13534217621634803,
+   "share_2plus_no_warnings": 0.30137249854349857,
+   "share_of_fines_in_warning_windows": 0.3491039595875348,
+   "period": "2024-01-01..2024-12-31",
+   "complete_year": true,
+   "dot_reported": null
+  },
+  {
+   "year": 2025,
+   "n_vehicles": 768266,
+   "n_fines": 1568647,
+   "share_1": 0.6221777353156329,
+   "share_2": 0.18493985156182885,
+   "share_3plus": 0.1928824131225383,
+   "share_2plus": 0.37782226468436714,
+   "n_vehicles_no_warnings": 746451,
+   "n_fines_no_warnings": 1487635,
+   "share_1_no_warnings": 0.6302597223394436,
+   "share_2_no_warnings": 0.18415274411850208,
+   "share_3plus_no_warnings": 0.18558753354205434,
+   "share_2plus_no_warnings": 0.3697402776605564,
+   "share_of_fines_in_warning_windows": 0.05164450638033924,
+   "period": "2025-01-01..2025-12-31",
+   "complete_year": true,
+   "dot_reported": null
+  },
+  {
+   "year": 2026,
+   "n_vehicles": 622757,
+   "n_fines": 1208591,
+   "share_1": 0.6541636625521672,
+   "share_2": 0.17693899867845725,
+   "share_3plus": 0.16889733876937554,
+   "share_2plus": 0.3458363374478328,
+   "n_vehicles_no_warnings": 599596,
+   "n_fines_no_warnings": 1135761,
+   "share_1_no_warnings": 0.6615921387067292,
+   "share_2_no_warnings": 0.17601518355692833,
+   "share_3plus_no_warnings": 0.16239267773634247,
+   "share_2plus_no_warnings": 0.33840786129327083,
+   "share_of_fines_in_warning_windows": 0.06026025346870856,
+   "period": "2026-01-01..2026-09-30",
+   "complete_year": false,
+   "dot_reported": null
+  }
+ ],
+ "fines_by_calendar_year_definition": "NYC DOT's definition: vehicles fined in the calendar year (up to the cut), by their number of fines in that same year: share_1 once, share_2 exactly twice, share_3plus three or more. As specified (warning-window notices counted as fines) and without them (_no_warnings). dot_reported: DOT's published split. This answers 'of the vehicles fined in a year, how many were fined exactly twice that year?', not 'how many first-time offenders were fined again within a year?' (repeat_12m). NYC DOT, 'New York City Bus Lane Camera Enforcement - 2024 Report' (covers 2022-23; docs/PRIOR-ART.md row 3, opened). DOT's count is of its bus-lane camera tickets; PRIOR-ART item 4 reads it as all cameras (fixed and bus-mounted). This file has bus-mounted cameras only. After-freeze addition (2026-12-15, breaker round 2 finding 1).",
  "repeat_ever": {
   "definition": "Share fined again on any later calendar date up to the cut, no time limit (context only; longer follow-up for earlier F1).",
   "base_vehicles": {
@@ -574,6 +1329,21 @@
  },
  "fines_per_vehicle": {
   "through": "2026-09-30",
+  "whole_file": {
+   "vehicles_fined": 1610803,
+   "fines": 4136873,
+   "mean_fines_per_vehicle": 2.5682054230095175,
+   "median_fines_per_vehicle": 1.0,
+   "max_fines_one_vehicle": 724,
+   "share_of_fines_to_vehicles_with_2plus": 0.7841002128902677,
+   "share_of_fines_to_vehicles_with_5plus": 0.45485104328801007,
+   "share_of_vehicles_with_2plus": 0.4455249959181849,
+   "share_of_vehicles_with_5plus": 0.11950437142220371,
+   "top_1pct_vehicles": 16109,
+   "top_1pct_share_of_fines": 0.13167312605438938,
+   "top_1pct_min_fines": 17,
+   "top_10pct_share_of_fines": 0.4168791258518209
+  },
   "to_cut": {
    "vehicles_fined": 1610803,
    "fines": 4136873,

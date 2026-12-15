@@ -1,10 +1,14 @@
 # Repeat offending in the bus-camera violation file (SPEC.md section 14)
 
-Generated 2026-12-15T16:50:52Z by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov `kh8p-hcbm`. Every number here is "seen on the data"; the code that makes them is fixture-proven (`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`.
+Generated 2026-12-15T17:21:12Z by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov `kh8p-hcbm`. Every number here is "seen on the data"; the code that makes them is fixture-proven (`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`. The warning-window count, the calendar-year table and the definitional variants are after-freeze changes (see "After-freeze changes").
 
-## The answer in one paragraph
+## The answer
 
-Of the 1,108,752 vehicles whose first fine came at least a year before 2026-09-30 (the end of the last complete month), **39.8%** (95% interval 39.7% to 39.9%) were fined again on a later day within 365 days. That is above the MTA's quoted 9%, whose definition and source this project has not seen, so the two may not measure the same thing. By era of the first fine: ABLE era 28.9% (304,409 vehicles), ACE era 43.9% (804,343 vehicles). With no time limit, 49.3% of the same vehicles were fined again at some point. 44.6% of all fined vehicles have 2 or more fines, and they hold 78.4% of all fines; the top 1% of vehicles (16,109 vehicles, 17+ fines each) hold 13.2%. The hash looks stable over the whole file (no re-salt found).
+Two questions, two numbers. **(1) Of the vehicles fined by a bus camera, how many were fined again within a year?** Of the 1,108,752 vehicles whose first fine came at least a year before 2026-09-30 (the end of the last complete month), **39.8%** were fined again on a later day within 365 days of that first fine. That is the count as SPEC.md specifies it: every record the file marks "VIOLATION ISSUED" is a fine, and that includes the warning notices of each route's 60-day warning period, which the file also records as issued (12.9% of issued records up to the cut; for 17.5% of these vehicles the first "fine" was a warning). Without warning-window notices the share is **38.3%** of 1,002,003 vehicles. By era of the first fine: ABLE era 28.9% (27.1% without warnings), ACE era 43.9% (42.7%).
+
+**(2) Of the vehicles fined in one calendar year, how many were fined exactly twice that year?** That is NYC DOT's published measure: for 2022 DOT reports 86% once, 9% twice, 5% three or more. It is one of the two published sources of the 9% the brief attributes to the MTA (`docs/PRIOR-ART.md` item 4); the other, an MTA statement that 9% received "more than one", gives no window, and no whole-year share of 2 or more fines here is near it (section 1c). This file gives 85.8% / 9.1% / 5.1% for 2022 (86.0% / 9.1% / 4.9% without warnings) and 78.5% / 12.9% / 8.6% for 2023 (79.6% / 12.6% / 7.8%; DOT 80% / 12% / 8%). The file reproduces DOT's 9%. The 39.8% answers the first question and is not comparable with the 9%: it follows each vehicle for 365 days from its own first fine and counts any second fine, where DOT counts within one calendar year and reports exactly two.
+
+How the 12-month share is defined moves it by points; its binomial 95% interval (39.7% to 39.9%) only reflects sampling noise, and the base is a census. Counting a same-day second fine gives 41.3%; ignoring next-day fines, 39.1%; F1 may be a warning but the repeat must be a fine, 37.3%; the repeat must be the same violation type, 28.6%, or on the same route, 21.5% (section 1b). With no time limit, 49.3% of the base vehicles were fined again at some point. 44.6% of all fined vehicles have 2 or more fines, and they hold 78.4% of all fines; the top 1% of vehicles (16,109 vehicles, 17+ fines each) hold 13.2%. The hash looks stable over the whole file (no re-salt found).
 
 ## Data used
 
@@ -18,11 +22,23 @@ Of the 1,108,752 vehicles whose first fine came at least a year before 2026-09-3
 
 ## Definitions
 
-- **Fine**: a record with status "VIOLATION ISSUED". Exempt (bus, emergency, commercial under 20 minutes, other), technical-issue and driver/vehicle-info-missing records are not fines and are ignored.
-- **F1**: a vehicle's first fine in the file. Its calendar date is the date part of first_occurrence, which the file gives in New York local time.
-- **Repeat within 12 months**: another fine on a later calendar date, 1 to 365 days after F1's date. A second fine on F1's own date does not count; a fine on day 366 does not count.
+- **Fine (as specified, the headline)**: a record with status "VIOLATION ISSUED". Exempt (bus, emergency, commercial under 20 minutes, other), technical-issue and driver/vehicle-info-missing records are not fines and are ignored. The file has no warning status, so this count **includes warning notices**.
+- **Warning-window notice**: an issued record dated before the first-fine date of the programme that covers its violation type on its route. ABLE covers bus-lane records on ABLE routes; ACE covers double-parking and bus-stop records on ABLE routes (the 2024 ACE-on-ABLE switch) and all types on routes whose cameras were ACE only. First-fine date = the route-programme's implementation date in `data/treatment.csv` (ki2b-sg5y) + 60 days, the exact day, not the month (SPEC.md section 3; NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). A label naming two routes (`BX28-BX38`, `Q10/Q80`) takes the earlier date. Dates per route and type: `tables/first_fine_dates.csv`.
+- **Undated records**: 5,199 issued records up to the cut have no dated programme (by label: (no route label) 5,199; by year: 2019 3, 2020 5, 2022 5,191). They are **kept as fines** in both versions. 5,191 of them fall on days when no route was in a warning window for their violation type, so they cannot be warnings whatever route they were on; the other 8 cannot be placed.
+- **Fine (warnings removed)**: an issued record that is not a warning-window notice.
+- **F1**: a vehicle's first fine in the file. Its calendar date is the date part of first_occurrence, which the file gives in New York local time. Without warnings, F1 is the first fine dated on or after its programme's first-fine date, and a vehicle whose only notices were warnings is not in the base.
+- **Repeat within 12 months**: another fine on a later calendar date, 1 to 365 days after F1's date. A second fine on F1's own date does not count; a fine on day 366 does not count. This answers "of the vehicles fined, how many were fined again within a year of their first fine?"
 - **Base**: vehicles whose F1 date is at least 365 days before 2026-09-30, i.e. F1 on or before 2025-09-30, so every base vehicle's full year lies inside complete months (the right-censoring rule). Fines after the cut are not used anywhere in sections 1-5.
+- **Calendar-year count (NYC DOT's definition)**: vehicles fined in a calendar year, by their number of fines in that same year: once, exactly twice, three or more. This answers "of the vehicles fined in a year, how many were fined exactly twice that year?" (section 1c).
 - **ABLE era**: F1 before 2024-06-20 (bus-lane cameras on 21 routes); **ACE era**: F1 from 2024-06-20.
+
+### After-freeze changes (2026-12-15, breaker round 2)
+
+Made after SPEC v1 was frozen and after these results were first published; none changes the headline speed verdict, and the as-specified repeat count is unchanged.
+
+1. **Warning notices (finding 4).** The as-specified count treats every issued record as a fine, warning notices included. A record-level warning-window flag is added and every repeat measure is also given without warning-window records (`repeat_12m_no_warnings`): 38.3% against 39.8%.
+2. **The 9% (finding 1).** Earlier versions set the 12-month share beside the brief's 9% as if the two measured the same thing. They do not. DOT's calendar-year measure is now computed (`fines_by_calendar_year`, section 1c) and reproduces DOT's 2022 split; the 12-month share is no longer compared with the 9%.
+3. **Intervals (finding 11).** The Wilson intervals stay in `summary.json` but are binomial noise on a census; the definitional variants (`repeat_12m.variants`, section 1b) are the uncertainty that matters.
 
 ### Change from SPEC wording
 
@@ -30,27 +46,86 @@ SPEC.md section 14 sets the base by "the file's last record" (2026-12-08). Taken
 
 ## 1. Fined again within 12 months
 
-| group | base vehicles | fined again within 12 months | 95% interval | fined again ever (to the cut) |
-|---|---:|---:|---:|---:|
-| first fine type: bus_lane | 427,140 | 33.4% | 33.3% to 33.5% | 49.4% |
-| first fine type: bus_stop | 372,487 | 40.4% | 40.3% to 40.6% | 45.9% |
-| first fine type: double_parked | 309,125 | 47.8% | 47.6% to 47.9% | 53.4% |
-| f1 year: 2019 | 5,823 | 28.7% | 27.6% to 29.9% | 47.4% |
-| f1 year: 2020 | 38,985 | 21.9% | 21.5% to 22.3% | 40.1% |
-| f1 year: 2021 | 35,686 | 15.8% | 15.4% to 16.1% | 37.9% |
-| f1 year: 2022 | 45,179 | 23.0% | 22.6% to 23.4% | 46.5% |
-| f1 year: 2023 | 119,997 | 30.2% | 29.9% to 30.5% | 52.6% |
-| f1 year: 2024 | 434,642 | 48.9% | 48.7% to 49.0% | 56.8% |
-| f1 year: 2025 | 428,440 | 38.7% | 38.6% to 38.9% | 43.0% |
-| era: ABLE era (F1 before 2024-06-20) | 304,409 | 28.9% | 28.7% to 29.1% | 48.8% |
-| era: ACE era (F1 from 2024-06-20) | 804,343 | 43.9% | 43.8% to 44.0% | 49.5% |
-| **all** | **1,108,752** | **39.8%** | 39.7% to 39.9% | 49.3% |
+As specified (warning notices counted as fines) and without warning-window notices. The Wilson 95% intervals are in `summary.json` and `tables/repeat_12m.csv`; on this census they are ±0.09 points overall and at most ±1.2 for any group, less than the definitional choices in section 1b move the share.
+
+| group | base vehicles | fined again within 12 months | without warnings: base | without warnings: fined again | fined again ever (to the cut) |
+|---|---:|---:|---:|---:|---:|
+| first fine type: bus_lane | 427,140 | 33.4% | 407,141 | 32.1% | 49.4% |
+| first fine type: bus_stop | 372,487 | 40.4% | 316,802 | 39.2% | 45.9% |
+| first fine type: double_parked | 309,125 | 47.8% | 278,060 | 46.3% | 53.4% |
+| f1 year: 2019 | 5,823 | 28.7% | 1,784 | 32.3% | 47.4% |
+| f1 year: 2020 | 38,985 | 21.9% | 39,312 | 22.6% | 40.1% |
+| f1 year: 2021 | 35,686 | 15.8% | 35,907 | 15.8% | 37.9% |
+| f1 year: 2022 | 45,179 | 23.0% | 33,476 | 17.7% | 46.5% |
+| f1 year: 2023 | 119,997 | 30.2% | 115,714 | 28.6% | 52.6% |
+| f1 year: 2024 | 434,642 | 48.9% | 326,627 | 47.2% | 56.8% |
+| f1 year: 2025 | 428,440 | 38.7% | 449,183 | 39.0% | 43.0% |
+| era: ABLE era (F1 before 2024-06-20) | 304,409 | 28.9% | 285,968 | 27.1% | 48.8% |
+| era: ACE era (F1 from 2024-06-20) | 804,343 | 43.9% | 716,035 | 42.7% | 49.5% |
+| **all** | **1,108,752** | **39.8%** | 1,002,003 | 38.3% | 49.3% |
+
+Without warnings: `tables/repeat_12m_no_warnings.csv` (SPEC-literal base: `tables/repeat_12m_no_warnings_spec_literal_last_record.csv`).
 
 F1 year 2019 covers 7 October to 31 December only; F1 year 2025 covers F1 up to 2025-09-30 (the base rule); by F1 month: `tables/repeat_12m_by_f1_month.csv`. By the route of the first fine (routes with 500+ base vehicles): `tables/repeat_12m_by_first_route.csv`.
 
 Counting a second fine on the same day as a repeat would give 41.3%. The hazard table (section 4), which uses every fined vehicle, gives a cumulative 39.6% by day 360 (39.6% on the base vehicles alone; all fined vehicles lean toward the ACE years, when more cameras ran).
 
 Context, not the SPEC measure: the dataset's own overview calls a vehicle a recidivist if it has "more than 2 violations within a given time period". The share of base vehicles with 3 or more fines within 365 days of F1 (F1 included) is 22.2%; with 3 or more distinct fine dates, 20.9%. Among all vehicles fined up to the cut, 42.8% were fined again on a later day.
+
+### 1a. Warning notices in the count
+
+Up to the cut, 534,003 of 4,136,873 issued records (12.9%) fall in a warning window (59 of them dated before the implementation date itself). The 2024 ACE-on-ABLE switch alone gives 132,791 double-parking and bus-stop records on the June-batch ABLE routes dated 2024-06-20 to 2024-08-18, before DOF's fine schedule took effect (167,499 with the September-batch ABLE routes). For 194,003 of the 1,108,752 base vehicles (17.5%) the first "fine" is a warning (ABLE era (F1 before 2024-06-20): 9.0%; ACE era (F1 from 2024-06-20): 20.7%).
+
+| year | issued records | in a warning window | share |
+|---|---:|---:|---:|
+| 2019 | 7,561 | 5,437 | 71.9% |
+| 2020 | 63,446 | 669 | 1.1% |
+| 2021 | 50,909 | 0 | 0.0% |
+| 2022 | 65,649 | 15,543 | 23.7% |
+| 2023 | 198,509 | 18,638 | 9.4% |
+| 2024 | 973,561 | 339,874 | 34.9% |
+| 2025 | 1,568,647 | 81,012 | 5.2% |
+| 2026 | 1,208,591 | 72,830 | 6.0% |
+
+| programme covering the record | issued records | in a warning window |
+|---|---:|---:|
+| no dated programme | 5,199 | 0 |
+| ABLE (bus lane, ABLE routes) | 837,630 | 40,698 |
+| ACE on ABLE routes (double parking, bus stop) | 1,505,423 | 167,499 |
+| ACE on ACE-only routes (all types) | 1,788,621 | 325,806 |
+
+By route label and programme: `tables/warning_window_by_route_label.csv`; by year: `tables/warning_window_by_year.csv`.
+
+### 1b. How much the definition moves the 12-month share
+
+| variant | fined again within 12 months | base vehicles | note |
+|---|---:|---:|---|
+| As specified (the headline): every "VIOLATION ISSUED" record is a fine, warning-window notices included; repeat = a fine 1-365 days after F1's date; base F1 at least 365 days before the cut (2026-09-30) (`as_specified`) | 39.8% | 1,108,752 |  |
+| Warning-window notices removed: only records dated on or after the covering programme's first-fine date count, for F1 and for the repeat (`warnings_removed`) | 38.3% | 1,002,003 | repeat_12m_no_warnings.overall; vehicles whose only notices were warnings leave the base |
+| SPEC-literal base: F1 at least 365 days before the file's last record (2026-12-08), all fines, no cut (`spec_literal_base`) | 39.6% | 1,202,494 | follow-up years of the last cohorts end in months the file has not yet filled |
+| A second fine on F1's own date counts as a repeat (`same_day_counted`) | 41.3% | 1,108,752 |  |
+| Fines on the day after F1 do not count: repeat = a fine 2-365 days after F1's date (`next_day_dropped`) | 39.1% | 1,108,752 | counting as non-repeaters all vehicles whose first later fine came the next day, even if fined again later in the year, gives 38.0% |
+| Warnings removed and next-day fines not counted (`warnings_removed_next_day_dropped`) | 37.6% | 1,002,003 |  |
+| F1 = first notice, warning or fine; the repeat must be a fine outside any warning window (`first_notice_then_fine`) | 37.3% | 1,108,752 | same base as the headline |
+| The repeat must be the same violation type as F1 (`same_type`) | 28.6% | 1,108,752 |  |
+| The repeat must be on F1's route (`same_route`) | 21.5% | 1,108,752 | camera routes grew from 1 to about 100; most repeats are on another route |
+
+The first 7 answer the same question with different handling of warnings, the base and the day boundary: they span 37.3% to 41.3%. The last 2 ask a narrower question (the same kind of offence, the same route). `tables/repeat_12m_variants.csv`.
+
+### 1c. Vehicles fined in a calendar year, by fines that year (NYC DOT's definition)
+
+| year | vehicles fined | once | exactly 2 | 3 or more | 2 or more | without warnings: vehicles | once | exactly 2 | 3 or more | DOT reported (once / 2 / 3+) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2019 (2019-10-07..2019-12-31) | 5,823 | 86.1% | 8.4% | 5.5% | 13.9% | 1,784 | 89.7% | 6.7% | 3.5% |  |
+| 2020 | 40,308 | 80.9% | 10.5% | 8.6% | 19.1% | 39,825 | 80.9% | 10.5% | 8.6% |  |
+| 2021 | 40,054 | 86.1% | 9.2% | 4.6% | 13.9% | 40,054 | 86.1% | 9.2% | 4.6% |  |
+| 2022 | 50,940 | 85.8% | 9.1% | 5.1% | 14.2% | 38,932 | 86.0% | 9.1% | 4.9% | 86% / 9% / 5% |
+| 2023 | 132,537 | 78.5% | 12.9% | 8.6% | 21.5% | 124,153 | 79.6% | 12.6% | 7.8% | 80% / 12% / 8% |
+| 2024 | 488,969 | 65.0% | 17.5% | 17.6% | 35.0% | 369,035 | 69.9% | 16.6% | 13.5% |  |
+| 2025 | 768,266 | 62.2% | 18.5% | 19.3% | 37.8% | 746,451 | 63.0% | 18.4% | 18.6% |  |
+| 2026 (2026-01-01..2026-09-30) | 622,757 | 65.4% | 17.7% | 16.9% | 34.6% | 599,596 | 66.2% | 17.6% | 16.2% |  |
+
+Largest gap to DOT's published (whole-percent) split: 2022, 0.2 points as specified and 0.1 without warnings; 2023, 1.5 points as specified and 0.6 without warnings. DOT's report covers its bus-lane camera tickets and, per `docs/PRIOR-ART.md` item 4, may include fixed cameras; this file has bus-mounted cameras only. An MTA statement also gives 9% for vehicles with "more than one" violation, window not given; in whole calendar years the share with 2 or more fines here is 13.9% to 37.8%, never near it. Across whole years the share fined exactly twice runs from 9.1% to 18.5%, rising as cameras spread to about 100 routes and add double parking and bus stops. Part-years are marked with their dates. `tables/fines_by_calendar_year.csv`.
 
 ## 2. Fines per vehicle (all vehicles fined up to 2026-09-30)
 
@@ -179,4 +254,5 @@ By type: `tables/fines_per_1000_miles_by_months_since_start.csv`; every route-mo
 - **Caught again, not offended again.** The measure is being fined again by a bus camera. Camera coverage grew from 1 route in 2019 to about 100 in 2026, so a driver's chance of being caught again grew too; the ACE-era share is not directly comparable with the ABLE-era share.
 - **Right-censoring** is handled by the 365-day base rule, with the file cut at 2026-09-30 because the newest months are not yet processed (see "Change from SPEC wording").
 - **Left edge.** The file starts 2019-10-07, the first ABLE day, so F1 is the first camera fine on record.
-- **The MTA's 9%** is quoted in BRIEF.md from search summaries; its source, definition (window, base, whether same-day fines count) and date were not seen by this project. It was not verified at source.
+- **The 9%.** NYC DOT's 2024 report (opened, `docs/PRIOR-ART.md`) defines its 9% as the share of vehicles ticketed in calendar 2022 that got exactly two tickets that year; section 1c reproduces it. The MTA's own 9% ("more than one") was not seen at source and its window is unknown. Neither is comparable with the 12-month share.
+- **Warning notices** cannot be read from the file; they are dated by the 60-day rule, which outside sources date for several batches (`docs/DATES.md`) while the others are derived from it (SPEC.md "Changes after freeze" item 3). A warning period that ran longer or shorter on some route would move records between the two versions.

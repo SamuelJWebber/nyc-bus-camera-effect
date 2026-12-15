@@ -335,6 +335,161 @@ def test_route_labels_and_aliases(built):
     assert t.loc["M15+", "action"] == "camera route"
 
 
+FIXTURE_TREATMENT = """route,program,implementation_date,raw_route
+M15+,ABLE,2019-10-07,M15+
+B44+,ABLE,2019-10-30,B44+
+M15+,ACE,2024-06-20,M15+
+B44+,ACE,2024-06-20,B44+
+BX28,ACE,2024-09-16,BX28
+BX38,ACE,2024-09-16,BX38
+"""
+
+# ------------------------------------------------------------------------------------------- warning windows
+
+
+WARN_TREATMENT = pd.DataFrame({
+    "route": ["A1", "A1", "A2", "N2", "N3", "BX6+"],
+    "program": ["ABLE", "ACE", "ABLE", "ACE", "ACE", "ACE"],
+    "implementation_date": ["2022-12-12", "2024-06-20", "2022-12-12", "2024-09-16", "2024-09-30", "2024-09-30"]})
+# First-fine dates (+60 days): A1 ABLE 2023-02-10, A1 ACE 2024-08-19, A2 ABLE 2023-02-10 (no ACE on A2),
+# N2 ACE 2024-11-15, N3 ACE 2024-11-29, BX6+ ACE 2024-11-29.
+# (time, type code, route label, warning?, undated?, programme code)
+WARN_CASES = [
+    ("2022-12-01 10:00", 0, "A1", True, False, 1),    # before ABLE's implementation date (camera testing)
+    ("2023-02-09 23:59", 0, "A1", True, False, 1),    # last minute of the ABLE warning period
+    ("2023-02-10 00:00", 0, "A1", False, False, 1),   # first-fine day, same month: the exact day decides
+    ("2024-07-01 09:00", 0, "A1", False, False, 1),   # bus lane on an ABLE route: ACE does not restart its warnings
+    ("2024-07-01 09:00", 1, "A1", True, False, 2),    # 2024 ACE-on-ABLE: double parking before 2024-08-19
+    ("2024-08-18 23:00", 2, "A1", True, False, 2),    # bus stop, last day of the ACE warning period
+    ("2024-08-19 08:00", 2, "A1", False, False, 2),   # ACE fines start
+    ("2024-07-01 09:00", 1, "A2", False, True, 0),    # double parking on an ABLE route with no ACE date: undated
+    ("2024-09-01 09:00", 0, "N2", True, False, 3),    # ACE-only route, bus lane, before implementation
+    ("2024-11-14 12:00", 0, "N2", True, False, 3),    # ACE covers bus lane on an ACE-only route
+    ("2024-11-15 12:00", 0, "N2", False, False, 3),
+    ("2024-10-01 12:00", 2, "N2", True, False, 3),
+    ("2024-11-10 12:00", 1, "N2-N3", True, False, 3),  # two-route label: the earlier first-fine date, 2024-11-15
+    ("2024-11-20 12:00", 1, "N2-N3", False, False, 3),
+    ("2024-11-20 12:00", 1, "N3", True, False, 3),     # N3 alone fines from 2024-11-29
+    ("2024-11-20 12:00", 1, "BX6", True, False, 3),    # alias BX6 -> BX6+
+    ("2024-11-20 12:00", 1, "", False, True, 0),       # no route label: undated, kept as a fine
+    ("2024-11-20 12:00", 1, "Z9", False, True, 0),     # route not in the camera-start file
+]
+
+
+def warn_frame(categorical: bool) -> pd.DataFrame:
+    route = [c[2] for c in WARN_CASES]
+    return pd.DataFrame({
+        "veh": np.arange(len(WARN_CASES), dtype=np.int32),
+        "ts": pd.to_datetime([c[0] for c in WARN_CASES]),
+        "vtype": np.array([c[1] for c in WARN_CASES], dtype=np.int8),
+        "issued": True,
+        "route": pd.Categorical(route) if categorical else route})
+
+
+def test_first_fine_dates():
+    ff = R.first_fine_dates(WARN_TREATMENT).set_index(["route", "vtype"])
+    assert ff.loc[("A1", 0), "program"] == "ABLE" and ff.loc[("A1", 0), "first_fine"] == pd.Timestamp("2023-02-10")
+    assert ff.loc[("A1", 1), "program"] == "ACE" and ff.loc[("A1", 1), "first_fine"] == pd.Timestamp("2024-08-19")
+    assert ff.loc[("A1", 2), "first_fine"] == pd.Timestamp("2024-08-19")
+    assert ff.loc[("N2", 0), "program"] == "ACE" and ff.loc[("N2", 0), "first_fine"] == pd.Timestamp("2024-11-15")
+    assert ("A2", 0) in ff.index and ("A2", 1) not in ff.index and ("A2", 2) not in ff.index
+
+
+@pytest.mark.parametrize("categorical", [True, False])
+def test_warning_flags(categorical):
+    df = warn_frame(categorical)
+    wf = R.warning_flags(df, WARN_TREATMENT)
+    assert wf["warning"].tolist() == [c[3] for c in WARN_CASES]
+    assert wf["undated"].tolist() == [c[4] for c in WARN_CASES]
+    assert wf["programme"].tolist() == [c[5] for c in WARN_CASES]
+    assert wf.loc[12, "first_fine"] == pd.Timestamp("2024-11-15")  # N2-N3
+    assert pd.isna(wf.loc[16, "first_fine"])
+
+
+def test_warning_flags_real_dates_june_2024_ace_on_able():
+    """The project's own dates: double parking on M15+ (ABLE 2019, ACE 2024-06-20) is a warning up to 2024-08-18,
+    DOF's fine schedule taking effect 2024-08-19; its bus-lane records stay fines; on B35 (ACE only, 2024-09-16)
+    bus-lane records are warnings until 2024-11-15."""
+    treat = pd.read_csv(io.StringIO(FIXTURE_TREATMENT + "B35,ACE,2024-09-16,B35\n"), dtype=str)
+    df = pd.DataFrame({"veh": np.arange(6, dtype=np.int32),
+                       "ts": pd.to_datetime(["2024-08-18 18:00", "2024-08-19 07:00", "2024-07-15 08:00",
+                                             "2019-12-05 08:00", "2024-11-14 08:00", "2024-11-15 08:00"]),
+                       "vtype": np.array([1, 1, 0, 0, 0, 0], dtype=np.int8), "issued": True,
+                       "route": pd.Categorical(["M15+", "M15+", "M15+", "M15+", "B35", "B35"])})
+    assert R.warning_flags(df, treat)["warning"].tolist() == [True, False, False, True, True, False]
+
+
+def test_warning_flags_drive_the_no_warning_repeat_measure(built):
+    """Removing warning-window records changes F1 and repeats: V07's two ACE-on-ABLE notices on B44+ (2024-07-01,
+    07-20) are its only fines, so V07 leaves the base."""
+    treat = pd.read_csv(io.StringIO(FIXTURE_TREATMENT), dtype=str)
+    df = built["df"].copy()
+    df["warning"] = R.warning_flags(df, treat)["warning"].to_numpy()
+    fines = R.fines_of(df)
+    assert "warning" in fines.columns and int(fines["warning"].sum()) == 3
+    vs = R.vehicle_summary(fines, built["last_day"]).set_index("veh")
+    v07 = vs.loc[built["code"]["V07"]]
+    assert v07["f1_warning"] and v07["rep12"] and not v07["rep12_fine_after_notice"]
+    vs_nw = R.vehicle_summary(fines[~fines["warning"]].reset_index(drop=True), built["last_day"]).set_index("veh")
+    assert built["code"]["V07"] not in vs_nw.index and built["code"]["V13"] not in vs_nw.index
+    assert int(vs_nw["in_base"].sum()) == 8 and int(vs_nw.loc[vs_nw["in_base"], "rep12"].sum()) == 4
+
+
+def test_variant_flags(built):
+    vs = built["vs"]
+    r9, r12 = row(built, "V09"), row(built, "V12")
+    assert r9["rep12"] and not r9["rep12_excl_next_day"]  # its only repeat is the next calendar day
+    assert r12["rep12_excl_next_day"] and r12["rep12_same_type"] and r12["rep12_same_route"]
+    r5 = row(built, "V05")  # double parking on BX28-BX38, then on BX28: same type, another label
+    assert r5["rep12_same_type"] and not r5["rep12_same_route"]
+    r7 = row(built, "V07")  # double parking then bus stop on B44+: same route, another type
+    assert r7["rep12_same_route"] and not r7["rep12_same_type"]
+    assert int(vs["rep12_excl_next_day"].sum()) == int(vs["rep12"].sum()) - 1
+
+
+# ------------------------------------------------------------------------------------------- calendar years
+
+
+def test_fines_by_calendar_year():
+    rows = [  # (vehicle, time, warning)
+        (1, "2022-03-01 08:00", False),
+        (2, "2022-04-01 08:00", False), (2, "2022-05-01 08:00", False),
+        (3, "2022-04-01 08:00", False), (3, "2022-04-01 09:00", False), (3, "2022-09-01 08:00", False),
+        (4, "2022-06-01 08:00", True), (4, "2022-10-01 08:00", False),  # one warning: 2 notices, 1 fine
+        (5, "2022-06-02 08:00", True),  # only a warning: not a fined vehicle without warnings
+        (6, "2022-12-31 23:59", False), (6, "2023-01-01 00:01", False),  # once in each year, not twice
+        (1, "2023-02-01 08:00", False),
+        (2, "2023-01-05 08:00", False), (2, "2023-02-05 08:00", False), (2, "2023-03-05 08:00", False),
+        (2, "2023-12-31 08:00", False),
+    ]
+    fines = pd.DataFrame({"veh": [r[0] for r in rows], "ts": pd.to_datetime([r[1] for r in rows]),
+                          "vtype": np.int8(0), "route": "A1", "warning": [r[2] for r in rows]})
+    t = R.fines_by_calendar_year(fines).set_index("year")
+    y22, y23 = t.loc[2022], t.loc[2023]
+    assert (y22["n_vehicles"], y22["n_fines"]) == (6, 10)
+    assert (y22["share_1"], y22["share_2"], y22["share_3plus"]) == pytest.approx((3 / 6, 2 / 6, 1 / 6))
+    assert y22["share_2plus"] == pytest.approx(3 / 6)
+    assert (y22["n_vehicles_no_warnings"], y22["n_fines_no_warnings"]) == (5, 8)
+    assert (y22["share_1_no_warnings"], y22["share_2_no_warnings"], y22["share_3plus_no_warnings"]) == \
+        pytest.approx((3 / 5, 1 / 5, 1 / 5))
+    assert y22["share_of_fines_in_warning_windows"] == pytest.approx(2 / 10)
+    assert (y23["n_vehicles"], y23["share_1"], y23["share_2"], y23["share_3plus"]) == \
+        (3, pytest.approx(2 / 3), 0.0, pytest.approx(1 / 3))
+    assert not y22["complete_year"] and y22["period"] == "2022-03-01..2022-12-31"
+    assert y23["complete_year"] and y23["period"] == "2023-01-01..2023-12-31"
+    assert (y22["dot_share_1"], y22["dot_share_2"], y22["dot_share_3plus"]) == (0.86, 0.09, 0.05)
+    assert (y23["dot_share_1"], y23["dot_share_2"], y23["dot_share_3plus"]) == (0.80, 0.12, 0.08)
+    # no warning column: the as-specified columns only
+    t2 = R.fines_by_calendar_year(fines.drop(columns="warning")).set_index("year")
+    assert "share_2_no_warnings" not in t2.columns and t2.loc[2022, "share_2"] == pytest.approx(2 / 6)
+
+
+def test_dot_gap():
+    c = {"share_1": 0.858, "share_2": 0.091, "share_3plus": 0.051,
+         "dot_reported": {"share_1": 0.86, "share_2": 0.09, "share_3plus": 0.05}}
+    assert R.dot_gap(c) == pytest.approx(0.2)
+
+
 def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     """The whole driver on the fixture: summary.json and README.md are written and carry the hand-worked answers."""
     cache = tmp_path / "cache" / "violations"
@@ -358,9 +513,10 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     assert (ov["n_base"], ov["n_repeat_12m"]) == (10, 5)
     assert S["repeat_12m"]["spec_literal"]["overall"]["n_base"] == 10
     assert S["per_1000_bus_miles"]["computed"] is False
-    # Warning windows in the fixture: V07's double-parking (2024-07-01) and bus-stop (2024-07-20) fines on B44+
-    # and V12... no: V13's bus-stop fine on M15+ (2024-08-01) are ACE-on-ABLE notices before 2024-08-19. V07 and
-    # V13 have no other fine, so they leave the base; nobody else changes. Base 8, repeats 4 (V03, V09, V10, V12).
+    # Warning windows in the fixture: V07's double-parking (2024-07-01) and bus-stop (2024-07-20) fines on B44+ and
+    # V13's bus-stop fine on M15+ (2024-08-01) are ACE-on-ABLE notices before ACE's first-fine date, 2024-08-19.
+    # V07 and V13 have no other fine, so they leave the base; nobody else changes. Base 8, repeats 4 (V03, V09,
+    # V10, V12).
     ww = S["warning_window"]
     assert ww["counts"]["issued_in_warning_windows"] == 3
     assert ww["counts"]["issued_records_through_cut"] == 25

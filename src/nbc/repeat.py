@@ -465,7 +465,7 @@ def warning_flags(df: pd.DataFrame, treatment: pd.DataFrame, warning_days: int =
     else:
         codes, uniq = pd.factorize(route.astype(str))
         labels = [str(u) for u in uniq]
-    table = np.full((len(labels) + 1, len(TYPES)), np.datetime64("NaT"), dtype="datetime64[ns]")
+    table = np.full((len(labels) + 1, len(TYPES)), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     prog = np.zeros((len(labels) + 1, len(TYPES)), dtype=np.int8)
     for i, lab in enumerate(labels):
         parts = [FINE_ROUTE_ALIASES.get(p, p) for p in split_route_label(lab)]
@@ -477,7 +477,7 @@ def warning_flags(df: pd.DataFrame, treatment: pd.DataFrame, warning_days: int =
                 prog[i, code] = pr
     codes = np.where(codes < 0, len(labels), codes)  # missing label -> the all-NaT last row
     vt = df["vtype"].to_numpy().astype(np.int64)
-    first = np.full(len(df), np.datetime64("NaT"), dtype="datetime64[ns]")
+    first = np.full(len(df), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     programme = np.zeros(len(df), dtype=np.int8)
     ok = vt >= 0
     first[ok] = table[codes[ok], vt[ok]]
@@ -732,7 +732,7 @@ def warning_window_summary(df: pd.DataFrame, wf: pd.DataFrame, treatment: pd.Dat
         z = np.datetime64(r["first_fine"], "ns")
         could_be_warning |= (u_vt == r["vtype"]) & (u_ts >= a) & (u_ts < z)
     u_year = pd.Series(year[um]).value_counts().sort_index()
-    u_labels = pd.Series(lab[um]).replace("", "(no route label)").value_counts()
+    u_labels = pd.Series(lab[um]).replace("", NO_LABEL).value_counts()
     base = vs[vs["in_base"]]
     f1d = pd.to_datetime(base["f1_ts"])
     era = np.where(f1d < ACE_START, "ABLE era (F1 before 2024-06-20)", "ACE era (F1 from 2024-06-20)")
@@ -1474,6 +1474,7 @@ def pct(x, digits: int = 1) -> str:
     return "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.{digits}f}%"
 
 
+NO_LABEL = "(no route label)"
 NARROWER_VARIANTS = ("same_type", "same_route")  # variants that ask a narrower question, listed last
 
 
@@ -1517,10 +1518,10 @@ def write_readme(S: dict) -> str:
       "count, the calendar-year table and the definitional variants are after-freeze changes (see \"After-freeze "
       "changes\").")
     w("")
-    w("## The answer in one paragraph")
+    w("## The answer")
     w("")
     para = (
-        f"Two questions, two numbers. **Of the vehicles fined by a bus camera, how many were fined again within a "
+        f"Two questions, two numbers. **(1) Of the vehicles fined by a bus camera, how many were fined again within a "
         f"year?** Of the {ov['n_base']:,} vehicles whose first fine came at least a year before {r['cut']} (the end "
         f"of the last complete month), **{pct(ov['share_repeat_12m'])}** were fined again on a later day within 365 "
         f"days of that first fine. That is the count as SPEC.md specifies it: every record the file marks "
@@ -1532,20 +1533,25 @@ def write_readme(S: dict) -> str:
     if "ABLE" in era and "ACE" in era and "ABLE" in era_n and "ACE" in era_n:
         para += (f"By era of the first fine: ABLE era {pct(era['ABLE']['share_repeat_12m'])} "
                  f"({pct(era_n['ABLE']['share_repeat_12m'])} without warnings), ACE era "
-                 f"{pct(era['ACE']['share_repeat_12m'])} ({pct(era_n['ACE']['share_repeat_12m'])}). ")
+                 f"{pct(era['ACE']['share_repeat_12m'])} ({pct(era_n['ACE']['share_repeat_12m'])}).")
+    w(para.strip())
+    w("")
     if 2022 in cy and 2023 in cy:
         c22, c23 = cy[2022], cy[2023]
         same = round(100 * c22["share_2"]) == round(100 * DOT_REPORTED[2022]["share_2"])
-        para += (
-            f"**Of the vehicles fined in one calendar year, how many were fined exactly twice that year?** That is "
-            f"NYC DOT's measure, and the 9% quoted in the brief is DOT's figure for 2022 (86% once, 9% twice, 5% "
-            f"three or more). This file gives {split3(c22)} for 2022 ({split3(c22, '_no_warnings')} without "
+        w(
+            f"**(2) Of the vehicles fined in one calendar year, how many were fined exactly twice that year?** That is "
+            f"NYC DOT's published measure: for 2022 DOT reports 86% once, 9% twice, 5% three or more. It is one of "
+            f"the two published sources of the 9% the brief attributes to the MTA (`docs/PRIOR-ART.md` item 4); the "
+            f"other, an MTA statement that 9% received \"more than one\", gives no window, and no whole-year share "
+            f"of 2 or more fines here is near it (section 1c). This file gives {split3(c22)} for 2022 ({split3(c22, '_no_warnings')} without "
             f"warnings) and {split3(c23)} for 2023 ({split3(c23, '_no_warnings')}; DOT 80% / 12% / 8%)"
             + (". The file reproduces DOT's 9%. " if same else ". ")
             + f"The {pct(ov['share_repeat_12m'])} answers the first question and is not comparable with the 9%: it "
             f"follows each vehicle for 365 days from its own first fine and counts any second fine, where DOT counts "
-            f"within one calendar year and reports exactly two. ")
-    para += (
+            f"within one calendar year and reports exactly two.")
+        w("")
+    w(
         f"How the 12-month share is defined moves it by points; its binomial 95% interval "
         f"({pct(ov['ci95_lo'])} to {pct(ov['ci95_hi'])}) only reflects sampling noise, and the base is a census. "
         f"Counting a same-day second fine gives {pct(var['same_day_counted']['share'])}; ignoring next-day fines, "
@@ -1557,7 +1563,6 @@ def write_readme(S: dict) -> str:
         f"{pct(f['share_of_fines_to_vehicles_with_2plus'])} of all fines; the top 1% of vehicles "
         f"({f['top_1pct_vehicles']:,} vehicles, {f['top_1pct_min_fines']}+ fines each) hold "
         f"{pct(f['top_1pct_share_of_fines'])}. {hf['verdict']}")
-    w(para)
     w("")
     w("## Data used")
     w("")
@@ -1587,6 +1592,8 @@ def write_readme(S: dict) -> str:
           "`tables/repeat_12m_by_f1_month.csv`).")
     w("")
     un = ww["undated"]
+    u_lab = ", ".join(f"{v:,} with no route label" if k == NO_LABEL else f"{v:,} with label `{k}`"
+                      for k, v in un["by_label"].items())
     w("## Definitions")
     w("")
     w("- **Fine (as specified, the headline)**: a record with status \"VIOLATION ISSUED\". Exempt (bus, emergency, "
@@ -1600,8 +1607,8 @@ def write_readme(S: dict) -> str:
       f"3; NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). A label naming two routes "
       f"(`BX28-BX38`, `Q10/Q80`) takes the earlier date. Dates per route and type: `tables/first_fine_dates.csv`.")
     w(f"- **Undated records**: {un['issued_records']:,} issued records up to the cut have no dated programme "
-      f"({', '.join(f'{k}: {v:,}' for k, v in un['by_label'].items())}; by year "
-      f"{', '.join(f'{k}: {v:,}' for k, v in un['by_year'].items())}). They are **kept as fines** in both versions. "
+      f"({u_lab}; by year: "
+      f"{', '.join(f'{k} {v:,}' for k, v in un['by_year'].items())}). They are **kept as fines** in both versions. "
       f"{un['on_days_no_route_was_in_a_warning_window_for_their_type']:,} of them fall on days when no route was "
       f"in a warning window for their violation type, so they cannot be warnings whatever route they were on; "
       f"the other {un['on_days_some_route_was_in_a_warning_window_for_their_type']:,} cannot be placed.")
@@ -1629,8 +1636,8 @@ def write_readme(S: dict) -> str:
       f"notices included. A record-level warning-window flag is added and every repeat measure is also given "
       f"without warning-window records (`repeat_12m_no_warnings`): {pct(ovn['share_repeat_12m'])} against "
       f"{pct(ov['share_repeat_12m'])}.")
-    w("2. **The 9% (finding 1).** Earlier versions set the 12-month share \"against the MTA's 9%\". They are "
-      "different measures. DOT's calendar-year measure is now computed (`fines_by_calendar_year`, section 1c) and "
+    w("2. **The 9% (finding 1).** Earlier versions set the 12-month share beside the brief's 9% as if the two "
+      "measured the same thing. They do not. DOT's calendar-year measure is now computed (`fines_by_calendar_year`, section 1c) and "
       "reproduces DOT's 2022 split; the 12-month share is no longer compared with the 9%.")
     w("3. **Intervals (finding 11).** The Wilson intervals stay in `summary.json` but are binomial noise on a "
       "census; the definitional variants (`repeat_12m.variants`, section 1b) are the uncertainty that matters.")
@@ -1651,8 +1658,8 @@ def write_readme(S: dict) -> str:
               for g in r[k] if g["ci95_hi"] is not None]
     w(f"As specified (warning notices counted as fines) and without warning-window notices. The Wilson 95% "
       f"intervals are in `summary.json` and `tables/repeat_12m.csv`; on this census they are "
-      f"+-{100 * (ov['ci95_hi'] - ov['ci95_lo']) / 2:.2f} points overall and at most "
-      f"+-{100 * max(halves, default=0):.1f} for any group, less than the definitional choices in section 1b move "
+      f"\u00b1{100 * (ov['ci95_hi'] - ov['ci95_lo']) / 2:.2f} points overall and at most "
+      f"\u00b1{100 * max(halves, default=0):.1f} for any group, less than the definitional choices in section 1b move "
       "the share.")
     w("")
     w("| group | base vehicles | fined again within 12 months | without warnings: base | without warnings: fined "
@@ -1696,8 +1703,8 @@ def write_readme(S: dict) -> str:
       f"June-batch ABLE routes dated 2024-06-20 to 2024-08-18, before DOF's fine schedule took effect "
       f"({wc['ace_on_able_dp_bs_before_their_ace_first_fine']:,} with the September-batch ABLE routes). For "
       f"{wc['base_vehicles_whose_f1_is_a_warning']:,} of the {wc['base_vehicles']:,} base vehicles "
-      f"({pct(wsh['base_vehicles_whose_f1_is_a_warning'])}) the first \"fine\" is a warning "
-      + ", ".join(f"{g['group']}: {pct(g['share'])}" for g in ww["f1_is_warning_by_era"]) + ".")
+      f"({pct(wsh['base_vehicles_whose_f1_is_a_warning'])}) the first \"fine\" is a warning ("
+      + "; ".join(f"{g['group'].split()[0]} era {pct(g['share'])}" for g in ww["f1_is_warning_by_era"]) + ").")
     w("")
     w("| year | issued records | in a warning window | share |")
     w("|---|---:|---:|---:|")
@@ -1743,15 +1750,16 @@ def write_readme(S: dict) -> str:
     for c in S["fines_by_calendar_year"]:
         if c.get("dot_reported"):
             a, b = dot_gap(c), dot_gap(c, "_no_warnings")
-            dot_txt.append(f"{c['year']}: largest gap to DOT's rounded split {a:.1f} points as specified, {b:.1f} "
-                           "without warnings")
+            dot_txt.append(f"{c['year']}, {a:.1f} points as specified and {b:.1f} without warnings")
     full = [c for c in S["fines_by_calendar_year"] if c["complete_year"]]
     s2 = [c["share_2"] for c in full]
     s2p = [c["share_2plus"] for c in full]
-    w("Against DOT's published split (" + "; ".join(dot_txt) + "). DOT's report covers its bus-lane camera "
+    w("Largest gap to DOT's published (whole-percent) split: " + "; ".join(dot_txt) + ". DOT's report covers its "
+      "bus-lane camera "
       "tickets and, per `docs/PRIOR-ART.md` item 4, may include fixed cameras; this file has bus-mounted cameras "
       "only. An MTA statement also gives 9% for vehicles with \"more than one\" violation, window not given; in "
-      f"whole calendar years the share with 2 or more fines here is {pct(min(s2p))} to {pct(max(s2p))}. "
+      f"whole calendar years the share with 2 or more fines here is {pct(min(s2p))} to {pct(max(s2p))}, never "
+      "near it. "
       f"Across whole years the share fined exactly twice runs from {pct(min(s2))} to {pct(max(s2))}, rising as "
       "cameras spread to about 100 routes and add double parking and bus stops. Part-years are marked with their "
       "dates. `tables/fines_by_calendar_year.csv`.")
@@ -1863,8 +1871,9 @@ def write_readme(S: dict) -> str:
       "(\"more than one\") was not seen at source and its window is unknown. Neither is comparable with the "
       "12-month share.")
     w("- **Warning notices** cannot be read from the file; they are dated by the 60-day rule, which outside sources "
-      "confirm for 14 batches and which the other batches inherit (SPEC.md \"Changes after freeze\" item 3). A "
-      "warning period that ran longer or shorter on some route would move records between the two versions.")
+      "date for several batches (`docs/DATES.md`) while the others are derived from it (SPEC.md \"Changes after "
+      "freeze\" item 3). A warning period that ran longer or shorter on some route would move records between the "
+      "two versions.")
     return "\n".join(L) + "\n"
 
 

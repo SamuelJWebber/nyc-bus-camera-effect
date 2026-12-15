@@ -1,0 +1,10 @@
+name,label,share,n_base,n_repeat,note
+as_specified,"As specified (the headline): every ""VIOLATION ISSUED"" record is a fine, warning-window notices included; repeat = a fine 1-365 days after F1's date; base F1 at least 365 days before the cut (2026-09-30)",0.3975992827972351,1108752,440839,
+warnings_removed,"Warning-window notices removed: only records dated on or after the covering programme's first-fine date count, for F1 and for the repeat",0.3827753010719529,1002003,383542,repeat_12m_no_warnings.overall; vehicles whose only notices were warnings leave the base
+spec_literal_base,"SPEC-literal base: F1 at least 365 days before the file's last record (2026-12-08), all fines, no cut",0.3958996884807741,1202494,476067,follow-up years of the last cohorts end in months the file has not yet filled
+same_day_counted,A second fine on F1's own date counts as a repeat,0.4128452530412572,1108752,457743,
+next_day_dropped,Fines on the day after F1 do not count: repeat = a fine 2-365 days after F1's date,0.3907447292090567,1108752,433239,"counting as non-repeaters all vehicles whose first later fine came the next day, even if fined again later in the year, gives 38.0%"
+warnings_removed_next_day_dropped,Warnings removed and next-day fines not counted,0.3761246223813701,1002003,376878,
+first_notice_then_fine,"F1 = first notice, warning or fine; the repeat must be a fine outside any warning window",0.37293461477408835,1108752,413492,same base as the headline
+same_type,The repeat must be the same violation type as F1,0.28599903314717806,1108752,317102,
+same_route,The repeat must be on F1's route,0.2154701862995512,1108752,238903,camera routes grew from 1 to about 100; most repeats are on another route
