@@ -298,3 +298,215 @@ def test_presence_counts_only_pre_and_post_months_and_path_change_flag():
     assert row["n_stretches_used"] == 4 and row["n_stretches_path_change"] == 1
     row2, st2 = S.analyse_route(meta, raw, _raw_viol(), drop_path_change=True)
     assert row2["n_stretches_used"] == 3 and "101" not in set(st2["from_id"])
+
+
+# ------------------------------------------------------------------------------------------------ warning-month selection
+# (breaker round 2, finding 5: rank stretches by issued records in the warning months s..f-1, outside both means)
+
+def _meta_x1(**kw):
+    return dict(route="X1", set="B", group="primary", program="ACE", f=T("2024-11-01"), s=T("2024-09-01"),
+                borough="Brooklyn", cbd=False, breaks=[], censor_from=pd.NaT, **kw)
+
+
+def _raw_warn(n100=200, n101=150, n102=10):
+    """Warning-month (2024-09..10) issued records, placed so the ranking differs from _raw_viol's f..f+5 one."""
+    north = lambda m: str(40.7 + _north(m))  # noqa: E731
+    return pd.DataFrame([
+        dict(bus_route_id="X1", stop_id="w1", bus_stop_latitude=north(20), bus_stop_longitude="-73.955",
+             violation_type="MOBILE BUS STOP", n=str(n100)),  # stretch 100-101
+        dict(bus_route_id="X1", stop_id="w2", bus_stop_latitude=north(-20), bus_stop_longitude="-73.945",
+             violation_type="MOBILE DOUBLE PARKED", n=str(n101)),  # stretch 101-102
+        dict(bus_route_id="X1", stop_id="w3", bus_stop_latitude=north(15), bus_stop_longitude="-73.935",
+             violation_type="MOBILE BUS LANE", n=str(n102)),  # stretch 102-103
+    ])
+
+
+GAINS = [0.00, 0.01, 0.05, 0.03]
+MILES = {"100": 0.5, "101": 0.75, "102": 1.0, "103": 1.25}
+
+
+def _wmean(keys, vals):
+    return sum(MILES[k] * vals[k] for k in keys) / sum(MILES[k] for k in keys)
+
+
+def test_warning_selection_ranks_by_warning_months_not_f_to_f5():
+    gain = dict(zip(["100", "101", "102", "103"], GAINS))
+    raw = _raw_route(GAINS)
+    # f..f+5 fines put 102-103 and 103-104 high; warning-month records put 100-101 and 101-102 high
+    row_f, st_f = S.analyse_route(_meta_x1(), raw, _raw_viol(), raw_vw=_raw_warn())
+    row_w, st_w = S.analyse_route(_meta_x1(), raw, _raw_viol(), raw_vw=_raw_warn(), selection="warning_mile")
+    assert row_f["eligible"] and row_w["eligible"]
+    assert row_w["warning_window"] == "2024-09..2024-10"
+    gf, gw = st_f.set_index("from_id")["group"], st_w.set_index("from_id")["group"]
+    assert list(gf.loc[["100", "101", "102", "103"]]) == ["low", "low", "high", "high"]
+    assert list(gw.loc[["100", "101", "102", "103"]]) == ["high", "high", "low", "low"]
+    w = st_w.set_index("from_id")
+    assert list(w.loc[["100", "101", "102", "103"], "fines"]) == [200, 150, 10, 0]
+    assert w.loc["100", "intensity"] == pytest.approx(200 / 0.5)
+    # known answers: the frozen D_r and its mirror image under the warning ranking
+    d_frozen = _wmean(["102", "103"], gain) - _wmean(["100", "101"], gain)
+    assert row_f["D_w"] == pytest.approx(d_frozen)
+    assert row_w["D_w"] == pytest.approx(-d_frozen)
+    # the frozen run also reports every selection's D_r on the same stretches
+    assert row_f["D_w_warning_mile"] == pytest.approx(row_w["D_w"])
+    assert row_f["D_w_frozen"] == pytest.approx(row_f["D_w"])
+    assert row_f["share_stretches_same_group_frozen_vs_warning_trip_mile"] == pytest.approx(0.0)
+    # the warning months never enter a mean, so the deltas are the same under both selections
+    assert list(st_f["delta"]) == pytest.approx(list(st_w["delta"]))
+    assert row_w["warn_fines_own_total"] == 360 and row_w["fines_own_total"] == 755
+
+
+def test_trip_mile_normalisation_uses_window_trips_and_falls_back():
+    raw = _raw_route(GAINS)
+    warn = raw["year"].eq("2024") & raw["month"].isin(["9", "10"])
+    # 100-101 runs 10,000 trips a month in the warning months (others 1,000): exposure, not blocking
+    m100 = warn & raw["timepoint_stop_id"].eq("100")
+    for c in ("dist_x_trips", "min_x_trips", "trips"):
+        raw.loc[m100, c] = (raw.loc[m100, c].astype(float) * 10).astype(str)
+    # 103-104 has no rows in the warning months: its trips fall back to its mean over the used months (1,000)
+    raw = raw[~(warn & raw["timepoint_stop_id"].eq("103"))].copy()
+    vw = _raw_warn(n100=200, n101=150, n102=60)
+    row_m, st_m = S.analyse_route(_meta_x1(), raw, _raw_viol(), raw_vw=vw, selection="warning_mile")
+    row_t, st_t = S.analyse_route(_meta_x1(), raw, _raw_viol(), raw_vw=vw, selection="warning_trip_mile")
+    t = st_t.set_index("from_id")
+    assert t.loc["100", "trips_warn"] == pytest.approx(10000) and t.loc["103", "trips_warn"] == pytest.approx(1000)
+    assert row_t["n_trips_fallback_warn"] == 1
+    # records per 1,000 trip-miles = 1000 * records / (mean monthly trips * 2 warning months * miles)
+    assert t.loc["100", "intensity"] == pytest.approx(1000 * 200 / (10000 * 2 * 0.5))  # 20
+    assert t.loc["101", "intensity"] == pytest.approx(1000 * 150 / (1000 * 2 * 0.75))  # 100
+    assert t.loc["102", "intensity"] == pytest.approx(1000 * 60 / (1000 * 2 * 1.0))    # 30
+    assert t.loc["103", "intensity"] == pytest.approx(0.0)
+    # per mile 100-101 is high (400 per mile); per trip-mile it drops to low and 102-103 rises
+    gm = st_m.set_index("from_id")["group"]
+    assert list(gm.loc[["100", "101", "102", "103"]]) == ["high", "high", "low", "low"]
+    assert list(t.loc[["100", "101", "102", "103"], "group"]) == ["low", "high", "high", "low"]
+    gain = dict(zip(["100", "101", "102", "103"], GAINS))
+    assert row_t["D_w"] == pytest.approx(_wmean(["101", "102"], gain) - _wmean(["100", "103"], gain))
+    # f..f+5 trips are all 1,000, so the frozen trip-mile ranking equals the frozen per-mile one
+    assert list(t["group_frozen_trip_mile"]) == list(t["group_frozen"])
+
+
+def test_warning_selection_needs_warning_counts():
+    row, st = S.analyse_route(_meta_x1(), _raw_route(GAINS), _raw_viol(), raw_vw=None, selection="warning_trip_mile")
+    assert not row["eligible"] and st is None and "warning-month" in row["reason"]
+    # the frozen selection does not need them; the warning columns are then empty
+    row, st = S.analyse_route(_meta_x1(), _raw_route(GAINS), _raw_viol(), raw_vw=None)
+    assert row["eligible"] and np.isnan(row["D_w_warning_trip_mile"]) and st["fines_warn"].isna().all()
+    with pytest.raises(ValueError):
+        S.analyse_route(_meta_x1(), _raw_route(GAINS), _raw_viol(), selection="nonsense")
+
+
+def test_pull_warning_violations_query_window_labels_and_user_agent(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "CACHE", tmp_path)
+    calls = []
+
+    def fake_soql(dataset, query, user_agent=None):
+        calls.append((dataset, query, user_agent))
+        return [dict(bus_route_id="B35", stop_id="1", bus_stop_latitude="40.6", bus_stop_longitude="-73.9",
+                     violation_type="MOBILE BUS STOP", n="7")]
+
+    monkeypatch.setattr(S, "soql", fake_soql)
+    meta = dict(route="B35", s=T("2024-09-01"), f=T("2024-11-01"))
+    v = S.pull_warning_violations(meta)
+    assert len(v) == 1 and S.warning_violation_path(meta).name == "violwarn_B35_2024-09_2024-11.csv"
+    ds, q, ua = calls[0]
+    assert ds == "kh8p-hcbm" and ua == "nyc-bus-cameras-study"
+    assert "first_occurrence >= '2024-09-01T00:00:00' AND first_occurrence < '2024-11-01T00:00:00'" in q
+    assert "bus_route_id IN ('B35', 'S46')" in q and "violation_status = 'VIOLATION ISSUED'" in q
+    assert q == S.violation_query(["B35", "S46"], T("2024-09-01"), T("2024-11-01"))  # same form as f..f+5
+    side = S.warning_violation_path(meta).with_suffix(".json").read_text()
+    assert "nyc-bus-cameras-study" in side
+    S.pull_warning_violations(meta)  # cached: no second request
+    assert len(calls) == 1
+
+
+def test_http_get_sends_the_given_user_agent(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "STOP_FILE", tmp_path / "STOP-DATA-NY-GOV")
+    monkeypatch.setattr(S, "OTHER_BLOCK_FILES", ())
+    monkeypatch.setattr(S, "SLEEP_S", 0.0)
+    seen = []
+
+    class R:
+        status_code = 200
+        content = b"ok"
+
+    class Sess:
+        headers = {}
+
+        def get(self, url, params=None, timeout=None, headers=None):
+            seen.append(headers)
+            return R()
+
+    monkeypatch.setattr(S, "_session", Sess())
+    assert S.http_get("https://data.ny.gov/resource/kh8p-hcbm.csv", user_agent="nyc-bus-cameras-study") == b"ok"
+    assert seen == [{"User-Agent": "nyc-bus-cameras-study"}]
+
+
+def test_pull_all_stops_on_429_and_lists_routes_not_done(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "CACHE", tmp_path)
+    monkeypatch.setattr(S, "pull_stretches", lambda meta: pd.DataFrame())
+    monkeypatch.setattr(S, "pull_violations", lambda meta: pd.DataFrame())
+    done = []
+
+    def fake_warn(meta):
+        if done:
+            raise S.SourceBlocked("HTTP 429 from https://data.ny.gov/...")
+        done.append(meta["route"])
+        return pd.DataFrame()
+
+    monkeypatch.setattr(S, "pull_warning_violations", fake_warn)
+    rows = [dict(route=r, set="B", f=T("2024-11-01"), s=T("2024-09-01"), breaks=[], cbd=False, censor_from=pd.NaT)
+            for r in ("R1", "R2", "R3")]
+    status = S.pull_all(pd.DataFrame(rows), log=lambda *a: None)
+    assert status["warning_pulled"] == ["R1"] and status["warning_not_pulled"] == ["R2", "R3"]
+    assert "429" in status["blocked"]
+
+
+# ------------------------------------------------------------------------------------------------ dataset switch (finding 10)
+
+def test_same_dataset_window_keeps_months_of_fs_dataset():
+    meta = dict(f=T("2024-11-01"), breaks=[], cbd=False, censor_from=pd.NaT)
+    al = S.route_window(meta, same_dataset=True)
+    assert all(m < T("2025-01-01") for m in al.values()) and S.window_counts(al) == (9, 2)
+    meta = dict(f=T("2025-11-01"), breaks=[], cbd=False, censor_from=pd.NaT)
+    al = S.route_window(meta, same_dataset=True)
+    assert all(m >= T("2025-01-01") for m in al.values()) and S.window_counts(al) == (7, 12)
+    assert S.stretch_dataset(T("2024-12-01")) == "58t6-89vi" and S.stretch_dataset(T("2025-01-01")) == "kufs-yh3x"
+
+
+def test_switch_link_removes_level_jump():
+    month_of = {0: T("2024-11-01"), 1: T("2024-12-01"), 2: T("2025-01-01"), 3: T("2025-02-01"), 4: T("2025-03-01")}
+    piv = pd.DataFrame({0: [0.0, np.nan], 1: [0.0, 0.2], 2: [0.1, 0.3], 3: [0.1, 0.3], 4: [0.15, 0.3]},
+                       index=["a", "b"])
+    out, jump = S.switch_link(piv, month_of)
+    assert jump.loc["a"] == pytest.approx(0.1) and jump.loc["b"] == pytest.approx(0.1)
+    assert list(out.loc["a"]) == pytest.approx([0.0, 0.0, 0.0, 0.0, 0.05])
+    # a window inside one dataset is left alone
+    same, none = S.switch_link(piv[[0, 1]], month_of)
+    assert none is None and same.equals(piv[[0, 1]])
+
+
+def test_dataset_switch_artefact_and_level_linked_check():
+    # no real gains; from 2025-01 stretch 102-103 reads 8% faster (a dataset artefact)
+    raw = _raw_route([0, 0, 0, 0])
+    art = raw["timepoint_stop_id"].eq("102") & raw["year"].eq("2025")
+    raw.loc[art, "min_x_trips"] = (raw.loc[art, "min_x_trips"].astype(float) / math.exp(0.08)).astype(str)
+    row, _ = S.analyse_route(_meta_x1(), raw, _raw_viol())
+    assert row["n_post_months_kufs_yh3x"] == 10 and row["n_pre_months_kufs_yh3x"] == 0
+    assert row["D_w"] == pytest.approx(1.0 * 0.08 * 10 / 12 / 2.25)  # the artefact passes into D_r
+    row2, st2 = S.analyse_route(_meta_x1(), raw, _raw_viol(), link_switch=True)
+    assert row2["switch_linked"] and row2["D_w"] == pytest.approx(0.0, abs=1e-12)
+    assert st2.set_index("from_id").loc["102", "switch_jump"] == pytest.approx(0.08)
+    row3, _ = S.analyse_route(_meta_x1(), raw, _raw_viol(), same_dataset=True)
+    assert not row3["eligible"] and "2 post" in row3["reason"]
+    row4, _ = S.analyse_route(_meta_x1(), raw, _raw_viol(), same_dataset=True, min_months=2)
+    assert row4["eligible"] and row4["n_post_months"] == 2 and row4["D_w"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_few_routes_guard_drops_point_intervals():
+    one = {"n_routes": 1, "headline_D_mile_weighted": {"est_log": 0.01, "lo_log": 0.01, "hi_log": 0.01,
+                                                      "est_pct": 1.0, "lo_pct": 1.0, "hi_pct": 1.0}}
+    g = S.few_routes_guard(one)
+    assert g["headline_D_mile_weighted"] is None and g["single_route_values"]["headline_D_mile_weighted"]["est_pct"] == 1.0
+    two = {"n_routes": 2, "headline_D_mile_weighted": {"est_log": 0.0}}
+    assert S.few_routes_guard(two) is two

@@ -9,9 +9,16 @@ one route at a time; on the first HTTP 429 or 403 every request stops and cache/
 - stretch speeds: 58t6-89vi (2023-2024) and kufs-yh3x (2025 on), weekday, hours 7-18, grouped by
   (route_id, direction, timepoint_stop_id, next_timepoint_stop_id, year, month) with trip-weighted sums;
 - issued violations: kh8p-hcbm, grouped by (bus_route_id, stop_id, bus_stop_latitude, bus_stop_longitude,
-  violation_type), first_occurrence in [f, f + 6 months).
+  violation_type), first_occurrence in [f, f + 6 months) (the frozen selection) and, since breaker round 2, in the
+  warning months [s, f) (the warning-month selection; User-Agent "nyc-bus-cameras-study", cache violwarn_*).
 
-CLI: `PYTHONPATH=src python3 -m nbc.stretches pull|analyse|all [--sets primary,heldout]`.
+"Busy" stretches are ranked four ways (SELECTIONS): the frozen SPEC 13 ranking (f..f+5 fines per mile, inside the
+outcome window), and warning-month records and/or per-bus-trip-mile normalisation, which keep the ranking out of
+the outcome window and remove bus-trip exposure. Every check runs for the frozen and the warning trip-mile ranking.
+The stretch dataset switch at 2025-01 (58t6-89vi -> kufs-yh3x) is quantified and checked (same-dataset windows, a
+per-stretch level link).
+
+CLI: `PYTHONPATH=src python3 -m nbc.stretches pull|analyse|all [--group primary,heldout]`.
 """
 from __future__ import annotations
 
@@ -868,7 +875,10 @@ def analyse_route(meta, raw_sp: pd.DataFrame, raw_vi: pd.DataFrame, use_censor: 
         pct_cols.append(f"D_w_{sel}")
     for k in pct_cols:
         row[k + "_pct"] = pct(row[k])
-    row["share_stretches_same_group_as_frozen"] = float((st["group"] == st["group_frozen"]).mean())
+    # how far the warning-month trip-mile ranking departs from the frozen one on this route's stretches
+    row["share_stretches_same_group_frozen_vs_warning_trip_mile"] = (
+        float((st["group_frozen"] == st["group_warning_trip_mile"]).mean())
+        if st["group_warning_trip_mile"].notna().all() else np.nan)
     row["spearman_intensity_frozen_vs_warning_trip_mile"] = _spearman(st["intensity_frozen"],
                                                                       st["intensity_warning_trip_mile"])
     return row, st
@@ -1089,6 +1099,22 @@ def _eligible(p: pd.DataFrame, g: str) -> list[str]:
     return sorted(p.loc[(p["group"] == g) & (p["eligible"] == True), "route"])  # noqa: E712
 
 
+def few_routes_guard(s: dict) -> dict:
+    """A route bootstrap over fewer than 2 routes gives a point, not an interval: such an entry keeps the route's
+    values (est only) under single_route_values and has no interval (the estimate keys are None)."""
+    if s.get("n_routes", 0) >= 2:
+        return s
+    s = dict(s)
+    single = {}
+    for k, x in list(s.items()):
+        if isinstance(x, dict) and "est_log" in x:
+            single[k] = {kk: x[kk] for kk in ("est_log", "est_pct") if kk in x}
+            s[k] = None
+    s["single_route_values"] = single
+    s["note"] = "fewer than 2 routes: no interval; the single route's values are under single_route_values"
+    return s
+
+
 def build_checks(base: tuple, runs: dict, group: str) -> dict:
     """Every check for one selection and one set, in CHECK_ORDER. Held-out routes have no earlier programme, so
     no_ace_censor (identical to the headline there) is left out for them."""
@@ -1108,17 +1134,20 @@ def build_checks(base: tuple, runs: dict, group: str) -> dict:
             big = [r for r in routes if pr.set_index("route").loc[r, "n_stretches_used"] >= 4]
             out[name] = {"statistic": "mile-weighted D_r, routes with >= 4 stretches used",
                          **summarise(pr, ps, big, lean=True)}
-    return out
+    return {k: few_routes_guard(v) for k, v in out.items()}
 
 
 def _brief(s: dict) -> dict:
     """est/lo/hi in percent (log points for the slope) and counts, for cross-references."""
+    s = few_routes_guard(s)
     o = {"n_routes": s.get("n_routes"), "n_stretches": s.get("n_stretches")}
     for k, unit in (("headline_D_mile_weighted", "pct"), ("placebo_pre_period_D_mile_weighted", "pct"),
                     ("dose_response_slope", "log")):
         x = s.get(k)
         if isinstance(x, dict):
             o[k] = {f"est_{unit}": x[f"est_{unit}"], f"lo_{unit}": x[f"lo_{unit}"], f"hi_{unit}": x[f"hi_{unit}"]}
+    if "single_route_values" in s:
+        o["single_route_values"] = s["single_route_values"]
     return o
 
 
@@ -1160,6 +1189,36 @@ def switch_route_months(routes: pd.DataFrame, ps: pd.DataFrame, group_cols: dict
     return pd.DataFrame(out)
 
 
+def switch_road_distance(routes: pd.DataFrame, ps: pd.DataFrame) -> dict:
+    """Used stretches seen in both 2024-12 (58t6-89vi) and 2025-01 (kufs-yh3x): trip-weighted road distance and
+    trip count, 2025-01 over 2024-12, and the mean change in y at the same transition a year earlier."""
+    rows = []
+    for _, meta in routes.iterrows():
+        g = ps[ps["route"] == meta["route"]]
+        if g.empty:
+            continue
+        sp, _ = load_cached(meta)
+        d = prepare_stretch_rows(sp)
+        d = d[d["key"].isin(g["key"])].set_index(["key", "month_ts"])
+        for k in g["key"]:
+            a, b = (k, SWITCH_OLD_MONTHS[1]), (k, STRETCH_DATASET_SWITCH)
+            if a in d.index and b in d.index:
+                ra = d.loc[a, "dist_x_trips"] / d.loc[a, "trips"]
+                rb = d.loc[b, "dist_x_trips"] / d.loc[b, "trips"]
+                rows.append(dict(route=meta["route"], key=k, group=meta["group"], rd_ratio=rb / ra,
+                                 trips_ratio=d.loc[b, "trips"] / d.loc[a, "trips"], dy=d.loc[b, "y"] - d.loc[a, "y"]))
+    r = pd.DataFrame(rows)
+    if r.empty:
+        return {}
+    moved = r[(r["rd_ratio"] - 1).abs() > 0.01]
+    return {"n_stretches_in_both_months": int(len(r)),
+            "n_road_distance_changed_over_1pct": int(len(moved)),
+            "road_distance_changed": [f"{x.route} {x.key}: x{x.rd_ratio:.3f}" for x in moved.itertuples()],
+            "mean_change_in_y_2024_12_to_2025_01_by_set": {k: float(v) for k, v in r.groupby("group")["dy"].mean().items()},
+            "median_trips_ratio_by_set": {k: float(v) for k, v in r.groupby("group")["trips_ratio"].median().items()},
+            "note": "the two datasets have the same description and data dictionary on data.ny.gov"}
+
+
 def switch_summary(rm: pd.DataFrame, name: str, n_draws: int = 9999, seed: int = SEED) -> dict:
     """Mean and SD (percentage points) of the high-minus-low monthly change by kind of transition, per set; and the
     share of random draws of as many 'other' route-months whose SD is at least the switch's (a rough guide: the
@@ -1188,6 +1247,50 @@ def switch_summary(rm: pd.DataFrame, name: str, n_draws: int = 9999, seed: int =
                 .set_index("route")[f"hl_w_{name}"].items()}
         res[grp] = o
     return res
+
+
+def _switch_reading(ds: dict) -> str:
+    """One plain paragraph from the computed switch numbers (frozen groups)."""
+    m = ds["high_minus_low_monthly_change_frozen_groups"]
+    p, h = m.get("primary", {}), m.get("heldout", {})
+    sw = "dataset_switch_2024-12_to_2025-01"
+
+    def g(d, k, f):
+        x = d.get(k, {})
+        return x.get(f) if isinstance(x, dict) else None
+
+    def e(x):
+        hh = (x or {}).get("headline_D_mile_weighted")
+        return f"{hh['est_pct']:+.1f}% [{hh['lo_pct']:+.1f}, {hh['hi_pct']:+.1f}]" if hh else "no interval"
+
+    c = ds["checks"]["frozen"]
+    parts = []
+    if g(p, sw, "n_route_months"):
+        parts.append(
+            f"Primary routes, high-minus-low monthly change (frozen groups, mile-weighted): at 2024-12 -> 2025-01 "
+            f"mean {g(p, sw, 'mean_pp_mile_weighted'):+.1f} pp, SD {g(p, sw, 'sd_pp_mile_weighted'):.1f} pp "
+            f"({g(p, sw, 'n_route_months')} routes); other months mean {g(p, 'other', 'mean_pp_mile_weighted'):+.1f}, "
+            f"SD {g(p, 'other', 'sd_pp_mile_weighted'):.1f} ({g(p, 'other', 'n_route_months')} route-months); the "
+            f"same calendar transition a year earlier, within 58t6-89vi, mean "
+            f"{g(p, 'same_dataset_2023-12_to_2024-01', 'mean_pp_mile_weighted'):+.1f}, SD "
+            f"{g(p, 'same_dataset_2023-12_to_2024-01', 'sd_pp_mile_weighted'):.1f}. "
+            f"{100 * p.get('share_of_draws_from_other_months_with_sd_at_least_switch', float('nan')):.1f}% of random "
+            f"draws of as many other route-months have an SD that large.")
+    if g(h, sw, "n_route_months"):
+        parts.append(
+            f"Held-out routes (cameras not yet started at the switch): mean {g(h, sw, 'mean_pp_mile_weighted'):+.1f} "
+            f"pp, SD {g(h, sw, 'sd_pp_mile_weighted'):.1f} ({g(h, sw, 'n_route_months')} routes) against SD "
+            f"{g(h, 'other', 'sd_pp_mile_weighted'):.1f} in other months.")
+    parts.append(
+        "Checks, frozen selection, primary / held-out: same-dataset months only (>= 6 a side) "
+        f"{e(c['primary']['same_dataset_only'])} ({c['primary']['same_dataset_only']['n_routes']} route(s)) / "
+        f"{e(c['heldout']['same_dataset_only'])} ({c['heldout']['same_dataset_only']['n_routes']}); same-dataset, "
+        f">= 2 a side {e(c['primary']['same_dataset_only_2_months_min'])} / "
+        f"{e(c['heldout']['same_dataset_only_2_months_min'])}; level jump at the switch removed per stretch "
+        f"{e(c['primary']['dataset_switch_level_linked'])} / {e(c['heldout']['dataset_switch_level_linked'])}. "
+        "Set B cannot be compared within one dataset over the full first year: only its first two post months "
+        "(2024-11..12) are in 58t6-89vi.")
+    return " ".join(parts)
 
 
 def request_record(status: dict | None = None) -> dict:
@@ -1272,9 +1375,9 @@ def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
         s.update(selection="warning_trip_mile", **warn_status)
         rs = s.get("routes", [])
         sub = pr.set_index("route").reindex(rs)
-        s["share_stretches_same_group_as_frozen"] = (
-            float(np.average(sub["share_stretches_same_group_as_frozen"], weights=sub["n_stretches_used"]))
-            if len(rs) else None)
+        s["share_stretches_same_group_frozen_vs_warning_trip_mile"] = (
+            float(np.average(sub["share_stretches_same_group_frozen_vs_warning_trip_mile"],
+                             weights=sub["n_stretches_used"])) if len(rs) else None)
         s["spearman_intensity_frozen_vs_warning_trip_mile_median_over_routes"] = (
             float(np.nanmedian(sub["spearman_intensity_frozen_vs_warning_trip_mile"])) if len(rs) else None)
         return s
@@ -1299,9 +1402,7 @@ def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
                 "pre-period placebo cannot see the switch. Held-out routes with f in 2025 have pre windows that "
                 "straddle it.",
         "windows_by_route": windows,
-        "road_distance_and_definitions": "the two datasets have the same description and data dictionary; for "
-                                         "the 204 used stretches observed in both 2024-12 and 2025-01, trip-weighted "
-                                         "road distance changes by more than 1% on one (BX38 W 103617-802021, +2.5%)",
+        "road_distance_and_trips_at_switch": switch_road_distance(routes[routes["route"].isin(prim + held)], ps),
         "high_minus_low_monthly_change_frozen_groups": switch_summary(rm, "frozen"),
         "high_minus_low_monthly_change_warning_trip_mile_groups": switch_summary(rm, "warning_trip_mile"),
     }
@@ -1310,6 +1411,7 @@ def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
                   for name in ("same_dataset_only", "same_dataset_only_2_months_min", "dataset_switch_level_linked")}
               for g in ("primary", "heldout")}
         for sel in ("frozen", "warning_trip_mile")}
+    dataset_switch["reading"] = _switch_reading(dataset_switch)
 
     summary = {
         "what": "SPEC.md section 13 (within-route stretches, secondary). Did the stretches of a camera route where "
