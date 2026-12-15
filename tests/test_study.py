@@ -1,0 +1,124 @@
+"""Fixture tests for the study plumbing in nbc.study (no network, no real data)."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from nbc import study
+from nbc.study import Config
+
+
+def test_route_root_and_express():
+    """Same-number locals are found from SBS names; express prefixes are flagged, S79+ and BX routes are not."""
+    assert study.route_root("M15+") == "M15"
+    assert study.route_root("M14A") == "M14"
+    assert study.route_root("BX12") == "BX12"
+    assert study.is_express("SIM1C") and study.is_express("BXM2") and study.is_express("QM15") and study.is_express("X27")
+    assert not study.is_express("S79+") and not study.is_express("BX12+") and not study.is_express("B103")
+
+
+def _treat():
+    return pd.DataFrame({
+        "route": ["R1", "R1", "R2"],
+        "program": ["ABLE", "ACE", "ACE"],
+        "implementation_date": pd.to_datetime(["2020-02-19", "2024-06-20", "2024-09-30"]),
+    })
+
+
+def _viol():
+    # R1 has 80 bus-lane records in 2019-10 (before its 2020-02 date) -> camera start moves to 2019-10.
+    # R1 has 10 ACE-type records in 2024-05 (below the threshold) -> ACE start stays 2024-06.
+    return pd.DataFrame({
+        "bus_route_id": ["R1", "R1", "R1", "R2"],
+        "month": pd.to_datetime(["2019-10-01", "2024-05-01", "2024-06-01", "2024-09-01"]),
+        "violation_type": ["MOBILE BUS LANE", "MOBILE BUS STOP", "MOBILE BUS STOP", "MOBILE DOUBLE PARKED"],
+        "violation_status": ["VIOLATION ISSUED"] * 4,
+        "count": [80, 10, 500, 400],
+    })
+
+
+def test_camera_starts_detection_and_first_fine():
+    """s moves earlier when the violation file shows >= threshold records earlier; f = month(impl + 60 days); b = s-1."""
+    st = study.camera_starts(Config(), _treat(), _viol()).set_index(["route", "program"])
+    r1 = st.loc[("R1", "ABLE")]
+    assert r1["s"] == pd.Timestamp("2019-10-01") and r1["s_impl"] == pd.Timestamp("2020-02-01")
+    assert r1["f"] == pd.Timestamp("2020-04-01")  # 2020-02-19 + 60 days = 2020-04-19
+    assert r1["b"] == pd.Timestamp("2019-09-01")
+    ace = st.loc[("R1", "ACE")]
+    assert ace["s"] == pd.Timestamp("2024-06-01")  # 10 records < 50 do not move it
+    assert ace["f"] == pd.Timestamp("2024-08-01")
+    r2 = st.loc[("R2", "ACE")]
+    assert r2["f"] == pd.Timestamp("2024-11-01") and r2["b"] == pd.Timestamp("2024-08-01")
+
+
+def test_first_fine_override_wins():
+    cfg = Config(first_fine_overrides={"R2|ACE": "2024-12-15"})
+    st = study.camera_starts(cfg, _treat(), _viol()).set_index(["route", "program"])
+    assert st.loc[("R2", "ACE"), "f"] == pd.Timestamp("2024-12-01")
+
+
+def test_events_censor_and_placebo(monkeypatch):
+    """An ABLE event is censored at the same route's ACE camera start; a placebo shifts b, s, f by 12 and censors at true s."""
+    st = study.camera_starts(Config(), _treat(), _viol())
+    monkeypatch.setattr(study, "SET_A", ["R1"])
+    monkeypatch.setattr(study, "SET_B", ["R2"])
+    ev = study.build_events(st, "AB").set_index("event_id")
+    assert ev.loc["R1|ABLE", "censor_from"] == pd.Timestamp("2024-06-01")
+    assert pd.isna(ev.loc["R2|ACE", "censor_from"])
+    pl = study.build_events(st, "AB", placebo_shift=12).set_index("event_id")
+    assert pl.loc["R2|ACE", "event_month"] == pd.Timestamp("2023-11-01")
+    assert pl.loc["R2|ACE", "ref_month"] == pd.Timestamp("2023-08-01")
+    assert pl.loc["R2|ACE", "censor_from"] == pd.Timestamp("2024-09-01")  # true camera start
+    assert pl.loc["R1|ABLE", "censor_from"] == pd.Timestamp("2019-10-01")  # min(ACE start, true s)
+
+
+def test_split_segments_finds_route_specific_jump_only():
+    """A +40% mileage step on one route splits it; a borough-wide +40% step on every route does not."""
+    months = pd.date_range("2021-01-01", periods=36, freq="MS")
+    rows = []
+    rng = np.random.default_rng(0)
+    for r in range(6):
+        for i, m in enumerate(months):
+            mil = 1000 * (1 + 0.01 * rng.standard_normal())
+            if i >= 12:
+                mil *= 1.4  # borough-wide step: every route
+            if r == 0 and i >= 24:
+                mil *= 1.4  # route-specific step on R0
+            rows.append(dict(route=f"R{r}", month=m, borough="X", mileage=mil, y=np.log(10.0), usable=True))
+    panel = pd.DataFrame(rows)
+    routes = pd.DataFrame({"route": [f"R{r}" for r in range(6)], "borough": "X"})
+    out = study.split_segments(panel, routes, Config(), [])
+    cuts = out.attrs["cuts"]
+    assert list(cuts) == ["R0"]
+    seg = out[out.route == "R0"].set_index("month")["segment"]
+    assert seg.iloc[0] == 0 and seg.iloc[-1] == 1
+    assert out[(out.route == "R0") & (~out.usable)].shape[0] == 1
+
+
+def test_redesign_split_only_when_mileage_changes():
+    months = pd.date_range("2022-01-01", periods=12, freq="MS")
+    rows = []
+    for r, step in (("A", 1.0), ("B", 1.3)):
+        for i, m in enumerate(months):
+            mil = 1000 * (step if i >= 6 else 1.0)
+            rows.append(dict(route=r, month=m, borough="Bx", mileage=mil, y=0.0, usable=True))
+    panel = pd.DataFrame(rows)
+    routes = pd.DataFrame({"route": ["A", "B"], "borough": "Bx"})
+    # jump threshold high so only the redesign rule acts
+    out = study.split_segments(panel, routes, Config(jump_threshold=5.0), [{"date": "2022-06-26", "routes": ["A", "B"]}])
+    assert out.attrs["cuts"] == {"B": ["2022-06-01"]}
+    assert not out[(out.route == "A") & (out.month == "2022-06-01")]["usable"].iloc[0]  # month dropped for both
+    assert out[out.route == "A"]["segment"].max() == 0
+
+
+@pytest.mark.parametrize("post,pre,plac,expected", [
+    (dict(est=0.04, lo=0.01, hi=0.07), dict(est=0, lo=-0.01, hi=0.01), [True, True], "yes"),
+    (dict(est=0.04, lo=0.01, hi=0.07), dict(est=0.03, lo=0.01, hi=0.05), [True, True], "cannot tell"),
+    (dict(est=0.04, lo=0.01, hi=0.07), dict(est=0, lo=-0.01, hi=0.01), [True, False], "cannot tell"),
+    (dict(est=0.04, lo=0.01, hi=0.07), dict(est=0, lo=-0.01, hi=0.01), [True, None], "yes"),
+    (dict(est=0.0, lo=-0.015, hi=0.015), dict(est=0, lo=-0.01, hi=0.01), [False], "no"),
+    (dict(est=-0.05, lo=-0.08, hi=-0.02), dict(est=0, lo=-0.01, hi=0.01), [True], "no, slower"),
+    (dict(est=0.01, lo=-0.03, hi=0.05), dict(est=0, lo=-0.01, hi=0.01), [True], "cannot tell"),
+])
+def test_verdict_rule(post, pre, plac, expected):
+    """SPEC section 9 thresholds, in percent of speed."""
+    assert study.verdict(post, pre, plac) == expected
