@@ -387,7 +387,9 @@ def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAY
     Columns: veh, n_fines, n_days (distinct fine dates), d1 (day number of F1), f1_ts, f1_type, gap2 (days from
     F1's date to the first fine on a later date; NaN if none), rep12 (1 <= gap2 <= window), rep_ever, in_base
     (last_day - d1 >= window), same_day_dup (2+ fines on some date), f1_day_dup (2+ fines on F1's date),
-    rep12_incl_same_day (another fine, same day allowed, within window days), f1_tie (2+ fines at F1's exact time).
+    rep12_incl_same_day (another fine, same day allowed, within window days), f1_tie (2+ fines at F1's exact time),
+    n_fines_12m / n_days_12m (fines / distinct fine dates on days d1..d1+window), fines3_12m / days3_12m (3 or more:
+    context for the dataset overview's "more than 2 violations" recidivist wording; not the SPEC measure).
     """
     veh = fines["veh"].to_numpy()
     if len(veh) == 0:
@@ -416,7 +418,10 @@ def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAY
     f1_day_dup = np.bincount(grp, weights=(diff == 0), minlength=len(starts)) >= 2
     ts_first = np.repeat(ts[starts], n)
     f1_tie = np.bincount(grp, weights=(ts == ts_first), minlength=len(starts)) >= 2
-    within_incl = np.bincount(grp, weights=(diff <= window), minlength=len(starts)) >= 2
+    in_win = diff <= window
+    n_fines_12m = np.bincount(grp, weights=in_win, minlength=len(starts)).astype(int)
+    n_days_12m = np.bincount(grp, weights=in_win & new_day, minlength=len(starts)).astype(int)
+    within_incl = n_fines_12m >= 2
     out = pd.DataFrame({
         "veh": veh[starts],
         "n_fines": n,
@@ -433,6 +438,10 @@ def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAY
     out["f1_day_dup"] = f1_day_dup
     out["rep12_incl_same_day"] = within_incl
     out["f1_tie"] = f1_tie
+    out["n_fines_12m"] = n_fines_12m  # fines on days d1 .. d1+365, F1 and same-day fines included
+    out["n_days_12m"] = n_days_12m  # distinct fine dates in d1 .. d1+365, F1's date included
+    out["fines3_12m"] = n_fines_12m >= 3
+    out["days3_12m"] = n_days_12m >= 3
     return out
 
 
@@ -458,10 +467,14 @@ def repeat_tables(vs: pd.DataFrame) -> pd.DataFrame:
             r12 = share_row(sub, "rep12")
             ever = share_row(sub, "rep_ever")
             same = share_row(sub, "rep12_incl_same_day")
+            f3 = share_row(sub, "fines3_12m")
+            d3 = share_row(sub, "days3_12m")
             rows.append({"dimension": dim, "group": str(g), "n_base": r12["n"], "n_repeat_12m": r12["k"],
                          "share_repeat_12m": r12["share"], "ci95_lo": r12["ci95_lo"], "ci95_hi": r12["ci95_hi"],
                          "n_repeat_ever": ever["k"], "share_repeat_ever": ever["share"],
-                         "share_12m_if_same_day_counted": same["share"]})
+                         "share_12m_if_same_day_counted": same["share"],
+                         "share_3plus_fines_within_12m": f3["share"],
+                         "share_3plus_fine_days_within_12m": d3["share"]})
     return pd.DataFrame(rows)
 
 
@@ -702,11 +715,16 @@ def per_mile_curves(rm_fines: pd.DataFrame, speeds: pd.DataFrame, treatment: pd.
                                        "p25": float(np.percentile(v, 25)), "p75": float(np.percentile(v, 75))})
     curve = pd.DataFrame(curve_rows)
     unmatched_fines = rm_fines[~rm_fines["route_id"].isin(set(miles["route_id"]))]
+    not_camera = rm_fines[~rm_fines["route_id"].isin(set(first["route"]))]
+    used = rm_fines.merge(rm[["route_id", "month"]], on=["route_id", "month"], how="inner")
     info = {"camera_routes": int(first["route"].nunique()),
             "camera_routes_with_mileage": int(rm["route_id"].nunique()),
             "camera_routes_without_mileage": sorted(set(first["route"]) - set(rm["route_id"])),
+            "fines_total": float(rm_fines["fines"].sum()),
+            "fines_in_route_months_with_mileage": float(used["fines"].sum()),
             "fines_on_route_labels_without_mileage": float(unmatched_fines["fines"].sum()),
-            "fines_total": float(rm_fines["fines"].sum())}
+            "route_labels_without_mileage": sorted(unmatched_fines["route_id"].unique().tolist()),
+            "fines_on_routes_not_in_treatment_list": float(not_camera["fines"].sum())}
     return rm.drop(columns=["route"]), curve, info
 
 
@@ -714,13 +732,17 @@ def per_mile_curves(rm_fines: pd.DataFrame, speeds: pd.DataFrame, treatment: pd.
 
 
 def last_complete_month_from_counts(counts: dict[str, int], drop: float = 0.6) -> str:
-    """The last month before the first month whose row count is below `drop` times the median of the 6 before it."""
+    """Walk back from the file's last month while a month has fewer than `drop` times the median rows of the 6
+    months before it (records enter the file only once processed, so the newest months are short); return the
+    first month that is not short. Dips earlier in the file (June 2021) do not matter."""
     months = sorted(counts)
-    for i in range(6, len(months)):
+    i = len(months) - 1
+    while i >= 6:
         med = float(np.median([counts[m] for m in months[i - 6:i]]))
-        if counts[months[i]] < drop * med:
-            return months[i - 1]
-    return months[-1]
+        if counts[months[i]] >= drop * med:
+            break
+        i -= 1
+    return months[i]
 
 
 def jsonable(x):
@@ -779,8 +801,9 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         "vehicles_any_record": int(df.loc[df["veh"] >= 0, "veh"].nunique()),
         "hash_not_64_hex_rows": int(sum(q["vehicle_not_64hex"] for q in qa["per_month"])),
         "last_complete_month": lcm,
-        "last_complete_month_rule": "last month before the first month with fewer than 60% of the median rows of "
-                                    "the 6 months before it (records are added only once processed)",
+        "last_complete_month_rule": "walking back from the newest month, the first month that has at least 60% of "
+                                    "the median rows of the 6 months before it (records enter the file only once "
+                                    "processed, so the newest months are short)",
     }
     records_table(df).to_csv(tables / "records_by_month.csv", index=False)
     tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=150)]
@@ -912,6 +935,227 @@ def compute_all(breaks: list[str] | None = None) -> dict:
 
     (RESULTS / "summary.json").write_text(json.dumps(jsonable(S), indent=1))
     return S
+
+
+# ----------------------------------------------------------------------------------------------------- README
+
+
+def hash_finding(mh: pd.DataFrame, first_year_months: int = 12) -> dict:
+    """Look for a re-salt: after the file's first year, a month where nearly every fined vehicle is "new" and almost
+    none was seen in the previous 12 months."""
+    m = mh.sort_values("month").reset_index(drop=True)
+    later = m.iloc[first_year_months:]
+    new = later["fined_share_new"]
+    prev = later["fined_share_seen_prev12m"]
+    d_new = new.diff()
+    d_prev = prev.diff()
+    out = {
+        "months_checked": f"{later['month'].iloc[0]}..{later['month'].iloc[-1]}",
+        "max_share_new": float(new.max()), "max_share_new_month": str(later.loc[new.idxmax(), "month"]),
+        "min_share_seen_prev12m": float(prev.min()),
+        "min_share_seen_prev12m_month": str(later.loc[prev.idxmin(), "month"]),
+        "largest_monthly_rise_in_share_new": float(d_new.max()),
+        "largest_monthly_rise_month": str(later.loc[d_new.idxmax(), "month"]),
+        "largest_monthly_fall_in_share_seen_prev12m": float(-d_prev.min()),
+        "largest_monthly_fall_month": str(later.loc[d_prev.idxmin(), "month"]),
+    }
+    out["resalt_suspected"] = bool(out["max_share_new"] > 0.95 or out["min_share_seen_prev12m"] < 0.05)
+    return out
+
+
+def pct(x, digits: int = 1) -> str:
+    return "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.{digits}f}%"
+
+
+def write_readme(S: dict) -> str:
+    d, r, f = S["data"], S["repeat_12m"], S["fines_per_vehicle"]["whole_file"]
+    ov = r["overall"]
+    sens = r["sensitivity_cut_at_last_complete_month"]
+    hs = S["hash_stability"]
+    hf = hs["finding"]
+    tts, sd, hz = S["time_to_second_fine"], S["same_day"], S["hazard_second_fine"]
+    pm = S["per_1000_bus_miles"]
+    L = []
+    w = L.append
+    w("# Repeat offending in the bus-camera violation file (SPEC.md section 14)")
+    w("")
+    w(f"Generated {S['generated_utc']} by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov "
+      f"`{d['dataset']}`. Every number here is \"seen on the data\"; the code that makes them is fixture-proven "
+      "(`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`.")
+    w("")
+    w("## The answer in one paragraph")
+    w("")
+    above = "above" if ov["ci95_lo"] > MTA_FIGURE else ("below" if ov["ci95_hi"] < MTA_FIGURE else "not distinguishable from")
+    w(f"Of the {ov['n_base']:,} vehicles whose first fine came at least a year before the end of the file, "
+      f"**{pct(ov['share_repeat_12m'])}** (95% interval {pct(ov['ci95_lo'])} to {pct(ov['ci95_hi'])}) were fined "
+      f"again on a later day within 365 days. That is {above} the MTA's quoted 9%, whose definition and source this "
+      f"project has not seen, so the two may not measure the same thing. Counting a second fine on the same day as "
+      f"a repeat would give {pct(ov['share_12m_if_same_day_counted'])}. With no time limit, "
+      f"{pct(ov['share_repeat_ever'])} of the same vehicles were fined again at some point. "
+      f"{pct(f['share_of_vehicles_with_2plus'])} of all fined vehicles have 2 or more fines, and they hold "
+      f"{pct(f['share_of_fines_to_vehicles_with_2plus'])} of all fines; the top 1% of vehicles "
+      f"({f['top_1pct_vehicles']:,} vehicles, {f['top_1pct_min_fines']}+ fines each) hold "
+      f"{pct(f['top_1pct_share_of_fines'])}.")
+    w("")
+    w("## Data used")
+    w("")
+    w(f"- {d['rows_used']:,} records ({d['rows_in_file_by_aggregate_query']:,} by the aggregate count), first record "
+      f"{d['first_record'][:19]}, last record {d['last_record'][:19]}; {len(d['months_included'])} of "
+      f"{d['months_in_file']} months pulled complete"
+      + (f"; missing: {', '.join(d['months_missing'])}." if d["months_missing"] else "; none missing."))
+    w(f"- {d['fines']:,} fines (status \"VIOLATION ISSUED\"); {d['fines_without_vehicle_hash']:,} of them have no "
+      f"vehicle hash and are left out of the vehicle measures. {d['vehicles_fined']:,} distinct fined vehicles.")
+    w("- Columns pulled: vehicle_id, first_occurrence, violation_type, violation_status, and a fifth, bus_route_id. "
+      "SPEC.md section 2 names four columns; the route was added because the fines per 1,000 bus-miles (the last "
+      "item of section 14) need each fine's route. It changes no repeat measure.")
+    w(f"- Records enter the file only once processed, so the newest months are short: the last complete month by "
+      f"the row counts is **{d['last_complete_month']}** (see `tables/records_by_month.csv` and "
+      f"`tables/records_by_week_last_150_days.csv`). This matters for the base rule; see the sensitivity below.")
+    w("")
+    w("## Definitions (SPEC.md section 14, as written)")
+    w("")
+    w("- **Fine**: a record with status \"VIOLATION ISSUED\". Exempt (bus, emergency, commercial under 20 minutes, "
+      "other), technical-issue and driver/vehicle-info-missing records are not fines and are ignored.")
+    w("- **F1**: a vehicle's first fine in the file. Its calendar date is the date part of first_occurrence, which "
+      "the file gives in New York local time.")
+    w("- **Repeat within 12 months**: another fine on a later calendar date, 1 to 365 days after F1's date. A second "
+      "fine on F1's own date does not count; a fine on day 366 does not count.")
+    w(f"- **Base**: vehicles whose F1 date is at least 365 days before the date of the file's last record "
+      f"({r['last_record_date']}), i.e. F1 on or before {r['base_f1_through']}, so every base vehicle's full year "
+      "lies inside the file (the right-censoring rule).")
+    w("- **ABLE era**: F1 before 2024-06-20 (bus-lane cameras on 21 routes); **ACE era**: F1 from 2024-06-20.")
+    w("")
+    w("## 1. Fined again within 12 months")
+    w("")
+    w("| group | base vehicles | fined again within 12 months | 95% interval | fined again ever |")
+    w("|---|---:|---:|---:|---:|")
+    for key in ("by_first_fine_type", "by_f1_year", "by_era"):
+        for g in r[key]:
+            w(f"| {key.replace('by_', '').replace('_', ' ')}: {g['group']} | {g['n_base']:,} | "
+              f"{pct(g['share_repeat_12m'])} | {pct(g['ci95_lo'])} to {pct(g['ci95_hi'])} | "
+              f"{pct(g['share_repeat_ever'])} |")
+    w(f"| **all** | **{ov['n_base']:,}** | **{pct(ov['share_repeat_12m'])}** | {pct(ov['ci95_lo'])} to "
+      f"{pct(ov['ci95_hi'])} | {pct(ov['share_repeat_ever'])} |")
+    w("")
+    so = sens["overall"]
+    w(f"Sensitivity to the processing lag: cutting the file at the end of {sens['cut']} (so base F1 through "
+      f"{sens['base_f1_through']} and every follow-up year inside complete months) gives "
+      f"{pct(so['share_repeat_12m'])} of {so['n_base']:,} ({pct(so['ci95_lo'])} to {pct(so['ci95_hi'])}). "
+      f"The hazard table below, which uses every fined vehicle, gives a cumulative {pct(hz['cumulative_repeat_by_day_360'])} "
+      f"by day 360 ({pct(hz['cumulative_repeat_by_day_360_cut_at_last_complete_month'])} with the cut).")
+    w("")
+    w(f"Context, not the SPEC measure: the dataset's own overview calls a vehicle a recidivist if it has \"more "
+      f"than 2 violations within a given time period\". The share of base vehicles with 3 or more fines within 365 "
+      f"days of F1 (F1 included) is {pct(ov['share_3plus_fines_within_12m'])}; with 3 or more distinct fine dates, "
+      f"{pct(ov['share_3plus_fine_days_within_12m'])}. Ever (no time limit), among all fined vehicles: "
+      f"{pct(S['repeat_ever']['all_fined_vehicles']['share'])} were fined again on a later day.")
+    w("")
+    w("## 2. Fines per vehicle (whole file, all fined vehicles)")
+    w("")
+    w("| fines per vehicle | vehicles | share of vehicles | share of fines |")
+    w("|---|---:|---:|---:|")
+    for b in S["fines_per_vehicle"]["bins"]:
+        w(f"| {b['fines_per_vehicle']} | {b['vehicles']:,} | {pct(b['share_of_vehicles'])} | {pct(b['share_of_fines'])} |")
+    w("")
+    w(f"Vehicles with 2+ fines get {pct(f['share_of_fines_to_vehicles_with_2plus'])} of all fines; with 5+, "
+      f"{pct(f['share_of_fines_to_vehicles_with_5plus'])}. Top 1% of vehicles: {pct(f['top_1pct_share_of_fines'])} "
+      f"of fines; top 10%: {pct(f['top_10pct_share_of_fines'])}. Most fines on one vehicle: "
+      f"{f['max_fines_one_vehicle']}. These whole-file counts mix vehicles first fined in 2019 with vehicles first "
+      "fined last month; `tables/fines_per_vehicle_by_year.csv` gives the same within each calendar year.")
+    w("")
+    w("## 3. Is the hash stable?")
+    w("")
+    w(f"Share of fined vehicles seen (fined) in more than one calendar year: "
+      f"{pct(hs['fined_vehicles']['share_seen_in_more_than_one_year'])}; counting every record with a hash, "
+      f"{pct(hs['all_records_with_hash']['share_seen_in_more_than_one_year'])}. Year pairs: "
+      "`tables/hash_year_pairs_fines.csv`; month by month: `tables/hash_monthly.csv`.")
+    w("")
+    if hf["resalt_suspected"]:
+        w(f"**A break is suspected**: after the file's first year, the share of a month's fined vehicles never fined "
+          f"before reaches {pct(hf['max_share_new'])} ({hf['max_share_new_month']}) and the share fined in the "
+          f"previous 12 months falls to {pct(hf['min_share_seen_prev12m'])} ({hf['min_share_seen_prev12m_month']}).")
+    else:
+        w(f"No sign of a re-salted hash. A re-salt would make nearly every fined vehicle look new in one month and "
+          f"cut the share seen in the previous 12 months to about zero. Over {hf['months_checked']} the share "
+          f"\"new\" peaks at {pct(hf['max_share_new'])} ({hf['max_share_new_month']}) and the share seen in the "
+          f"previous 12 months never falls below {pct(hf['min_share_seen_prev12m'])} "
+          f"({hf['min_share_seen_prev12m_month']}). The largest one-month rise in the share new is "
+          f"{100 * hf['largest_monthly_rise_in_share_new']:.1f} points ({hf['largest_monthly_rise_month']}), the "
+          f"largest one-month fall in the share seen before is "
+          f"{100 * hf['largest_monthly_fall_in_share_seen_prev12m']:.1f} points ({hf['largest_monthly_fall_month']}); "
+          "the rises line up with camera expansions that bring in drivers who had never driven a camera route. "
+          "So the repeat measures use the whole file as one window.")
+    if hs.get("breaks_used"):
+        w(f"Repeat measures are computed within the stable windows split at {', '.join(hs['breaks_used'])}.")
+    w("")
+    w("## 4. Time to the second fine")
+    w("")
+    w(f"Among the {tts['n']:,} base vehicles fined again within 12 months, the second fine (first fine on a later "
+      f"date) came after a median of {tts['p50']:.0f} days (quartiles {tts['p25']:.0f} and {tts['p75']:.0f}; "
+      f"10th and 90th percentiles {tts['p10']:.0f} and {tts['p90']:.0f}); {pct(tts['share_within_7_days'])} within "
+      f"a week and {pct(tts['share_within_30_days'])} within 30 days. Distribution: `tables/time_to_second_fine.csv`.")
+    w("")
+    w("Monthly hazard of a second fine (30-day months since F1's date; at risk = not yet fined again and the whole "
+      "month inside the file; all fined vehicles), `tables/hazard_second_fine.csv`:")
+    w("")
+    w("| month since F1 | days | at risk | second fines | hazard | cumulative |")
+    w("|---:|---|---:|---:|---:|---:|")
+    for h in S["hazard_rows"]:
+        w(f"| {h['month_since_f1']} | {h['days_from']}-{h['days_to']} | {h['at_risk']:,} | {h['second_fines']:,} | "
+          f"{pct(h['hazard'], 2)} | {pct(h['cumulative_repeat'])} |")
+    w("")
+    w("## 5. Same-day duplicates")
+    w("")
+    w(f"{sd['vehicles_with_2plus_fines_on_some_day']:,} fined vehicles ({pct(sd['share_of_fined_vehicles'])}) "
+      f"have 2 or more fines on the same calendar day at least once; {sd['fines_that_are_2nd_or_later_on_their_day']:,} "
+      f"fines ({pct(sd['share_of_all_fines'])} of all fines) are a second or later fine on a vehicle's day. These "
+      f"are not repeats. Among base vehicles, {pct(sd['share_of_base_vehicles_with_2plus_fines_on_f1_day'])} got 2+ "
+      "fines on the day of their first fine.")
+    w("")
+    w("## 6. Fines per 1,000 bus-miles by month since a route's camera start")
+    w("")
+    if pm.get("computed"):
+        w(f"Fines (all issued records, with or without a hash) by the record's route, divided by the route-month's "
+          f"mileage from `cudb-vcni` (`data/speeds_route_month.csv.gz`, summed over weekday and weekend and over Peak "
+          f"and Off-Peak). Camera start = month of the route's earliest implementation date in `data/treatment.csv`; "
+          f"ABLE-start and ACE-start routes are kept apart. {pm['camera_routes_with_mileage']} of "
+          f"{pm['camera_routes']} camera routes have mileage. Records labelled with two routes (\"BX28-BX38\", "
+          f"\"Q10/Q80\") count half to each; `M14+` gets the mileage of `M14A+` and `M14D+`. "
+          f"{pm['fines_on_route_labels_without_mileage']:,.0f} fines carry a route label with no mileage "
+          f"({', '.join(pm['route_labels_without_mileage']) or 'none'}). Route-months after "
+          f"{pm['last_complete_month']} are short (processing lag); the curve is given with them "
+          "(`months_complete_only = False`, as SPEC.md says) and without them (`True`, the one to read).")
+        w("")
+        w("Median (interquartile range) across routes, all fine types, complete months only:")
+        w("")
+        w("| months since start | ABLE-start routes | n | ACE-start routes | n |")
+        w("|---:|---|---:|---|---:|")
+        for row in S["per_mile_rows"]:
+            w(f"| {row['k']} | {row['ABLE']} | {row['ABLE_n']} | {row['ACE']} | {row['ACE_n']} |")
+        w("")
+        w("By type: `tables/fines_per_1000_miles_by_months_since_start.csv`; every route-month: "
+          "`tables/fines_per_1000_miles_route_month.csv`.")
+    else:
+        w(f"Not computed: {pm['reason']}.")
+    w("")
+    w("## Caveats")
+    w("")
+    w("- **Hashed ids.** A hash stands for a licence plate, not a car or a driver. A car that changes plates looks "
+      "like a new vehicle; a hash of the plate number alone would merge cars from different states with the same "
+      "number (the overview does not say whether the state is hashed with the plate). Neither can be checked.")
+    w("- **Only fines count.** Exempt, technical-issue and info-missing records are excluded, so a vehicle caught "
+      "twice but fined once is not a repeat, and vehicles that cannot be identified (ghost or temporary plates) are "
+      "never in the base at all.")
+    w("- **Caught again, not offended again.** The measure is being fined again by a bus camera. Camera coverage "
+      "grew from 1 route in 2019 to about 100 in 2026, so a driver's chance of being caught again grew too; the "
+      "ACE-era share is not directly comparable with the ABLE-era share.")
+    w("- **Right-censoring** is handled by the 365-day base rule. The newest months are incomplete in the file "
+      f"(processing lag), so the last base cohorts' years end in short months; the cut at {d['last_complete_month']} "
+      "shows how much this matters.")
+    w("- **Left edge.** The file starts 2019-10-07, the first ABLE day, so F1 is the first camera fine on record.")
+    w("- **The MTA's 9%** is quoted in BRIEF.md from search summaries; its source, definition (window, base, "
+      "whether same-day fines count) and date were not seen by this project. It was not verified at source.")
+    return "\n".join(L) + "\n"
 
 
 # ----------------------------------------------------------------------------------------------------- CLI

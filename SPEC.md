@@ -1,8 +1,9 @@
 # SPEC: did bus cameras speed up New York buses, against routes still waiting for cameras?
 
-Version: **v0 (draft, written before any number was computed)**, 2026-12-15. Items marked **[D]** are design
-choices to be settled on the design sample (section 4) and then frozen as v1. Everything not marked [D] is fixed now
-and may change after freezing only with an entry in "Changes after freeze" at the end, saying what, why and when.
+Version: **v1 (FROZEN 2026-12-15, after the design sample; v0 was committed in 89aed27 before any number)**.
+Items marked **[D]** were design choices settled on the design sample (section 4); each now states its settled value
+and why ("Settled:"). Nothing below may change without an entry in "Changes after freeze" at the end, saying what,
+why and when. The confirmation and held-out sets were not run before this commit.
 
 ## 1. Question and estimand
 
@@ -27,6 +28,7 @@ reported as a percentage, 100 * (exp(x) - 1).
   within-route analysis and for finding routes that share street segments.
 - `kh8p-hcbm`: every camera record, with hashed vehicle id; aggregates by route and month, and four columns
   (vehicle_id, first_occurrence, violation_type, violation_status) a month at a time for repeat offending.
+- The camera table's "M14+" is the speed file's M14A+ and M14D+ combined (mileage and time summed).
 - Outside dates (redesigns, congestion pricing, warning periods, bus lanes opened on camera routes) from dated
   sources other than mta.info, in `docs/DATES.md` and `data/external/dates.csv`.
 
@@ -35,9 +37,14 @@ reported as a percentage, 100 * (exp(x) - 1).
 - s = camera start month: the month of the route's implementation date for that programme, or an earlier month if
   the violation file shows at least 50 records of that programme's violation types on the route in an earlier month
   **[D: threshold]**. For ACE on a route that already had ABLE, only double-parking and bus-stop records count.
+  Settled: only records with status "VIOLATION ISSUED" count (warning notices are recorded as issued). B46+ and Q44+
+  show tens to hundreds of never-issued records months before their dates (camera testing); counting those would
+  have moved their starts earlier for no reason. With this rule no start moves: s = implementation month for all.
 - f = first-fine month (event time 0): the month of implementation date + 60 days (the warning period), unless a dated
   outside source gives the first-fine date for that batch of routes, which then wins **[D: confirm against the daily
   record counts]**. The violation file has no "warning" status, so this date cannot be read from the data directly.
+  Settled: the outside sources (docs/DATES.md) say the implementation date is the start of a 60-day warning period
+  and give a first fine exactly 60 days later in all 14 batches with a dated source; no override is needed.
 - b = reference month = s - 1, the last month before any camera record. Warning months (s .. f-1) show as e = -2, -1
   (sometimes -1 only) and are not used as the reference.
 - A route's first camera month (any programme) decides when it stops being a control.
@@ -66,6 +73,8 @@ reported as a percentage, 100 * (exp(x) - 1).
 
 Callaway–Sant'Anna-style group-time difference-in-differences with not-yet-treated controls, unconditional, within
 borough, universal base period, aggregated by event time. For camera route i and month t = f_i + e:
+(Settled: minimum 3 controls kept. Staten Island has only two routes waiting for cameras, so S79+ and S46 get no
+estimate under the primary rule; robustness R1, which admits never-camera routes, covers them.)
 
 ATT_i(e) = [y_i(t) - y_i(b_i)] - mean over controls c of [y_c(t) - y_c(b_i)].
 
@@ -80,15 +89,26 @@ Not a two-way fixed-effects regression; that is computed only as the naive contr
 ## 7. Things that moved speeds on their own
 
 - **Congestion pricing** (from 2025-01-05): a route with 5% or more of its 2024 weekday mileage inside the CBD
-  (`r6db-kkzj`) **[D: threshold]** is unusable from 2025-01 on, as treated and as control.
+  (`r6db-kkzj`) **[D: threshold]** is unusable from 2025-01 on, as treated and as control. Settled: 5% kept (no
+  route has a share between 0 and 5%, so any threshold in that range gives the same list).
 - **Network redesigns**: Bronx (2022) and Queens (2025, phases per `docs/DATES.md`). A route in a redesign is split
   into two series segments at its implementation month (that month dropped) if its weekday mileage changes by more
   than 10% across it (3-month means either side) **[D: threshold]**; otherwise only the implementation month is
   dropped. No comparison crosses a segment split.
 - **Other route changes**: a route's series is also split where its weekday mileage, relative to the borough median,
   changes by more than 25% between the 3 months before and the 3 months after **[D: threshold]**.
+- Settled (both rules above): no mileage tests. Weekday mileage in `cudb-vcni` swings by about 20% month to month on
+  unchanged routes (M15+ in 2019: 45k to 58k miles), so the 25% rule cut 151 of 364 routes, M15+ and B46+ among them
+  right after their camera starts, for service and data swings, not path changes. Instead, fixed breaks (no
+  comparison crosses one; the break month is dropped): (a) Bronx redesign 2022-06: the 12 routes `docs/DATES.md`
+  lists as changed plus Q50 and M100; (b) Queens redesign: the per-route phase lists are only on mta.info, so for
+  every Queens local route the months 2025-06 to 2025-09 are dropped and the series split; (c) the fare-free bus
+  pilot (2023-09-24 to 2024-08-31) on BX18, B60, M116, Q4, S46, S96: split at 2023-09 and 2024-09. The v0 mileage
+  rules are re-run as robustness R12.
 - **COVID**: no months dropped in the primary analysis **[D]**; robustness drops comparisons touching 2020-03 to
-  2021-06.
+  2021-06. Settled: kept as written. On the design sample (whose 2019-20 windows overlap COVID) dropping those months
+  moves the estimate from -1.8% to +0.6% with only 6 of 10 routes left; the verdict set's windows start in 2021 or
+  later, so R4 is reported, not adopted.
 - **Bus lanes opened with the cameras**: cannot be separated by this design; robustness drops events with a bus lane
   or busway opened on the route within 12 months of s (from `docs/DATES.md`).
 
@@ -130,9 +150,12 @@ On the verdict set, primary outcome, primary controls:
 
 R1 controls include never-camera local routes (excluding routes with the same number as a camera route, e.g. BX12
 beside BX12+); R2 Peak; R3 Off-Peak; R4 COVID months dropped; R5 events with the full e = -12..11 window only;
-R6 events with a co-opened bus lane dropped; R7 no borough matching; R8 events dated at camera start s instead of f;
-R9 ABLE-only and ACE-only; R10 placebo in space; R11 controls sharing street segments with an active camera route
-dropped (segments from the stretch files).
+R6 events with a co-opened bus lane dropped (settled list: M14+, BX12+ from docs/DATES.md section 6, and BX28, BX38,
+M101, Q69, BX3, Q66, M15+ from the DOT 2022-23 new-lane list whose months were not found); R7 no borough matching;
+R8 events dated at camera start s instead of f; R9 ABLE-only and ACE-only (sets A and B); R10 placebo in space;
+R11 controls sharing street segments with an active camera route dropped (segments from the stretch files);
+R12 the v0 mileage-split rules. Not done in the design sample and added after freezing only as reported robustness:
+R10, R11.
 
 ## 13. Within-route stretches (secondary)
 
@@ -164,6 +187,12 @@ primary outcome, the headline window e = 0..11, the samples in section 4, the pl
 
 `results/` (tables as CSV and JSON), `dist/index.html` (one chart: camera routes against waiting routes, e = -24..+24,
 with the band, plus the verdict and the placebos), `RUN-2026-12-15.md` (state and report).
+
+## Design-sample record (for the reader, not used for the verdict)
+
+First ten ABLE routes, primary: -1.8% [-3.9%, +0.3%] (9 routes; S79+ has no Staten Island controls); pre-period
+-0.75% [-2.4%, +0.5%]; 12-months-early placebo +0.0% [-1.7%, +2.0%]; MTA-style before/after on the same routes +3.4%;
+TWFE +1.2%. Files: `results/design/`.
 
 ## Changes after freeze
 

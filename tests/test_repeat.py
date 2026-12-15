@@ -215,7 +215,9 @@ def test_per_mile_curves():
 
 def test_last_complete_month():
     counts = {f"2026-{m:02d}": 300000 for m in range(1, 10)}
-    counts.update({"2026-10": 100000, "2026-11": 70000})
+    counts.update({"2026-10": 100000, "2026-11": 70000, "2026-12": 10000})
+    counts.update({f"2025-{m:02d}": 250000 for m in range(1, 13)})
+    counts["2025-06"] = 3000  # an early dip must not end the file
     assert R.last_complete_month_from_counts(counts) == "2026-09"
 
 
@@ -309,3 +311,13 @@ def test_other_workers_block_file_also_stops(sandbox, monkeypatch):
     with pytest.raises(R.PullStopped):
         R.http_get({"$limit": 1})
     assert sess.calls == []
+
+
+def test_three_plus_within_12m(built):
+    r12 = row(built, "V12")  # 6 fines (5 dates) in 2023-02-01 .. 2024-01-31 window: 5 fines, 4 dates
+    assert r12["n_fines_12m"] == 5 and r12["n_days_12m"] == 4 and r12["fines3_12m"] and r12["days3_12m"]
+    r2 = row(built, "V02")
+    assert r2["n_fines_12m"] == 2 and r2["n_days_12m"] == 1 and not r2["fines3_12m"]
+    t = R.repeat_tables(built["vs"].reset_index())
+    ov = t[t["dimension"] == "overall"].iloc[0]
+    assert ov["share_3plus_fines_within_12m"] == pytest.approx(0.1)  # V12 only, of 10

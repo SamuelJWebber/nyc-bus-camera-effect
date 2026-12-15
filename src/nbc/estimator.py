@@ -347,11 +347,16 @@ def estimate(
     windows: name -> (e_lo, e_hi) summary windows (default ``DEFAULT_WINDOWS``).
     balanced: if (lo, hi), use only events with ATT_i(e) defined for every e in [lo, hi] (fixed composition).
     n_boot: bootstrap draws (0 = point estimates only). seed: numpy Generator seed. ci: interval level.
+    chunk: bootstrap draws processed per matrix product (memory only; results do not depend on it).
+
+    Cost: two (B x R) @ (R x K) products, K = number of defined (event, e) cells; 60 events x 49 event
+    times x 400 routes x 2000 draws takes well under a second on a laptop-class CPU.
     """
     if control_rule not in CONTROL_RULES:
         raise ValueError(f"control_rule must be one of {CONTROL_RULES}")
     if e_max < e_min:
         raise ValueError("e_max < e_min")
+    min_controls = max(int(min_controls), 1)  # a control mean needs at least one control
     windows = dict(DEFAULT_WINDOWS if windows is None else windows)
     prep = _prepare(panel, routes, events)
     ev = prep.ev
@@ -470,8 +475,8 @@ def estimate(
         att=att_cell.ravel(),
         used=defined.ravel(),
     ))
-    for c in labels:
-        per_event[c] = np.repeat(ev[c].to_numpy(), nE)
+    for c in labels:  # label columns pass through; a name clash with an output column gets a prefix
+        per_event[c if c not in per_event.columns else f"label_{c}"] = np.repeat(ev[c].to_numpy(), nE)
 
     summ, summ_draws = summarize(att_tab, att_draws, windows, ci)
     settings = dict(e_min=e_min, e_max=e_max, borough_match=borough_match, control_rule=control_rule,

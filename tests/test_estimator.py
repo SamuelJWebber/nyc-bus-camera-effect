@@ -383,6 +383,8 @@ def test_7_bootstrap_deterministic_covers_zero_and_shrinks():
     r3 = est.estimate(panel, routes, events, n_boot=499, seed=43)
     np.testing.assert_array_equal(r1.att_draws, r2.att_draws)
     pd.testing.assert_frame_equal(r1.summaries, r2.summaries)
+    r4 = est.estimate(panel, routes, events, n_boot=499, seed=42, chunk=37)  # chunking is memory only
+    np.testing.assert_allclose(r1.att_draws, r4.att_draws, rtol=0, atol=1e-12)
     assert not np.allclose(r1.summary_draws["post"], r3.summary_draws["post"])
     s = r1.summaries.set_index("window")
     assert s.loc["post", "lo"] < 0 < s.loc["post", "hi"]
@@ -526,3 +528,14 @@ def test_min_controls_and_ineligible_controls():
     res2 = est.estimate(panel, routes2, events, e_min=-1, e_max=1, min_controls=1, n_boot=0)
     assert "C2" not in res2.control_routes("e1", 0)
     assert sorted(res2.control_routes("e3", 0)) == ["C1", "C3", "T2"]
+
+
+def test_label_columns_pass_through():
+    """Proves extra event columns are carried into per_event, and a label whose name clashes with an output
+    column (here 'att') is kept as 'label_att' without overwriting the estimate."""
+    panel, routes, events, _ = tiny_case()
+    res = est.estimate(panel, routes, events.assign(att="clash"), e_min=-1, e_max=1, n_boot=0)
+    pe = res.per_event
+    assert set(pe["label"]) == {"real", "placebo"}
+    assert (pe["label_att"] == "clash").all()
+    assert pe["att"].dtype.kind == "f"

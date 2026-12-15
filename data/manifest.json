@@ -18,6 +18,12 @@
     "rows": 336,
     "source": "r6db-kkzj"
   },
+  "data/route_segments.csv.gz": {
+    "pulled_utc": "2026-12-15T16:11:15Z",
+    "query": "SELECT route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, timepoint_stop_name, timepoint_stop_latitude, timepoint_stop_longitude, next_timepoint_stop_name, next_timepoint_stop_latitude, next_timepoint_stop_longitude, road_distance, route_type, borough, sum(bus_trip_count) AS bus_trip_count, count(*) AS n_rows WHERE year = <Y> AND month = <M> GROUP BY route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, timepoint_stop_name, timepoint_stop_latitude, timepoint_stop_longitude, next_timepoint_stop_name, next_timepoint_stop_latitude, next_timepoint_stop_longitude, road_distance, route_type, borough ORDER BY route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, road_distance",
+    "rows": 8291,
+    "source": "58t6-89vi (2023-10), kufs-yh3x (2025-10)"
+  },
   "data/speeds_route_month.csv.gz": {
     "merged_keys": 340,
     "months": "2019-01-01..2026-11-01 (95)",

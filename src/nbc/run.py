@@ -27,14 +27,14 @@ def frozen() -> bool:
 
 
 def estimate(panel, routes, events, cfg: Config, control_rule="not_yet_treated_eventually", borough_match=True,
-             extra_windows=None):
+             extra_windows=None, balanced=None):
     windows = {"post": cfg.post_window, "pre": cfg.pre_window, "post_12_23": (12, 23)}
     if extra_windows:
         windows.update(extra_windows)
     res = estimator.estimate(
         panel[["route", "month", "y", "usable", "segment"]], routes, events,
         e_min=cfg.e_min, e_max=cfg.e_max, control_rule=control_rule, borough_match=borough_match,
-        min_controls=cfg.min_controls, n_boot=cfg.n_boot, seed=cfg.seed, windows=windows)
+        min_controls=cfg.min_controls, n_boot=cfg.n_boot, seed=cfg.seed, windows=windows, balanced=balanced)
     return res
 
 
@@ -57,27 +57,29 @@ class Runner:
         self.speeds = study.load_speeds(cfg)
         self.starts = study.camera_starts(cfg)
         self.routes = study.build_routes(self.speeds, self.starts)
-        self.redesigns = study.load_redesigns()
+        self.redesigns = study.structural_breaks(self.speeds)
         self._panels = {}
         self.log = {}
 
-    def panel(self, outcome="y", covid_drop=None):
+    def panel(self, outcome="y", covid_drop=None, v0_splits=False):
         cfg = self.cfg if covid_drop is None else dataclasses.replace(self.cfg, covid_drop=covid_drop)
-        key = (outcome, cfg.covid_drop)
+        if v0_splits:
+            cfg = dataclasses.replace(cfg, jump_threshold=0.25, redesign_mileage_threshold=0.10)
+        key = (outcome, cfg.covid_drop, v0_splits)
         if key not in self._panels:
             self._panels[key] = study.build_panel(cfg, outcome, self.redesigns, speeds=self.speeds,
                                                   routes=self.routes)
         return self._panels[key]
 
     def run(self, name, events, outcome="y", control_rule="not_yet_treated_eventually", borough_match=True,
-            covid_drop=None, save_curve=True, routes=None, extra_windows=None):
+            covid_drop=None, save_curve=True, routes=None, extra_windows=None, balanced=None, v0_splits=False):
         t0 = time.time()
-        p = self.panel(outcome, covid_drop)
+        p = self.panel(outcome, covid_drop, v0_splits)
         if events.empty:
             self.log[name] = {"n_events": 0}
             return None
         res = estimate(p, self.routes if routes is None else routes, events, self.cfg, control_rule,
-                       borough_match, extra_windows)
+                       borough_match, extra_windows, balanced)
         d = {w: summary_dict(res, w) for w in res.summaries["window"]}
         n_used = int(res.per_event.loc[res.per_event["used"], "event_id"].nunique()) if len(res.per_event) else 0
         self.log[name] = {"n_events": int(len(events)), "n_events_with_estimates": n_used,
@@ -90,8 +92,8 @@ class Runner:
 
     def save(self, extra=None):
         meta = {"stage": self.stage, "config": study.to_jsonable(dataclasses.asdict(self.cfg)),
-                "runs": self.log, "cuts": self._panels.get(("y", self.cfg.covid_drop), pd.DataFrame()).attrs.get("cuts"),
-                "cbd_routes": self._panels.get(("y", self.cfg.covid_drop), pd.DataFrame()).attrs.get("cbd_routes"),
+                "runs": self.log, "cuts": self._panels.get(("y", self.cfg.covid_drop, False), pd.DataFrame()).attrs.get("cuts"),
+                "cbd_routes": self._panels.get(("y", self.cfg.covid_drop, False), pd.DataFrame()).attrs.get("cbd_routes"),
                 "redesigns_used": self.redesigns}
         if extra:
             meta.update(extra)
@@ -116,7 +118,10 @@ def standard_battery(r: Runner, label: str, ev: pd.DataFrame, which: str):
     r.run(f"{label}_R1_never_too", ev, control_rule="not_yet_or_never")
     r.run(f"{label}_R4_covid_dropped", ev, covid_drop=True)
     r.run(f"{label}_R7_no_borough", ev, borough_match=False)
+    r.run(f"{label}_R5_balanced_m12_p11", ev, balanced=(-12, 11))
+    r.run(f"{label}_R6_no_coopened_lanes", ev[~ev["route"].isin(study.COOPENED_LANES)])
     r.run(f"{label}_R8_date_at_camera_start", study.build_events(r.starts, which, date_at="s"))
+    r.run(f"{label}_R12_v0_mileage_splits", ev, v0_splits=True)
     # naive contrasts
     p = r.panel("y")
     try:

@@ -313,6 +313,35 @@ def load_redesigns() -> list[dict]:
     return out
 
 
+QUEENS_REDESIGN_MONTHS = ("2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01")
+BRONX_REDESIGN_EXTRA = ("Q50", "M100")  # docs/DATES.md section 3: "plus Q50 and M100 changes"
+FARE_FREE = ("BX18", "BX18A", "BX18B", "B60", "M116", "Q4", "S46", "S96")
+FARE_FREE_BREAKS = ("2023-09-01", "2024-09-01")  # pilot 2023-09-24 .. 2024-08-31
+# Events with a bus lane or busway opened on the route near its camera start (robustness R6): docs/DATES.md
+# section 6 and the DOT 2022-23 new-lane list (months not found, so routes are dropped as a precaution).
+COOPENED_LANES = ("M14+", "BX12+", "BX28", "BX38", "M101", "Q69", "BX3", "Q66", "M15+")
+
+
+def structural_breaks(speeds: pd.DataFrame) -> list[dict]:
+    """Frozen v1 breaks: listed redesign routes (dates.csv) + Bronx extras, every Queens local route across the
+    Queens redesign (per-route phase lists are not public outside mta.info, so June-September 2025 is dropped
+    and split for all of them), and the fare-free pilot routes at the pilot's start and end."""
+    out = []
+    for rd in load_redesigns():
+        routes = list(rd["routes"])
+        if rd["date"].startswith("2022-06"):
+            routes += list(BRONX_REDESIGN_EXTRA)
+        out.append({"event": rd["event"], "date": rd["date"], "routes": routes})
+    boro = speeds.groupby("route")["borough"].agg(lambda x: x.mode().iloc[0])
+    queens = sorted(r for r, b in boro.items() if b == "Queens" and not is_express(r))
+    for m in QUEENS_REDESIGN_MONTHS:
+        out.append({"event": "Queens Bus Network Redesign window (all Queens local routes)", "date": m,
+                     "routes": queens})
+    for m in FARE_FREE_BREAKS:
+        out.append({"event": "Fare-free bus pilot boundary", "date": m, "routes": list(FARE_FREE)})
+    return out
+
+
 def to_jsonable(x):
     if isinstance(x, pd.DataFrame):
         return to_jsonable(x.to_dict(orient="records"))
