@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-15T16:12:08Z",
+ "generated_utc": "2026-12-15T16:18:31Z",
  "spec": "SPEC.md section 14 (v0, committed before these numbers)",
  "data": {
   "dataset": "kh8p-hcbm",
@@ -118,13 +118,30 @@
   },
   "fines": 813022,
   "fines_without_vehicle_hash": 0,
+  "fines_after_cut": 0,
   "vehicles_fined": 460784,
+  "vehicles_fined_through_cut": 460784,
   "vehicles_any_record": 567284,
   "hash_not_64_hex_rows": 0,
-  "last_complete_month": "2026-09",
-  "last_complete_month_rule": "walking back from the newest month, the first month that has at least 60% of the median rows of the 6 months before it (records enter the file only once processed, so the newest months are short)"
+  "last_complete_month": "2024-09",
+  "cut": "2024-09-30",
+  "last_complete_month_by_all_records": "2026-09",
+  "last_complete_month_rule": "walking back from the newest month, the first month whose issued fines are at least 60% of the median of the 6 months before it (records enter the file only once processed, so the newest months are short)",
+  "short_months_inside_cut": [
+   {
+    "month": "2021-06",
+    "fines": 1799,
+    "rolling_median": 4307.0
+   },
+   {
+    "month": "2022-09",
+    "fines": 2691,
+    "rolling_median": 6265.0
+   }
+  ]
  },
  "hash_stability": {
+  "through": "2024-09-30",
   "fined_vehicles": {
    "vehicles": 460784,
    "share_seen_in_more_than_one_year": 0.11437463106357859,
@@ -159,13 +176,16 @@
    "largest_monthly_rise_month": "2022-10",
    "largest_monthly_fall_in_share_seen_prev12m": 0.0803078047751006,
    "largest_monthly_fall_month": "2022-10",
-   "resalt_suspected": false
+   "resalt_suspected": false,
+   "verdict": "The hash looks stable over the whole file (no re-salt found).",
+   "text": "No sign of a re-salted hash. A re-salt would make nearly every fined vehicle look new in one month and cut the share fined in the previous 12 months to about zero. Over 2020-10..2024-09 the share \"new\" peaks at 85.2% (2022-12) and the share fined in the previous 12 months never falls below 11.5% (2022-12). The largest one-month rise in the share new is 10.4 points (2022-10); the largest one-month fall in the share seen before is 8.0 points (2022-10). Compare these months with the camera expansions, which bring in drivers who had never driven a camera route. The repeat measures therefore use one window, the whole file up to the cut."
   },
   "breaks_used": []
  },
  "repeat_12m": {
-  "definition": "Among vehicles whose first fine (F1) is at least 365 days before the file's last record (the base), the share with another fine on a later New York calendar date within 365 days of F1's date.",
-  "last_record_date": "2024-09-30",
+  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2024-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used.",
+  "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), so a base set by the last record would give its last cohorts follow-up years that end in near-empty months. The base is set by the end of the last complete month instead (manager's instruction, 2026-12-15); the literal version is reported as 'spec_literal'.",
+  "cut": "2024-09-30",
   "base_f1_through": "2023-10-01",
   "overall": {
    "dimension": "overall",
@@ -288,22 +308,22 @@
   "vehicles_with_tied_f1_time": 174,
   "mta_figure": 0.09,
   "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. The dataset's own overview defines a recidivist as a vehicle with more than 2 violations within a given period, which is a different measure.",
-  "sensitivity_cut_at_last_complete_month": {
-   "cut": "2026-09",
-   "base_f1_through": "2025-09-30",
+  "spec_literal": {
+   "last_record_date": "2024-09-30",
+   "base_f1_through": "2023-10-01",
    "overall": {
     "dimension": "overall",
     "group": "all",
-    "n_base": 460784,
-    "n_repeat_12m": 110504,
-    "share_repeat_12m": 0.23981735476926283,
-    "ci95_lo": 0.2385867098874634,
-    "ci95_hi": 0.24105233779041124,
-    "n_repeat_ever": 129124,
-    "share_repeat_ever": 0.28022674398416614,
-    "share_12m_if_same_day_counted": 0.2511632348345429,
-    "share_3plus_fines_within_12m": 0.10602364665439772,
-    "share_3plus_fine_days_within_12m": 0.09803074759540262
+    "n_base": 214999,
+    "n_repeat_12m": 51030,
+    "share_repeat_12m": 0.23734994116251704,
+    "ci95_lo": 0.2355562405703494,
+    "ci95_hi": 0.23915302729949278,
+    "n_repeat_ever": 69650,
+    "share_repeat_ever": 0.32395499513951226,
+    "share_12m_if_same_day_counted": 0.2396290215303327,
+    "share_3plus_fines_within_12m": 0.09928418271712891,
+    "share_3plus_fine_days_within_12m": 0.09733998762784943
    },
    "by_f1_year": [
     {
@@ -365,66 +385,38 @@
     {
      "dimension": "f1_year",
      "group": "2023",
-     "n_base": 119997,
-     "n_repeat_12m": 34617,
-     "share_repeat_12m": 0.2884822120553014,
-     "ci95_lo": 0.2859256216048074,
-     "ci95_hi": 0.29105234469225294,
-     "n_repeat_ever": 40765,
-     "share_repeat_ever": 0.3397168262539897,
-     "share_12m_if_same_day_counted": 0.29152395476553583,
-     "share_3plus_fines_within_12m": 0.1255281382034551,
-     "share_3plus_fine_days_within_12m": 0.12220305507637691
-    },
-    {
-     "dimension": "f1_year",
-     "group": "2024",
-     "n_base": 215114,
-     "n_repeat_12m": 49665,
-     "share_repeat_12m": 0.23087758118950882,
-     "ci95_lo": 0.22910164882345474,
-     "ci95_hi": 0.2326631252428027,
-     "n_repeat_ever": 49665,
-     "share_repeat_ever": 0.23087758118950882,
-     "share_12m_if_same_day_counted": 0.25214537408071996,
-     "share_3plus_fines_within_12m": 0.10626923398756008,
-     "share_3plus_fine_days_within_12m": 0.0919651905501269
+     "n_base": 89326,
+     "n_repeat_12m": 24808,
+     "share_repeat_12m": 0.27772429079999106,
+     "ci95_lo": 0.27479680467917544,
+     "ci95_hi": 0.2806708940038164,
+     "n_repeat_ever": 30956,
+     "share_repeat_ever": 0.3465508362626783,
+     "share_12m_if_same_day_counted": 0.27998567046548595,
+     "share_3plus_fines_within_12m": 0.11659539215905783,
+     "share_3plus_fine_days_within_12m": 0.11423325795401115
     }
    ],
    "by_era": [
     {
      "dimension": "era",
      "group": "ABLE era (F1 before 2024-06-20)",
-     "n_base": 304409,
-     "n_repeat_12m": 76749,
-     "share_repeat_12m": 0.25212460866794345,
-     "ci95_lo": 0.25058518491634735,
-     "ci95_hi": 0.25367028841793254,
-     "n_repeat_ever": 95369,
-     "share_repeat_ever": 0.31329231395917995,
-     "share_12m_if_same_day_counted": 0.25568232213896436,
-     "share_3plus_fines_within_12m": 0.10777933635339297,
-     "share_3plus_fine_days_within_12m": 0.10461582936115556
-    },
-    {
-     "dimension": "era",
-     "group": "ACE era (F1 from 2024-06-20)",
-     "n_base": 156375,
-     "n_repeat_12m": 33755,
-     "share_repeat_12m": 0.21585931254996002,
-     "ci95_lo": 0.21382716662839796,
-     "ci95_hi": 0.2179054183494335,
-     "n_repeat_ever": 33755,
-     "share_repeat_ever": 0.21585931254996002,
-     "share_12m_if_same_day_counted": 0.24236610711430856,
-     "share_3plus_fines_within_12m": 0.10260591526778577,
-     "share_3plus_fine_days_within_12m": 0.08521183053557155
+     "n_base": 214999,
+     "n_repeat_12m": 51030,
+     "share_repeat_12m": 0.23734994116251704,
+     "ci95_lo": 0.2355562405703494,
+     "ci95_hi": 0.23915302729949278,
+     "n_repeat_ever": 69650,
+     "share_repeat_ever": 0.32395499513951226,
+     "share_12m_if_same_day_counted": 0.2396290215303327,
+     "share_3plus_fines_within_12m": 0.09928418271712891,
+     "share_3plus_fine_days_within_12m": 0.09733998762784943
     }
    ]
   }
  },
  "repeat_ever": {
-  "definition": "Share fined again on any later calendar date, no time limit (context only; longer follow-up for earlier F1).",
+  "definition": "Share fined again on any later calendar date up to the cut, no time limit (context only; longer follow-up for earlier F1).",
   "base_vehicles": {
    "n": 214999,
    "k": 69650,
@@ -441,6 +433,7 @@
   }
  },
  "fines_per_vehicle": {
+  "through": "2024-09-30",
   "whole_file": {
    "vehicles_fined": 460784,
    "fines": 813022,
@@ -507,9 +500,10 @@
   "share_within_30_days": 0.40023515579071134
  },
  "hazard_second_fine": {
-  "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the whole month inside the file; all fined vehicles.",
+  "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the whole month on or before the cut; all fined vehicles (cohorts weighted toward recent years).",
   "cumulative_repeat_by_day_360": 0.28567067212419794,
-  "cumulative_repeat_by_day_360_cut_at_last_complete_month": 0.2390035244279317,
+  "cumulative_repeat_by_day_360_base_only": 0.23561504937232247,
+  "cumulative_repeat_by_day_360_spec_literal": 0.28567067212419794,
   "table": "tables/hazard_second_fine.csv"
  },
  "same_day": {
@@ -534,7 +528,16 @@
   "fines_on_route_labels_without_mileage": 0.0,
   "route_labels_without_mileage": [],
   "fines_on_routes_not_in_treatment_list": 0.0,
-  "last_complete_month": "2026-09",
+  "fines_without_route_label": 5199,
+  "label_actions": [
+   {
+    "label": "",
+    "fines": 5199,
+    "credited_to": "",
+    "action": "no route label: left out of the per-mile rates"
+   }
+  ],
+  "last_complete_month": "2024-09",
   "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"
  },
  "hazard_rows": [
@@ -769,258 +772,258 @@
    "k": 0,
    "ABLE": "2.2 (0.2-20.0)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 54
+   "ACE": "18.3 (4.8-78.7)",
+   "ACE_n": 13
   },
   {
    "k": 1,
    "ABLE": "17.0 (1.9-23.4)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 51
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 2,
    "ABLE": "11.7 (1.0-19.4)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 47
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 3,
    "ABLE": "10.7 (0.8-19.1)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 43
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 4,
    "ABLE": "6.9 (1.4-22.2)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 42
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 5,
    "ABLE": "6.9 (0.9-19.3)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 39
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 6,
    "ABLE": "6.5 (3.8-18.7)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 37
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 7,
    "ABLE": "9.0 (2.8-20.0)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 35
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 8,
    "ABLE": "8.4 (1.6-15.9)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 33
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 9,
    "ABLE": "9.4 (2.4-16.3)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 33
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 10,
    "ABLE": "12.9 (1.8-31.9)",
    "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 30
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 11,
-   "ABLE": "12.8 (1.7-21.9)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 26
+   "ABLE": "13.5 (2.9-24.7)",
+   "ABLE_n": 20,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 12,
-   "ABLE": "11.2 (2.0-33.5)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 22
+   "ABLE": "12.6 (4.5-34.6)",
+   "ABLE_n": 20,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 13,
-   "ABLE": "14.6 (2.3-31.3)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 18
+   "ABLE": "16.0 (6.9-35.5)",
+   "ABLE_n": 19,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 14,
-   "ABLE": "11.6 (1.3-25.6)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 18
+   "ABLE": "11.8 (6.1-28.6)",
+   "ABLE_n": 19,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 15,
-   "ABLE": "8.3 (1.3-14.7)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 18
+   "ABLE": "10.2 (3.8-25.3)",
+   "ABLE_n": 18,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 16,
-   "ABLE": "7.0 (0.6-16.4)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 18
+   "ABLE": "9.3 (4.5-25.4)",
+   "ABLE_n": 17,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 17,
-   "ABLE": "5.9 (0.1-14.1)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "10.4 (2.1-19.1)",
+   "ABLE_n": 16,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 18,
-   "ABLE": "7.7 (0.3-28.2)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "10.8 (5.3-28.8)",
+   "ABLE_n": 16,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 19,
-   "ABLE": "7.6 (0.6-27.9)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "9.1 (2.7-37.6)",
+   "ABLE_n": 16,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 20,
-   "ABLE": "7.9 (0.5-18.7)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "11.0 (4.0-27.4)",
+   "ABLE_n": 16,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 21,
-   "ABLE": "9.4 (0.2-27.1)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "19.5 (6.9-50.1)",
+   "ABLE_n": 16,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 22,
-   "ABLE": "1.6 (0.0-31.1)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "27.3 (5.4-63.0)",
+   "ABLE_n": 13,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 23,
-   "ABLE": "0.0 (0.0-8.9)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "10.4 (4.1-14.9)",
+   "ABLE_n": 9,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 24,
-   "ABLE": "0.0 (0.0-1.1)",
-   "ABLE_n": 21,
-   "ACE": "0.0 (0.0-0.0)",
-   "ACE_n": 13
+   "ABLE": "9.9 (2.4-15.9)",
+   "ABLE_n": 7,
+   "ACE": "",
+   "ACE_n": 0
   },
   {
    "k": 25,
-   "ABLE": "0.0 (0.0-0.9)",
-   "ABLE_n": 21,
+   "ABLE": "7.7 (1.5-13.5)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 26,
-   "ABLE": "0.0 (0.0-1.6)",
-   "ABLE_n": 21,
+   "ABLE": "6.6 (2.1-9.7)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 27,
-   "ABLE": "0.0 (0.0-1.6)",
-   "ABLE_n": 21,
+   "ABLE": "2.8 (2.2-7.4)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 28,
-   "ABLE": "0.0 (0.0-1.4)",
-   "ABLE_n": 21,
+   "ABLE": "5.9 (2.0-17.4)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 29,
-   "ABLE": "0.0 (0.0-2.3)",
-   "ABLE_n": 21,
+   "ABLE": "3.5 (2.5-13.7)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 30,
-   "ABLE": "0.0 (0.0-1.1)",
-   "ABLE_n": 21,
+   "ABLE": "4.6 (1.5-6.8)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 31,
-   "ABLE": "0.0 (0.0-0.8)",
-   "ABLE_n": 21,
+   "ABLE": "2.5 (0.9-7.6)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 32,
-   "ABLE": "0.0 (0.0-1.3)",
-   "ABLE_n": 21,
+   "ABLE": "9.5 (2.1-13.2)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 33,
-   "ABLE": "0.0 (0.0-1.2)",
-   "ABLE_n": 21,
+   "ABLE": "5.9 (1.5-16.8)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 34,
-   "ABLE": "0.0 (0.0-1.1)",
-   "ABLE_n": 21,
+   "ABLE": "4.1 (1.3-14.7)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 35,
-   "ABLE": "0.0 (0.0-1.3)",
-   "ABLE_n": 20,
+   "ABLE": "7.1 (1.4-12.7)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 36,
-   "ABLE": "0.0 (0.0-1.4)",
-   "ABLE_n": 20,
+   "ABLE": "7.9 (1.5-15.1)",
+   "ABLE_n": 7,
    "ACE": "",
    "ACE_n": 0
   }

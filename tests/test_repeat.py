@@ -321,3 +321,42 @@ def test_three_plus_within_12m(built):
     t = R.repeat_tables(built["vs"].reset_index())
     ov = t[t["dimension"] == "overall"].iloc[0]
     assert ov["share_3plus_fines_within_12m"] == pytest.approx(0.1)  # V12 only, of 10
+
+
+def test_route_labels_and_aliases(built):
+    df = built["df"].copy()
+    df["route"] = df["route"].astype(str)
+    df.loc[df.index[:2], "route"] = ["B82", "Q44?+"]
+    rmf = R.route_month_fines(df[df["issued"]])
+    assert "B82" not in set(rmf["route_id"]) and "Q44?+" not in set(rmf["route_id"])
+    t = R.route_label_table(df, {"M15+", "B44+", "BX28", "BX38", "B82+", "Q44+"}).set_index("label")
+    assert t.loc["BX28-BX38", "action"] == "two routes: half to each"
+    assert t.loc["B82", "credited_to"] == "B82+"
+    assert t.loc["M15+", "action"] == "camera route"
+
+
+def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
+    """The whole driver on the fixture: summary.json and README.md are written and carry the hand-worked answers."""
+    cache = tmp_path / "cache" / "violations"
+    cache.mkdir(parents=True)
+    df = built["df"]
+    df.to_parquet(cache / "compact.parquet", index=False)
+    months = df["ts"].dt.to_period("M").astype(str)
+    counts = {m: int(n) for m, n in months.value_counts().sort_index().items()}
+    (cache / "month_counts.json").write_text(json.dumps({"counts": counts}))
+    (cache / "compact_qa.json").write_text(json.dumps({"months_included": sorted(counts), "months_missing": [],
+                                                       "per_month": [{"vehicle_not_64hex": 0}]}))
+    monkeypatch.setattr(R, "CACHE", cache)
+    monkeypatch.setattr(R, "COMPACT", cache / "compact.parquet")
+    monkeypatch.setattr(R, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(R, "ROOT", tmp_path)  # no speeds file here: item 6 is skipped and says so
+    S = R.compute_all()
+    assert S["data"]["cut"] == "2025-12-31"
+    ov = S["repeat_12m"]["overall"]
+    assert (ov["n_base"], ov["n_repeat_12m"]) == (10, 5)
+    assert S["repeat_12m"]["spec_literal"]["overall"]["n_base"] == 10
+    assert S["per_1000_bus_miles"]["computed"] is False
+    saved = json.loads((tmp_path / "results" / "summary.json").read_text())
+    assert saved["repeat_12m"]["overall"]["share_repeat_12m"] == pytest.approx(0.5)
+    readme = (tmp_path / "results" / "README.md").read_text()
+    assert "**50.0%**" in readme and "Change from SPEC wording" in readme
