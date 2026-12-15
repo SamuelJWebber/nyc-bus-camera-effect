@@ -1,0 +1,37 @@
+{
+  "data/hourly_route_month.csv.gz": {
+    "months": "2023-01-01..2026-11-01 (47)",
+    "pulled_utc": "2026-12-15T16:04:03Z",
+    "query": "SELECT month, day_type, hour_of_day, time_period, route_type, route_id, cbd_relation, sum_mileage, sum_time, average_road_speed WHERE month = '<YYYY-MM-01T00:00:00>' AND day_type = 'Weekday' ORDER BY route_id, cbd_relation, hour_of_day, route_type, time_period (one request per month)",
+    "rows": 126236,
+    "source": "r6db-kkzj",
+    "source_rows": 402659
+  },
+  "data/metadata/": {
+    "pulled_utc": "2026-12-15T15:59:54Z",
+    "query": "GET /api/views/<id>.json; attachments GET /api/views/<id>/files/<assetId>",
+    "source": "ki2b-sg5y,cudb-vcni,r6db-kkzj,58t6-89vi,kufs-yh3x,kh8p-hcbm"
+  },
+  "data/route_cbd_share.csv": {
+    "pulled_utc": "2026-12-15T16:04:03Z",
+    "query": "computed from the weekday month pulls above, months 2024-01..2024-12, all hours",
+    "rows": 336,
+    "source": "r6db-kkzj"
+  },
+  "data/speeds_route_month.csv.gz": {
+    "merged_keys": 340,
+    "months": "2019-01-01..2026-11-01 (95)",
+    "pulled_utc": "2026-12-15T16:01:44Z",
+    "query": "SELECT month, borough, day_type, trip_type, route_id, period, total_operating_time, total_mileage, average_speed WHERE month = '<YYYY-MM-01T00:00:00>' ORDER BY route_id, day_type, period, trip_type, borough (one request per month)",
+    "rows": 114520,
+    "source": "cudb-vcni",
+    "source_rows": 114860
+  },
+  "data/treatment.csv": {
+    "pulled_utc": "2026-12-15T16:00:11Z",
+    "query": "SELECT route, program, implementation_date ORDER BY implementation_date, route",
+    "rows": 103,
+    "source": "ki2b-sg5y",
+    "source_rows": 102
+  }
+}

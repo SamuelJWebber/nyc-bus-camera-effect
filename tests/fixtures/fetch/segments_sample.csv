@@ -1,0 +1,4 @@
+route_id,direction,stop_order,timepoint_stop_id,next_timepoint_stop_id,timepoint_stop_name,timepoint_stop_latitude,timepoint_stop_longitude,next_timepoint_stop_name,next_timepoint_stop_latitude,next_timepoint_stop_longitude,road_distance,route_type,borough,bus_trip_count,n_rows
+S51,S,3,200001,200002,BAY ST/HYLAN BL,40.6,-74.07,LILY POND AV/MCCLEAN AV,40.59,-74.06,1.0,Local,Staten Island,30,10
+S51,S,3,200001,200002,BAY ST/HYLAN BL,40.6,-74.07,LILY POND AV/MCCLEAN AV,40.59,-74.06,2.0,Local,Staten Island,10,5
+M15,N,1,400001,400002,SOUTH FERRY,40.70,-74.01,WATER ST/BROAD ST,40.70,-74.01,0.5,Local,Manhattan,100,40

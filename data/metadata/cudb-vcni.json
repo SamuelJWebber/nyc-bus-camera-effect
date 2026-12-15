@@ -1,0 +1,282 @@
+{
+  "id": "cudb-vcni",
+  "name": "MTA Bus Speeds: Beginning 2015",
+  "description": "Bus Speeds measure how quickly buses travel along their routes.",
+  "attribution": "Metropolitan Transportation Authority",
+  "category": "Transportation",
+  "createdAt": 1640801467,
+  "publicationDate": 1765296704,
+  "rowsUpdatedAt": 1797016658,
+  "viewLastModified": 1797016599,
+  "tags": [
+    "new york city transit",
+    "nyct",
+    "mta bus",
+    "mtabc",
+    "bus",
+    "monthly",
+    "service",
+    "speeds",
+    "average speed",
+    "performance",
+    "delays",
+    "bus route",
+    "route"
+  ],
+  "createdAt_utc": "2021-12-29T18:11:07Z",
+  "publicationDate_utc": "2025-12-09T16:11:44Z",
+  "rowsUpdatedAt_utc": "2026-12-11T19:17:38Z",
+  "viewLastModified_utc": "2026-12-11T19:16:39Z",
+  "custom_fields": {
+    "Dataset Summary": {
+      "Posting Frequency": "Monthly",
+      "Organization": "New York City Transit, MTA Bus Company",
+      "Contact Information": "OpenData@mtahq.org",
+      "Time Period": "Beginning 2015",
+      "Coverage": "New York City and parts of Nassau, Hudson and Westchester counties",
+      "Granularity": "Bus route, month, borough, day type, trip type",
+      "Dataset Owner": "Metropolitan Transportation Authority"
+    },
+    "Additional Resources": {
+      "See Also": "http://metrics.mta.info/"
+    },
+    "Dataset Information": {
+      "Agency": "Metropolitan Transportation Authority"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "MTA_BusSpeeds_Overview.pdf",
+      "assetId": "4651b2dd-ba2f-42fd-af22-9e359c33c458",
+      "name": "MTA_BusSpeeds_Overview.pdf"
+    },
+    {
+      "filename": "MTA_BusSpeeds_DataDictionary.pdf",
+      "assetId": "7afa8cab-4acb-493d-98a9-5b831ad7f703",
+      "name": "MTA_BusSpeeds_DataDictionary.pdf"
+    }
+  ],
+  "columns": [
+    {
+      "fieldName": "month",
+      "name": "month",
+      "dataTypeName": "calendar_date",
+      "description": "Represents the time period in which the average speed is being calculated (yyyy-mm-dd).",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "2019-01-01T00:00:00.000",
+      "largest": "2026-11-01T00:00:00.000",
+      "top": [
+        "2026-01-01T00:00:00.000",
+        "2024-11-01T00:00:00.000",
+        "2022-11-01T00:00:00.000",
+        "2023-01-01T00:00:00.000",
+        "2024-01-01T00:00:00.000",
+        "2025-01-01T00:00:00.000",
+        "2022-01-01T00:00:00.000",
+        "2020-01-01T00:00:00.000",
+        "2026-02-01T00:00:00.000",
+        "2021-01-01T00:00:00.000",
+        "2019-01-01T00:00:00.000",
+        "2025-06-01T00:00:00.000",
+        "2023-02-01T00:00:00.000",
+        "2025-02-01T00:00:00.000",
+        "2024-02-01T00:00:00.000",
+        "2026-04-01T00:00:00.000",
+        "2022-02-01T00:00:00.000",
+        "2025-11-01T00:00:00.000",
+        "2025-10-01T00:00:00.000",
+        "2025-08-01T00:00:00.000"
+      ]
+    },
+    {
+      "fieldName": "borough",
+      "name": "borough",
+      "dataTypeName": "text",
+      "description": "Represents the five boroughs of New York City (Bronx, Brooklyn, Manhattan, Queens, Staten Island).",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "Bronx",
+      "largest": "Staten Island",
+      "top": [
+        "Queens",
+        "Brooklyn",
+        "Bronx",
+        "Staten Island",
+        "Manhattan"
+      ]
+    },
+    {
+      "fieldName": "day_type",
+      "name": "day_type",
+      "dataTypeName": "number",
+      "description": " Represents 1 as weekday and 2 as weekend.",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "1",
+      "largest": "2",
+      "top": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "fieldName": "trip_type",
+      "name": "trip_type",
+      "dataTypeName": "text",
+      "description": "The type of bus service provided: EXP (Express), LCL/LTD (Local/Limited), SBS (Select Bus Service).",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "EXP",
+      "largest": "SBS",
+      "top": [
+        "LCL/LTD",
+        "EXP",
+        "SBS"
+      ]
+    },
+    {
+      "fieldName": "route_id",
+      "name": "route_id",
+      "dataTypeName": "text",
+      "description": "Identifies each individual bus route, as well as cumulative totals for all bus routes (identified as ALL).",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "B1",
+      "largest": "X68",
+      "top": [
+        "Q44+",
+        "S79+",
+        "B46+",
+        "B44+",
+        "X28",
+        "X27",
+        "S59",
+        "SIM1C",
+        "Q65",
+        "Q15",
+        "Q102",
+        "BXM4",
+        "Q88",
+        "BXM11",
+        "SIM4C",
+        "Q18",
+        "Q101",
+        "Q76",
+        "Q3",
+        "BXM1"
+      ]
+    },
+    {
+      "fieldName": "period",
+      "name": "period",
+      "dataTypeName": "text",
+      "description": "Represents both the peak and off-peak service periods.",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "Off-Peak",
+      "largest": "Peak",
+      "top": [
+        "Off-Peak",
+        "Peak"
+      ]
+    },
+    {
+      "fieldName": "total_operating_time",
+      "name": "total_operating_time",
+      "dataTypeName": "number",
+      "description": "The total mileage for each bus route, monthly, during peak and off-peak hours.",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "0.048888999968767166",
+      "largest": "10501.99667583406",
+      "top": [
+        "5.489999949932098",
+        "0.8747220039367676",
+        "0.9877780079841614",
+        "3.6030560731887817",
+        "155.15749835968018",
+        "1.5941669940948486",
+        "162.7038888335228",
+        "1.7763890027999878",
+        "2.67194402217865",
+        "0.745278000831604",
+        "390.5566658973694",
+        "275.32750129699707",
+        "152.86583322286606",
+        "824.2402818202972",
+        "1458.82138133049",
+        "189.60777658224106",
+        "1251.9288944005966",
+        "981.12278175354",
+        "2795.6763954162598",
+        "314.0316658616066"
+      ]
+    },
+    {
+      "fieldName": "total_mileage",
+      "name": "total_mileage",
+      "dataTypeName": "number",
+      "description": "The total operating time for each bus route, monthly, during peak and off-peak hours.",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "0.7960000038146973",
+      "largest": "81193.30555534363",
+      "top": [
+        "11.60099983215332",
+        "309.26000595092773",
+        "293.79700565338135",
+        "23.20199966430664",
+        "262.8710050582886",
+        "359.49899101257324",
+        "138.51000308990479",
+        "426.64700508117676",
+        "378.4199905395508",
+        "733.0000305175781",
+        "678.0250282287598",
+        "15.463000297546387",
+        "368.99200439453125",
+        "278.33400535583496",
+        "1016.3999557495117",
+        "696.3500289916992",
+        "130.8150029182434",
+        "324.7230062484741",
+        "1138.3679504394531",
+        "416.26198959350586"
+      ]
+    },
+    {
+      "fieldName": "average_speed",
+      "name": "average_speed",
+      "dataTypeName": "number",
+      "description": "The average speed is based on the total operating time and total mileage, per bus route, per month.",
+      "non_null": "114860",
+      "null": "0",
+      "smallest": "3.5360000133514404",
+      "largest": "33.79896745761032",
+      "top": [
+        "13.262499148234461",
+        "14.29751710136267",
+        "6.325342329709645",
+        "6.2781671320878",
+        "16.17357494945287",
+        "16.159988765195",
+        "6.988537183662178",
+        "14.97637904625095",
+        "6.71188548369049",
+        "8.890954550010553",
+        "4.606374604812048",
+        "6.3665791506383895",
+        "8.07062497261803",
+        "9.76412089023781",
+        "7.186185392730908",
+        "5.250812584628312",
+        "6.202850951308781",
+        "7.528148090068459",
+        "7.400725126469222",
+        "11.19316396175775"
+      ]
+    }
+  ],
+  "pulled_utc": "2026-12-15T15:59:46Z"
+}

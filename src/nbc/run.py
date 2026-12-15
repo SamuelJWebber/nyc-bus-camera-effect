@@ -1,0 +1,156 @@
+"""Run the event studies of SPEC.md and write results/<stage>/.
+
+    PYTHONPATH=src python3 -m nbc.run design      # first ten ABLE routes (settles [D] choices)
+    PYTHONPATH=src python3 -m nbc.run confirm     # sets A, B, A+B (verdict), add-on; frozen spec only
+    PYTHONPATH=src python3 -m nbc.run heldout     # ACE 2025-26; frozen spec only
+
+`confirm` and `heldout` refuse to run unless SPEC.md says "Version: **v1" (frozen).
+"""
+from __future__ import annotations
+
+import dataclasses
+import json
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+from nbc import estimator, study
+from nbc.study import Config, pct
+
+SPEC = study.ROOT / "SPEC.md"
+
+
+def frozen() -> bool:
+    return "Version: **v1" in SPEC.read_text()
+
+
+def estimate(panel, routes, events, cfg: Config, control_rule="not_yet_treated_eventually", borough_match=True,
+             extra_windows=None):
+    windows = {"post": cfg.post_window, "pre": cfg.pre_window, "post_12_23": (12, 23)}
+    if extra_windows:
+        windows.update(extra_windows)
+    res = estimator.event_study(
+        panel[["route", "month", "borough", "y", "usable", "segment"]], routes, events,
+        e_min=cfg.e_min, e_max=cfg.e_max, control_rule=control_rule, borough_match=borough_match,
+        min_controls=cfg.min_controls, n_boot=cfg.n_boot, seed=cfg.seed, summary_windows=windows)
+    return res
+
+
+def summary_dict(res, name):
+    s = res.summaries.set_index("window").loc[name]
+    return dict(est=float(s["est"]), lo=float(s["lo"]), hi=float(s["hi"]), se=float(s["se"]))
+
+
+def as_pct(d):
+    return {k: (round(pct(v), 2) if k in ("est", "lo", "hi") else v) for k, v in d.items()}
+
+
+class Runner:
+    def __init__(self, cfg: Config, stage: str):
+        self.cfg = cfg
+        self.stage = stage
+        self.out = study.RESULTS / stage
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.speeds = study.load_speeds(cfg)
+        self.starts = study.camera_starts(cfg)
+        self.routes = study.build_routes(self.speeds, self.starts)
+        self.redesigns = study.load_redesigns()
+        self._panels = {}
+        self.log = {}
+
+    def panel(self, outcome="y", covid_drop=None):
+        cfg = self.cfg if covid_drop is None else dataclasses.replace(self.cfg, covid_drop=covid_drop)
+        key = (outcome, cfg.covid_drop)
+        if key not in self._panels:
+            self._panels[key] = study.build_panel(cfg, outcome, self.redesigns, speeds=self.speeds,
+                                                  routes=self.routes)
+        return self._panels[key]
+
+    def run(self, name, events, outcome="y", control_rule="not_yet_treated_eventually", borough_match=True,
+            covid_drop=None, save_curve=True, routes=None, extra_windows=None):
+        t0 = time.time()
+        p = self.panel(outcome, covid_drop)
+        if events.empty:
+            self.log[name] = {"n_events": 0}
+            return None
+        res = estimate(p, self.routes if routes is None else routes, events, self.cfg, control_rule,
+                       borough_match, extra_windows)
+        d = {w: summary_dict(res, w) for w in res.summaries["window"]}
+        n_used = int(res.per_event.dropna(subset=["att"])["event_id"].nunique()) if len(res.per_event) else 0
+        self.log[name] = {"n_events": int(len(events)), "n_events_with_estimates": n_used,
+                          "summaries_logpoints": d, "summaries_pct": {k: as_pct(v) for k, v in d.items()},
+                          "seconds": round(time.time() - t0, 1)}
+        if save_curve:
+            res.att.to_csv(self.out / f"att_{name}.csv", index=False)
+            res.per_event.to_csv(self.out / f"per_event_{name}.csv", index=False)
+        return res
+
+    def save(self, extra=None):
+        meta = {"stage": self.stage, "config": study.to_jsonable(dataclasses.asdict(self.cfg)),
+                "runs": self.log, "cuts": self._panels.get(("y", self.cfg.covid_drop), pd.DataFrame()).attrs.get("cuts"),
+                "cbd_routes": self._panels.get(("y", self.cfg.covid_drop), pd.DataFrame()).attrs.get("cbd_routes"),
+                "redesigns_used": self.redesigns}
+        if extra:
+            meta.update(extra)
+        self.starts.to_csv(self.out / "camera_starts.csv", index=False)
+        (self.out / "summary.json").write_text(json.dumps(study.to_jsonable(meta), indent=1))
+
+
+def overnight_events(ev):
+    return ev[ev["ref_month"] >= pd.Timestamp("2023-02-01")]
+
+
+def standard_battery(r: Runner, label: str, ev: pd.DataFrame, which: str):
+    """Primary, placebos, secondaries and robustness for one sample."""
+    res = r.run(f"{label}_primary", ev)
+    r.run(f"{label}_placebo12", study.build_events(r.starts, which, placebo_shift=12), extra_windows={"placebo": (0, 9)})
+    ov = overnight_events(ev)
+    if len(ov):
+        r.run(f"{label}_overnight", ov, outcome="overnight")
+        r.run(f"{label}_daytime_hourlyfile", ov, outcome="daytime")
+    r.run(f"{label}_peak", ev, outcome="y_peak")
+    r.run(f"{label}_offpeak", ev, outcome="y_offpeak")
+    r.run(f"{label}_R1_never_too", ev, control_rule="not_yet_or_never")
+    r.run(f"{label}_R4_covid_dropped", ev, covid_drop=True)
+    r.run(f"{label}_R7_no_borough", ev, borough_match=False)
+    r.run(f"{label}_R8_date_at_camera_start", study.build_events(r.starts, which, date_at="s"))
+    # naive contrasts
+    p = r.panel("y")
+    try:
+        ba = estimator.before_after(p, ev, pre=(-15, -4), post=(0, 11))
+        r.log[f"{label}_naive_before_after"] = study.to_jsonable(ba)
+    except Exception as exc:  # report, do not hide
+        r.log[f"{label}_naive_before_after"] = {"error": repr(exc)}
+    try:
+        tw = estimator.twfe_event_study(p, r.routes, ev, e_min=r.cfg.e_min, e_max=r.cfg.e_max)
+        r.log[f"{label}_naive_twfe"] = study.to_jsonable(tw)
+    except Exception as exc:
+        r.log[f"{label}_naive_twfe"] = {"error": repr(exc)}
+    return res
+
+
+def main(argv):
+    stage = argv[1] if len(argv) > 1 else "design"
+    cfg = Config()
+    if stage != "design" and not frozen():
+        sys.exit("SPEC.md is not frozen (v1); confirm/heldout refuse to run.")
+    r = Runner(cfg, stage)
+    if stage == "design":
+        ev = study.build_events(r.starts, "design")
+        standard_battery(r, "design", ev, "design")
+    elif stage == "confirm":
+        for which in ("AB", "A", "B"):
+            ev = study.build_events(r.starts, which)
+            standard_battery(r, which, ev, which)
+        r.run("addon_primary", study.build_events(r.starts, "addon"))
+    elif stage == "heldout":
+        ev = study.build_events(r.starts, "H")
+        standard_battery(r, "H", ev, "H")
+    r.save()
+    print(json.dumps({k: v.get("summaries_pct", v) for k, v in r.log.items()}, indent=1, default=str)[:6000])
+
+
+if __name__ == "__main__":
+    main(sys.argv)
