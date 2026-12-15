@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-15T16:09:21Z",
+ "generated_utc": "2026-12-15T16:12:08Z",
  "spec": "SPEC.md section 14 (v0, committed before these numbers)",
  "data": {
   "dataset": "kh8p-hcbm",
@@ -121,8 +121,8 @@
   "vehicles_fined": 460784,
   "vehicles_any_record": 567284,
   "hash_not_64_hex_rows": 0,
-  "last_complete_month": "2021-05",
-  "last_complete_month_rule": "last month before the first month with fewer than 60% of the median rows of the 6 months before it (records are added only once processed)"
+  "last_complete_month": "2026-09",
+  "last_complete_month_rule": "walking back from the newest month, the first month that has at least 60% of the median rows of the 6 months before it (records enter the file only once processed, so the newest months are short)"
  },
  "hash_stability": {
   "fined_vehicles": {
@@ -149,6 +149,18 @@
     "6": 131
    }
   },
+  "finding": {
+   "months_checked": "2020-10..2024-09",
+   "max_share_new": 0.8521897810218978,
+   "max_share_new_month": "2022-12",
+   "min_share_seen_prev12m": 0.11489051094890511,
+   "min_share_seen_prev12m_month": "2022-12",
+   "largest_monthly_rise_in_share_new": 0.10431986980558594,
+   "largest_monthly_rise_month": "2022-10",
+   "largest_monthly_fall_in_share_seen_prev12m": 0.0803078047751006,
+   "largest_monthly_fall_month": "2022-10",
+   "resalt_suspected": false
+  },
   "breaks_used": []
  },
  "repeat_12m": {
@@ -165,7 +177,9 @@
    "ci95_hi": 0.23915302729949278,
    "n_repeat_ever": 69650,
    "share_repeat_ever": 0.32395499513951226,
-   "share_12m_if_same_day_counted": 0.2396290215303327
+   "share_12m_if_same_day_counted": 0.2396290215303327,
+   "share_3plus_fines_within_12m": 0.09928418271712891,
+   "share_3plus_fine_days_within_12m": 0.09733998762784943
   },
   "by_first_fine_type": [
    {
@@ -178,7 +192,9 @@
     "ci95_hi": 0.23915302729949278,
     "n_repeat_ever": 69650,
     "share_repeat_ever": 0.32395499513951226,
-    "share_12m_if_same_day_counted": 0.2396290215303327
+    "share_12m_if_same_day_counted": 0.2396290215303327,
+    "share_3plus_fines_within_12m": 0.09928418271712891,
+    "share_3plus_fine_days_within_12m": 0.09733998762784943
    }
   ],
   "by_f1_year": [
@@ -192,7 +208,9 @@
     "ci95_hi": 0.2992423818732138,
     "n_repeat_ever": 2367,
     "share_repeat_ever": 0.40649149922720246,
-    "share_12m_if_same_day_counted": 0.2936630602782071
+    "share_12m_if_same_day_counted": 0.2936630602782071,
+    "share_3plus_fines_within_12m": 0.15421603984200583,
+    "share_3plus_fine_days_within_12m": 0.14872059076077623
    },
    {
     "dimension": "f1_year",
@@ -204,7 +222,9 @@
     "ci95_hi": 0.22314025522766562,
     "n_repeat_ever": 12414,
     "share_repeat_ever": 0.3184301654482493,
-    "share_12m_if_same_day_counted": 0.22493266641015774
+    "share_12m_if_same_day_counted": 0.22493266641015774,
+    "share_3plus_fines_within_12m": 0.09896113889957676,
+    "share_3plus_fine_days_within_12m": 0.09513915608567397
    },
    {
     "dimension": "f1_year",
@@ -216,7 +236,9 @@
     "ci95_hi": 0.16138571248047653,
     "n_repeat_ever": 9420,
     "share_repeat_ever": 0.26396906349829063,
-    "share_12m_if_same_day_counted": 0.15784901642100543
+    "share_12m_if_same_day_counted": 0.15784901642100543,
+    "share_3plus_fines_within_12m": 0.049094883147452785,
+    "share_3plus_fine_days_within_12m": 0.04881466121167965
    },
    {
     "dimension": "f1_year",
@@ -228,7 +250,9 @@
     "ci95_hi": 0.2338105329736771,
     "n_repeat_ever": 14493,
     "share_repeat_ever": 0.3207906328161314,
-    "share_12m_if_same_day_counted": 0.2301511764315279
+    "share_12m_if_same_day_counted": 0.2301511764315279,
+    "share_3plus_fines_within_12m": 0.09789946656632506,
+    "share_3plus_fine_days_within_12m": 0.0975453197281923
    },
    {
     "dimension": "f1_year",
@@ -240,7 +264,9 @@
     "ci95_hi": 0.2806708940038164,
     "n_repeat_ever": 30956,
     "share_repeat_ever": 0.3465508362626783,
-    "share_12m_if_same_day_counted": 0.27998567046548595
+    "share_12m_if_same_day_counted": 0.27998567046548595,
+    "share_3plus_fines_within_12m": 0.11659539215905783,
+    "share_3plus_fine_days_within_12m": 0.11423325795401115
    }
   ],
   "by_era": [
@@ -254,26 +280,30 @@
     "ci95_hi": 0.23915302729949278,
     "n_repeat_ever": 69650,
     "share_repeat_ever": 0.32395499513951226,
-    "share_12m_if_same_day_counted": 0.2396290215303327
+    "share_12m_if_same_day_counted": 0.2396290215303327,
+    "share_3plus_fines_within_12m": 0.09928418271712891,
+    "share_3plus_fine_days_within_12m": 0.09733998762784943
    }
   ],
   "vehicles_with_tied_f1_time": 174,
   "mta_figure": 0.09,
   "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. The dataset's own overview defines a recidivist as a vehicle with more than 2 violations within a given period, which is a different measure.",
   "sensitivity_cut_at_last_complete_month": {
-   "cut": "2021-05",
-   "base_f1_through": "2020-05-31",
+   "cut": "2026-09",
+   "base_f1_through": "2025-09-30",
    "overall": {
     "dimension": "overall",
     "group": "all",
-    "n_base": 16946,
-    "n_repeat_12m": 4894,
-    "share_repeat_12m": 0.288799716747315,
-    "ci95_lo": 0.28202466213134597,
-    "ci95_hi": 0.29567050290222524,
-    "n_repeat_ever": 5145,
-    "share_repeat_ever": 0.3036114717337425,
-    "share_12m_if_same_day_counted": 0.2984185058420866
+    "n_base": 460784,
+    "n_repeat_12m": 110504,
+    "share_repeat_12m": 0.23981735476926283,
+    "ci95_lo": 0.2385867098874634,
+    "ci95_hi": 0.24105233779041124,
+    "n_repeat_ever": 129124,
+    "share_repeat_ever": 0.28022674398416614,
+    "share_12m_if_same_day_counted": 0.2511632348345429,
+    "share_3plus_fines_within_12m": 0.10602364665439772,
+    "share_3plus_fine_days_within_12m": 0.09803074759540262
    },
    "by_f1_year": [
     {
@@ -284,35 +314,111 @@
      "share_repeat_12m": 0.2874806800618238,
      "ci95_lo": 0.27599919326393124,
      "ci95_hi": 0.2992423818732138,
-     "n_repeat_ever": 1847,
-     "share_repeat_ever": 0.3171904516572214,
-     "share_12m_if_same_day_counted": 0.2936630602782071
+     "n_repeat_ever": 2367,
+     "share_repeat_ever": 0.40649149922720246,
+     "share_12m_if_same_day_counted": 0.2936630602782071,
+     "share_3plus_fines_within_12m": 0.15421603984200583,
+     "share_3plus_fine_days_within_12m": 0.14872059076077623
     },
     {
      "dimension": "f1_year",
      "group": "2020",
-     "n_base": 11123,
-     "n_repeat_12m": 3220,
-     "share_repeat_12m": 0.289490245437382,
-     "ci95_lo": 0.2811357808779174,
-     "ci95_hi": 0.29799006383679344,
-     "n_repeat_ever": 3298,
-     "share_repeat_ever": 0.29650274206598937,
-     "share_12m_if_same_day_counted": 0.30090802840960174
+     "n_base": 38985,
+     "n_repeat_12m": 8538,
+     "share_repeat_12m": 0.21900731050404001,
+     "ci95_lo": 0.2149297365902284,
+     "ci95_hi": 0.22314025522766562,
+     "n_repeat_ever": 12414,
+     "share_repeat_ever": 0.3184301654482493,
+     "share_12m_if_same_day_counted": 0.22493266641015774,
+     "share_3plus_fines_within_12m": 0.09896113889957676,
+     "share_3plus_fine_days_within_12m": 0.09513915608567397
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2021",
+     "n_base": 35686,
+     "n_repeat_12m": 5623,
+     "share_repeat_12m": 0.1575687944852323,
+     "ci95_lo": 0.15382559132546433,
+     "ci95_hi": 0.16138571248047653,
+     "n_repeat_ever": 9420,
+     "share_repeat_ever": 0.26396906349829063,
+     "share_12m_if_same_day_counted": 0.15784901642100543,
+     "share_3plus_fines_within_12m": 0.049094883147452785,
+     "share_3plus_fine_days_within_12m": 0.04881466121167965
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2022",
+     "n_base": 45179,
+     "n_repeat_12m": 10387,
+     "share_repeat_12m": 0.22990770048031164,
+     "ci95_lo": 0.22605079464535272,
+     "ci95_hi": 0.2338105329736771,
+     "n_repeat_ever": 14493,
+     "share_repeat_ever": 0.3207906328161314,
+     "share_12m_if_same_day_counted": 0.2301511764315279,
+     "share_3plus_fines_within_12m": 0.09789946656632506,
+     "share_3plus_fine_days_within_12m": 0.0975453197281923
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2023",
+     "n_base": 119997,
+     "n_repeat_12m": 34617,
+     "share_repeat_12m": 0.2884822120553014,
+     "ci95_lo": 0.2859256216048074,
+     "ci95_hi": 0.29105234469225294,
+     "n_repeat_ever": 40765,
+     "share_repeat_ever": 0.3397168262539897,
+     "share_12m_if_same_day_counted": 0.29152395476553583,
+     "share_3plus_fines_within_12m": 0.1255281382034551,
+     "share_3plus_fine_days_within_12m": 0.12220305507637691
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2024",
+     "n_base": 215114,
+     "n_repeat_12m": 49665,
+     "share_repeat_12m": 0.23087758118950882,
+     "ci95_lo": 0.22910164882345474,
+     "ci95_hi": 0.2326631252428027,
+     "n_repeat_ever": 49665,
+     "share_repeat_ever": 0.23087758118950882,
+     "share_12m_if_same_day_counted": 0.25214537408071996,
+     "share_3plus_fines_within_12m": 0.10626923398756008,
+     "share_3plus_fine_days_within_12m": 0.0919651905501269
     }
    ],
    "by_era": [
     {
      "dimension": "era",
      "group": "ABLE era (F1 before 2024-06-20)",
-     "n_base": 16946,
-     "n_repeat_12m": 4894,
-     "share_repeat_12m": 0.288799716747315,
-     "ci95_lo": 0.28202466213134597,
-     "ci95_hi": 0.29567050290222524,
-     "n_repeat_ever": 5145,
-     "share_repeat_ever": 0.3036114717337425,
-     "share_12m_if_same_day_counted": 0.2984185058420866
+     "n_base": 304409,
+     "n_repeat_12m": 76749,
+     "share_repeat_12m": 0.25212460866794345,
+     "ci95_lo": 0.25058518491634735,
+     "ci95_hi": 0.25367028841793254,
+     "n_repeat_ever": 95369,
+     "share_repeat_ever": 0.31329231395917995,
+     "share_12m_if_same_day_counted": 0.25568232213896436,
+     "share_3plus_fines_within_12m": 0.10777933635339297,
+     "share_3plus_fine_days_within_12m": 0.10461582936115556
+    },
+    {
+     "dimension": "era",
+     "group": "ACE era (F1 from 2024-06-20)",
+     "n_base": 156375,
+     "n_repeat_12m": 33755,
+     "share_repeat_12m": 0.21585931254996002,
+     "ci95_lo": 0.21382716662839796,
+     "ci95_hi": 0.2179054183494335,
+     "n_repeat_ever": 33755,
+     "share_repeat_ever": 0.21585931254996002,
+     "share_12m_if_same_day_counted": 0.24236610711430856,
+     "share_3plus_fines_within_12m": 0.10260591526778577,
+     "share_3plus_fine_days_within_12m": 0.08521183053557155
     }
    ]
   }
@@ -403,7 +509,7 @@
  "hazard_second_fine": {
   "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the whole month inside the file; all fined vehicles.",
   "cumulative_repeat_by_day_360": 0.28567067212419794,
-  "cumulative_repeat_by_day_360_cut_at_last_complete_month": 0.22184482770945468,
+  "cumulative_repeat_by_day_360_cut_at_last_complete_month": 0.2390035244279317,
   "table": "tables/hazard_second_fine.csv"
  },
  "same_day": {
@@ -423,9 +529,500 @@
   "camera_routes": 82,
   "camera_routes_with_mileage": 82,
   "camera_routes_without_mileage": [],
-  "fines_on_route_labels_without_mileage": 0.0,
   "fines_total": 807823.0,
-  "last_complete_month": "2021-05",
+  "fines_in_route_months_with_mileage": 807823.0,
+  "fines_on_route_labels_without_mileage": 0.0,
+  "route_labels_without_mileage": [],
+  "fines_on_routes_not_in_treatment_list": 0.0,
+  "last_complete_month": "2026-09",
   "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"
- }
+ },
+ "hazard_rows": [
+  {
+   "month_since_f1": 0,
+   "days_from": 1,
+   "days_to": 30,
+   "at_risk": 405300,
+   "second_fines": 47965,
+   "hazard": 0.11834443622008389,
+   "cumulative_repeat": 0.11834443622008384
+  },
+  {
+   "month_since_f1": 1,
+   "days_from": 31,
+   "days_to": 60,
+   "at_risk": 320472,
+   "second_fines": 13372,
+   "hazard": 0.04172595421752914,
+   "cumulative_repeat": 0.1551323559099944
+  },
+  {
+   "month_since_f1": 2,
+   "days_from": 61,
+   "days_to": 90,
+   "at_risk": 278745,
+   "second_fines": 7532,
+   "hazard": 0.027021112486322624,
+   "cumulative_repeat": 0.17796161955700485
+  },
+  {
+   "month_since_f1": 3,
+   "days_from": 91,
+   "days_to": 120,
+   "at_risk": 255260,
+   "second_fines": 5559,
+   "hazard": 0.021777795189218834,
+   "cumulative_repeat": 0.19586380304396955
+  },
+  {
+   "month_since_f1": 4,
+   "days_from": 121,
+   "days_to": 150,
+   "at_risk": 242911,
+   "second_fines": 4580,
+   "hazard": 0.018854642235221954,
+   "cumulative_repeat": 0.21102550334596748
+  },
+  {
+   "month_since_f1": 5,
+   "days_from": 151,
+   "days_to": 180,
+   "at_risk": 230036,
+   "second_fines": 4007,
+   "hazard": 0.017419012676276758,
+   "cumulative_repeat": 0.22476866010444319
+  },
+  {
+   "month_since_f1": 6,
+   "days_from": 181,
+   "days_to": 210,
+   "at_risk": 218186,
+   "second_fines": 3640,
+   "hazard": 0.016683013575573134,
+   "cumulative_repeat": 0.23770185507213049
+  },
+  {
+   "month_since_f1": 7,
+   "days_from": 211,
+   "days_to": 240,
+   "at_risk": 207098,
+   "second_fines": 3175,
+   "hazard": 0.015330906141053993,
+   "cumulative_repeat": 0.2493885763835193
+  },
+  {
+   "month_since_f1": 8,
+   "days_from": 241,
+   "days_to": 270,
+   "at_risk": 195650,
+   "second_fines": 2675,
+   "hazard": 0.013672374137490416,
+   "cumulative_repeat": 0.2596512165990782
+  },
+  {
+   "month_since_f1": 9,
+   "days_from": 271,
+   "days_to": 300,
+   "at_risk": 183952,
+   "second_fines": 2286,
+   "hazard": 0.012427154909976515,
+   "cumulative_repeat": 0.26885164561781405
+  },
+  {
+   "month_since_f1": 10,
+   "days_from": 301,
+   "days_to": 330,
+   "at_risk": 174886,
+   "second_fines": 2101,
+   "hazard": 0.012013540249076542,
+   "cumulative_repeat": 0.2776353258012305
+  },
+  {
+   "month_since_f1": 11,
+   "days_from": 331,
+   "days_to": 360,
+   "at_risk": 167211,
+   "second_fines": 1860,
+   "hazard": 0.011123670093474711,
+   "cumulative_repeat": 0.28567067212419794
+  },
+  {
+   "month_since_f1": 12,
+   "days_from": 361,
+   "days_to": 390,
+   "at_risk": 158726,
+   "second_fines": 1678,
+   "hazard": 0.010571676977936822,
+   "cumulative_repeat": 0.2932223310343677
+  },
+  {
+   "month_since_f1": 13,
+   "days_from": 391,
+   "days_to": 420,
+   "at_risk": 150406,
+   "second_fines": 1448,
+   "hazard": 0.009627275507626026,
+   "cumulative_repeat": 0.3000266743761375
+  },
+  {
+   "month_since_f1": 14,
+   "days_from": 421,
+   "days_to": 450,
+   "at_risk": 142984,
+   "second_fines": 1258,
+   "hazard": 0.008798187209757734,
+   "cumulative_repeat": 0.30618517073681295
+  },
+  {
+   "month_since_f1": 15,
+   "days_from": 451,
+   "days_to": 480,
+   "at_risk": 135986,
+   "second_fines": 1205,
+   "hazard": 0.008861206300648596,
+   "cumulative_repeat": 0.3123332070733633
+  },
+  {
+   "month_since_f1": 16,
+   "days_from": 481,
+   "days_to": 510,
+   "at_risk": 129631,
+   "second_fines": 1181,
+   "hazard": 0.00911047511783447,
+   "cumulative_repeat": 0.3185981782796825
+  },
+  {
+   "month_since_f1": 17,
+   "days_from": 511,
+   "days_to": 540,
+   "at_risk": 123249,
+   "second_fines": 1185,
+   "hazard": 0.00961468247206874,
+   "cumulative_repeat": 0.3251496404314126
+  },
+  {
+   "month_since_f1": 18,
+   "days_from": 541,
+   "days_to": 570,
+   "at_risk": 115422,
+   "second_fines": 996,
+   "hazard": 0.008629204137859333,
+   "cumulative_repeat": 0.33097306194663767
+  },
+  {
+   "month_since_f1": 19,
+   "days_from": 571,
+   "days_to": 600,
+   "at_risk": 106267,
+   "second_fines": 850,
+   "hazard": 0.007998720204767237,
+   "cumulative_repeat": 0.33632442123357864
+  },
+  {
+   "month_since_f1": 20,
+   "days_from": 601,
+   "days_to": 630,
+   "at_risk": 97428,
+   "second_fines": 650,
+   "hazard": 0.006671593381779365,
+   "cumulative_repeat": 0.3407521948325253
+  },
+  {
+   "month_since_f1": 21,
+   "days_from": 631,
+   "days_to": 660,
+   "at_risk": 89014,
+   "second_fines": 521,
+   "hazard": 0.005853011885770778,
+   "cumulative_repeat": 0.3446107800718389
+  },
+  {
+   "month_since_f1": 22,
+   "days_from": 661,
+   "days_to": 690,
+   "at_risk": 84159,
+   "second_fines": 430,
+   "hazard": 0.005109376299623332,
+   "cumulative_repeat": 0.34795941021916843
+  },
+  {
+   "month_since_f1": 23,
+   "days_from": 691,
+   "days_to": 720,
+   "at_risk": 80114,
+   "second_fines": 365,
+   "hazard": 0.004556007689043113,
+   "cumulative_repeat": 0.3509301121597781
+  },
+  {
+   "month_since_f1": 24,
+   "days_from": 721,
+   "days_to": 750,
+   "at_risk": 77994,
+   "second_fines": 371,
+   "hazard": 0.004756776162268893,
+   "cumulative_repeat": 0.35401759232990304
+  }
+ ],
+ "per_mile_rows": [
+  {
+   "k": 0,
+   "ABLE": "2.2 (0.2-20.0)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 54
+  },
+  {
+   "k": 1,
+   "ABLE": "17.0 (1.9-23.4)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 51
+  },
+  {
+   "k": 2,
+   "ABLE": "11.7 (1.0-19.4)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 47
+  },
+  {
+   "k": 3,
+   "ABLE": "10.7 (0.8-19.1)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 43
+  },
+  {
+   "k": 4,
+   "ABLE": "6.9 (1.4-22.2)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 42
+  },
+  {
+   "k": 5,
+   "ABLE": "6.9 (0.9-19.3)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 39
+  },
+  {
+   "k": 6,
+   "ABLE": "6.5 (3.8-18.7)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 37
+  },
+  {
+   "k": 7,
+   "ABLE": "9.0 (2.8-20.0)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 35
+  },
+  {
+   "k": 8,
+   "ABLE": "8.4 (1.6-15.9)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 33
+  },
+  {
+   "k": 9,
+   "ABLE": "9.4 (2.4-16.3)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 33
+  },
+  {
+   "k": 10,
+   "ABLE": "12.9 (1.8-31.9)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 30
+  },
+  {
+   "k": 11,
+   "ABLE": "12.8 (1.7-21.9)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 26
+  },
+  {
+   "k": 12,
+   "ABLE": "11.2 (2.0-33.5)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 22
+  },
+  {
+   "k": 13,
+   "ABLE": "14.6 (2.3-31.3)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 18
+  },
+  {
+   "k": 14,
+   "ABLE": "11.6 (1.3-25.6)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 18
+  },
+  {
+   "k": 15,
+   "ABLE": "8.3 (1.3-14.7)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 18
+  },
+  {
+   "k": 16,
+   "ABLE": "7.0 (0.6-16.4)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 18
+  },
+  {
+   "k": 17,
+   "ABLE": "5.9 (0.1-14.1)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 18,
+   "ABLE": "7.7 (0.3-28.2)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 19,
+   "ABLE": "7.6 (0.6-27.9)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 20,
+   "ABLE": "7.9 (0.5-18.7)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 21,
+   "ABLE": "9.4 (0.2-27.1)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 22,
+   "ABLE": "1.6 (0.0-31.1)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 23,
+   "ABLE": "0.0 (0.0-8.9)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 24,
+   "ABLE": "0.0 (0.0-1.1)",
+   "ABLE_n": 21,
+   "ACE": "0.0 (0.0-0.0)",
+   "ACE_n": 13
+  },
+  {
+   "k": 25,
+   "ABLE": "0.0 (0.0-0.9)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 26,
+   "ABLE": "0.0 (0.0-1.6)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 27,
+   "ABLE": "0.0 (0.0-1.6)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 28,
+   "ABLE": "0.0 (0.0-1.4)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 29,
+   "ABLE": "0.0 (0.0-2.3)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 30,
+   "ABLE": "0.0 (0.0-1.1)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 31,
+   "ABLE": "0.0 (0.0-0.8)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 32,
+   "ABLE": "0.0 (0.0-1.3)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 33,
+   "ABLE": "0.0 (0.0-1.2)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 34,
+   "ABLE": "0.0 (0.0-1.1)",
+   "ABLE_n": 21,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 35,
+   "ABLE": "0.0 (0.0-1.3)",
+   "ABLE_n": 20,
+   "ACE": "",
+   "ACE_n": 0
+  },
+  {
+   "k": 36,
+   "ABLE": "0.0 (0.0-1.4)",
+   "ABLE_n": 20,
+   "ACE": "",
+   "ACE_n": 0
+  }
+ ]
 }

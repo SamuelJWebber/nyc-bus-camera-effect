@@ -784,6 +784,12 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     last_ts = df["ts"].max()
     last_day = int(day_number([last_ts])[0])
     lcm = last_complete_month_from_counts(counts)
+    contiguous_last = None  # the last month of the unbroken run of pulled months from the file's start
+    for m in sorted(counts):
+        if m not in set(qa["months_included"]):
+            break
+        contiguous_last = m
+    lcm = min(lcm, contiguous_last)
     lcm_last_day = int(day_number([pd.Period(lcm, "M").end_time.normalize()])[0])
     fines = fines_of(df)
     S: dict = {"generated_utc": utc_now(), "spec": "SPEC.md section 14 (v0, committed before these numbers)"}
@@ -820,7 +826,7 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         monthly_hash_check(anyrec["veh"].to_numpy(), anyrec["ts"], "any"), on="month", how="outer")
     mh.to_csv(tables / "hash_monthly.csv", index=False)
     S["hash_stability"] = {"fined_vehicles": yo_f_sum, "all_records_with_hash": yo_a_sum,
-                           "breaks_used": breaks or []}
+                           "finding": hash_finding(mh), "breaks_used": breaks or []}
 
     # 1. repeat within 12 months, per stable window (one window = the whole file unless breaks are given)
     edges = [None] + [pd.Timestamp(b) for b in (breaks or [])] + [None]
@@ -927,13 +933,32 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         rm, curve, info = per_mile_curves(rmf, speeds, treat, last_complete_month=lcm)
         rm.to_csv(tables / "fines_per_1000_miles_route_month.csv", index=False)
         curve.to_csv(tables / "fines_per_1000_miles_by_months_since_start.csv", index=False)
+        info["fines_without_route_label"] = int((df["issued"] & (df["route"].astype(str).str.strip() == "")).sum())
         S["per_1000_bus_miles"] = {"computed": True, **info, "last_complete_month": lcm,
                                    "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"}
     else:
         S["per_1000_bus_miles"] = {"computed": False,
                                    "reason": f"{speeds_path.relative_to(ROOT)} not present when this ran"}
 
-    (RESULTS / "summary.json").write_text(json.dumps(jsonable(S), indent=1))
+    S["hazard_rows"] = hz_parts[-1].drop(columns="window").to_dict("records")
+    if S["per_1000_bus_miles"].get("computed"):
+        c = curve[curve["months_complete_only"] & (curve["type"] == "all_types")]
+        rows = []
+        for k in range(0, 37):
+            r = {"k": k}
+            for era in ("ABLE", "ACE"):
+                x = c[(c["start_era"] == era) & (c["k"] == k)]
+                if len(x):
+                    x = x.iloc[0]
+                    r[era] = f"{x['median']:.1f} ({x['p25']:.1f}-{x['p75']:.1f})"
+                    r[f"{era}_n"] = int(x["routes"])
+                else:
+                    r[era], r[f"{era}_n"] = "", 0
+            rows.append(r)
+        S["per_mile_rows"] = rows
+    S = jsonable(S)
+    (RESULTS / "summary.json").write_text(json.dumps(S, indent=1))
+    (RESULTS / "README.md").write_text(write_readme(S))
     return S
 
 
@@ -1122,7 +1147,8 @@ def write_readme(S: dict) -> str:
           f"{pm['camera_routes']} camera routes have mileage. Records labelled with two routes (\"BX28-BX38\", "
           f"\"Q10/Q80\") count half to each; `M14+` gets the mileage of `M14A+` and `M14D+`. "
           f"{pm['fines_on_route_labels_without_mileage']:,.0f} fines carry a route label with no mileage "
-          f"({', '.join(pm['route_labels_without_mileage']) or 'none'}). Route-months after "
+          f"({', '.join(pm['route_labels_without_mileage']) or 'none'}) and "
+          f"{pm['fines_without_route_label']:,} have no route label; they are left out. Route-months after "
           f"{pm['last_complete_month']} are short (processing lag); the curve is given with them "
           "(`months_complete_only = False`, as SPEC.md says) and without them (`True`, the one to read).")
         w("")
