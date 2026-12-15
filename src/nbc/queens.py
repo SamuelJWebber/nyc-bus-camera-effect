@@ -428,7 +428,8 @@ def classify_route(route: str, mixes: dict, xy: dict, mileage: dict | None = Non
         row.update(phase="1", break_months=list(PHASE1_MONTHS), months_compared="2025-05 vs 2025-07; 2025-07 vs 2025-10",
                    evidence=f"{ev1}; stable after: {_ev(ch['07>10'], m('07'), m('10'))}{tail}")
     elif lo("05>06") and lo("05>07") and hi("07>09"):
-        row.update(phase="2", break_months=list(PHASE2_MONTHS), months_compared="2025-05 vs 2025-06, 2025-07; 2025-07 vs 2025-09",
+        row.update(phase="2", break_months=list(PHASE2_MONTHS),
+                   months_compared="2025-05 vs 2025-06, 2025-07; 2025-07 vs 2025-09",
                    evidence=f"{ev2}; stable before: {ev1}{tail}")
     elif lo("05>06") and lo("05>07") and lo("07>10") and lo("05>10") and not mi_big:
         row.update(phase="none", break_months=[], months_compared=months_compared,
@@ -686,9 +687,14 @@ def main(argv: list[str] | None = None) -> int:
     table = classify(pairs, load_stops(), speeds, routes)
     table = write_phase_table(table, frozen_queens)
     OUT.mkdir(parents=True, exist_ok=True)
-    run = run_sensitivity(table)
-    log = run["log"]
     camera = sorted(x for x in study.camera_starts(study.Config())["route"].unique() if x.startswith("Q"))
+    other = {f"tau{tau:.2f}": classify(pairs, load_stops(), speeds, routes, Rule(tau=tau)) for tau in (0.05, 0.20)}
+    run = run_sensitivity(table, other_tables=other)
+    log = run["log"]
+    tau_sens = {tag: {"phase_counts_frozen_queens_window_routes": phase_counts(t, frozen_queens),
+                      "queens_camera_routes": dict(zip(t.loc[t["route"].isin(camera), "route"],
+                                                       t.loc[t["route"].isin(camera), "phase"])),
+                      "AB": _summ(log, f"AB_{tag}"), "H": _summ(log, f"H_{tag}")} for tag, t in other.items()}
     summary = {
         "what": "AFTER-FREEZE SENSITIVITY CHECK (not in SPEC.md v1): the frozen study drops 2025-06..2025-09 and "
                 "splits the series for every Queens local route; here each route gets breaks only at its own "
@@ -708,6 +714,7 @@ def main(argv: list[str] | None = None) -> int:
         "verdict_rule_applied": {f"{w}_{tag}": verdict_of(log, w, tag) for tag in ("frozen", "queens_phase")
                                  for w in ("AB", "H")},
         "frozen_rerun_vs_committed": compare_to_committed(log),
+        "tau_sensitivity": tau_sens,
         "per_event_post_queens_routes": {k: {r: v for r, v in d.items() if r.startswith("Q")}
                                          for k, d in run["per_event"].items()},
         "panel_checks_queens_camera_routes": run["panel_checks"],
@@ -715,10 +722,11 @@ def main(argv: list[str] | None = None) -> int:
         "runs": log,
     }
     (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(summary), indent=1))
-    show = {k: {kk: v[kk] for kk in ("n_routes_with_post_estimates", "post_e0_11_pct")} for k, v in summary["results"].items()}
+    show = {k: {kk: v[kk] for kk in ("n_routes_with_post_estimates", "post_e0_11_pct")}
+            for k, v in summary["results"].items()}
+    same = {k: v["identical"] for k, v in summary["frozen_rerun_vs_committed"].items()}
     print(json.dumps({"phase_counts": summary["phase_counts_frozen_queens_window_routes"], "results": show,
-                      "frozen_rerun_vs_committed": {k: v["identical"] for k, v in summary["frozen_rerun_vs_committed"].items()}},
-                     indent=1, default=str))
+                      "frozen_rerun_vs_committed": same}, indent=1, default=str))
     return 0
 
 

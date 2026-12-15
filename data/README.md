@@ -301,3 +301,36 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
   None of them has speeds, and whether they still hold pre-2019 rows was not checked.
 - cy9b-i9w9, MTA Key Performance Indicators: 2008-2021, has no indicator whose name contains
   "speed". This was checked with one aggregate query on indicator_name.
+
+## Queens redesign phase per route (kufs-yh3x timepoints; after-freeze sensitivity check)
+
+Added 2026-12-15 by a worker (Claude Code). This is not part of SPEC.md v1. Code: `src/nbc/queens.py`
+(`python3 -m nbc.queens fetch` pulls; `python3 -m nbc.queens` rebuilds from the files below). Results and caveats are in
+`results/queens_phase/README.md`.
+
+- **Pull.** Pulled 2026-12-15 between 16:59 and 17:05 UTC from data.ny.gov `kufs-yh3x` only. The User-Agent was
+  `nyc-bus-cameras-study`, with no token. There were 11 requests, all HTTP 200, with no 429 or 403:
+  - one aggregate per month from 2025-04 to 2025-11:
+    `SELECT route_id, direction, route_type, timepoint_stop_id, next_timepoint_stop_id, road_distance, min(stop_order), sum(bus_trip_count) AS trips, count(*) AS n_rows WHERE year = 2025 AND month = <M> AND route_id like 'Q%' AND route_id not like 'QM%' GROUP BY route_id, direction, route_type, timepoint_stop_id, next_timepoint_stop_id, road_distance`;
+  - one per-month row count, which matches the sum of `n_rows` in every month;
+  - two stop lists (timepoint and next timepoint: id, name, latitude, longitude).
+
+  Raw JSON is in `data/raw/queens/` (gitignored). Queens locals are selected by route id because the dataset's
+  `borough` field puts Q44+, Q52+, Q53+, Q70+, Q90, Q98 and Q115 under "Other".
+- **`external/queens_timepoint_pairs_2025.csv.gz`**: 11,565 rows. Columns: month, route_id, direction, route_type,
+  timepoint_stop_id, next_timepoint_stop_id, road_distance, stop_order, trips, n_rows. 2025-06 has more rows than the
+  other months because it holds both networks (phase 1 began 2025-06-29).
+- **`external/queens_timepoint_stops_2025.csv`**: 1,132 stop ids, with the most common name and coordinates of each.
+  10 stop ids have no name or coordinates.
+- **`external/queens_redesign_phase.csv`**: one row per Q route (104 rows: the 99 Queens local routes of the frozen
+  window, plus Q92, Q93, Q96, Q97 and Q109, which are not in that list). The columns are:
+  - `phase`: 1, 2, none, new_route, retired or unclear;
+  - `evidence`: for example "pairs 2025-05 -> 2025-07: 8 of 20 replaced, 8 new, 31% of trips moved";
+  - `months_compared`;
+  - `break_months`: the months dropped and split in the sensitivity run;
+  - the trip-weighted share of the pair mix that moved between month pairs (`d_05_07` etc.);
+  - the weekday-mileage change from cudb-vcni against the Queens median (`mileage_change_p1`/`_p2`, log points).
+
+  The rule is in the module docstring. Proof level: **seen on the data**. The data were checked against the CB10 deck's
+  14 routes (10 agree, 3 unclear, 1 disagrees: Q37) and against the discontinued and new route counts in
+  `docs/DATES.md`, which match.
