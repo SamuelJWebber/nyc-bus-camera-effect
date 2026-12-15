@@ -334,3 +334,39 @@ Added 2026-12-15 by a worker (Claude Code). This is not part of SPEC.md v1. Code
   The rule is in the module docstring. Proof level: **seen on the data**. The data were checked against the CB10 deck's
   14 routes (10 agree, 3 unclear, 1 disagrees: Q37) and against the discontinued and new route counts in
   `docs/DATES.md`, which match.
+
+## NYC DOT bus lanes (ycrg-ses3) and route corridor flags (after-freeze robustness R13)
+
+Added 2026-12-15 by a worker (Claude Code). This is not part of SPEC.md v1. Code: `src/nbc/corridors.py`
+(`python3 -m nbc.corridors fetch` pulls again; `python3 -m nbc.corridors` rebuilds the flags and runs R13 from the files
+below). Results, the matching rule and its measured errors are in `results/corridors/README.md`.
+
+- **Pull.** Pulled 2026-12-15 between 16:56:17 and 16:56:28 UTC from **data.cityofnewyork.us** (NYC Open Data, not
+  data.ny.gov), dataset `ycrg-ses3`, "Bus Lanes - Local Streets" (NYC DOT). The User-Agent was
+  `nyc-bus-cameras-study`, with no token. There were 3 requests, all HTTP 200, with no 429 or 403:
+  - `SELECT count(*)` (4,068);
+  - the view metadata (`/api/views/ycrg-ses3.json`): rows last updated 2026-04-06 15:44 UTC, created 2020-12-04;
+  - all rows in one request (`$limit=5000&$order=:id`, 3.0 MB of JSON).
+
+  The raw JSON was kept outside the repository and is not committed.
+- **`external/dot_bus_lanes.csv`**: 4,068 rows, one per lane segment (a LION street segment, one direction or side).
+  - Kept as published: `segmentid`, `street`, `boro` (MAN, BX, BK, QNS, SI; "BX, MN" for the Washington Bridge),
+    `facility`, `direction`, `bltrafdir`, `rw_type`, `hours`, `days`, `days_code`, `lane_width`, `lane_type1`,
+    `lane_type`, `lane_type2`, `lane_color`, `sbs_route1-3` (the SBS routes DOT says use the lane), `open_dates`,
+    `chron_id_1`, `last_updat`, `mid_block` and `shape_leng` (feet).
+  - `year1` (the year the lane went into effect), `year2` and `year3` (the years of the first two design or hours
+    changes) are integers, with 0 meaning none or unknown. 16 rows have year1 = 0.
+  - Geometry is reduced to `mid_lat`/`mid_lon` (the point halfway along the line), `bearing_deg` (start to end, 0-180,
+    east = 0) and `length_m`. Length agrees with `shape_leng` to a median of 0.2 m.
+  - `row` is the order of the pull.
+- **`external/route_corridor_flags.csv`**: 280 rows, one per local (non-express) route of `study.build_routes`,
+  using the study's route ids (M14A+/M14D+ are M14+; BX18 gets the segments of BX18A and BX18B). It is built from
+  `route_segments.csv.gz` and the file above.
+  - The columns are `fixed_camera_corridor` (and `_name_only`), `fixed_camera_corridors` ("Borough:STREET"),
+    `fixed_camera_2020_expansion`, `bus_lane_first_year`, `bus_lane_years`, `bus_lane_streets`,
+    `bus_lane_change_2018_on`, and the counts and shares of the route's timepoint segments and road distance on such
+    streets.
+  - Also: `waiting_control`, and for the verdict set `first_fine_month` and `lane_change_near_first_fine`.
+  - The fixed-camera corridor list is the one in `docs/DATES.md` section 6 (DOT 2024 report).
+  - Proof level: **seen on the data**. The matching error was measured by hand on 15 random matches plus every
+    flag-setting match of a waiting route, and against DOT's own SBS labels.
