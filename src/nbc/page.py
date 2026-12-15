@@ -1046,7 +1046,8 @@ def _repeat_body(d: dict) -> str:
                      ("by_f1_year", "Year of first fine")):
         for g in r.get(dim) or []:
             w = nwg.get((dim, g.get("group"))) or {}
-            groups.append(f'<tr><th scope="row">{esc(lab)}: {esc(g.get("group"))}</th>'
+            gname = str(g.get("group")).replace("_", " ")
+            groups.append(f'<tr><th scope="row">{esc(lab)}: {esc(gname)}</th>'
                           f'<td class="num">{fmt_int(g.get("n_base"))}</td>'
                           f'<td class="num">{fmt_share(g.get("share_repeat_12m"))}</td>'
                           f'<td class="num">{fmt_share(w.get("share_repeat_12m")) if w else "—"}</td></tr>')
