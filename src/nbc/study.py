@@ -373,14 +373,15 @@ def pct(x: float) -> float:
 
 
 def verdict(post: dict, pre: dict, placebos_pass: list[bool | None]) -> str:
-    """SPEC section 9. post/pre: dicts with est, lo, hi in log points."""
+    """SPEC section 9 (as clarified after freeze, see SPEC "Changes after freeze"). post/pre: dicts with est, lo, hi
+    in log points. A placebo that could not be run (None) does not count as passed, so it blocks "yes".
+    "no, slower" is the sub-case of "no" whose interval (inside +-2%) also lies wholly below zero; an interval wholly
+    below zero but reaching past -2% is "cannot tell", as the brief says."""
     est, lo, hi = pct(post["est"]), pct(post["lo"]), pct(post["hi"])
     flat = pre["lo"] <= 0 <= pre["hi"]
-    plac = all(p for p in placebos_pass if p is not None)
+    plac = all(p is True for p in placebos_pass)
     if est >= 2.0 and lo > 0 and flat and plac:
         return "yes"
-    if hi < 0:  # SPEC 9: an interval wholly below zero is reported as "no, slower" (checked before the band;
-        return "no, slower"  # fixed 2026-12-15 after the page worker found set A labelled "no")
     if lo >= -2.0 and hi <= 2.0:
-        return "no"
+        return "no, slower" if hi < 0 else "no"
     return "cannot tell"

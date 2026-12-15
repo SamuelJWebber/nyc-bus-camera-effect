@@ -1,9 +1,10 @@
 {
- "rule": "SPEC.md section 9: yes = post >= +2%, interval excludes 0, pre flat, placebos pass; no = post interval inside -2%..+2%; no, slower = interval wholly below 0; else cannot tell.",
+ "rule": "SPEC.md section 9 as clarified after freeze: yes = post >= +2%, interval excludes 0, pre flat, placebos run and pass; no = post interval inside -2%..+2% ('no, slower' if it is also wholly below 0); else cannot tell.",
  "verdict_set_A_plus_B": {
   "verdict": "no",
   "n_events": 24,
   "n_events_with_estimates": 23,
+  "n_events_with_post_estimates": 23,
   "post_e0_11_pct": {
    "est": -0.02,
    "lo": -0.88,
@@ -49,6 +50,7 @@
   "verdict": "no, slower",
   "n_events": 11,
   "n_events_with_estimates": 11,
+  "n_events_with_post_estimates": 11,
   "post_e0_11_pct": {
    "est": -0.87,
    "lo": -1.67,
@@ -94,6 +96,7 @@
   "verdict": "cannot tell",
   "n_events": 13,
   "n_events_with_estimates": 12,
+  "n_events_with_post_estimates": 12,
   "post_e0_11_pct": {
    "est": 1.08,
    "lo": -0.53,
@@ -139,6 +142,7 @@
   "verdict": "no",
   "n_events": 45,
   "n_events_with_estimates": 26,
+  "n_events_with_post_estimates": 19,
   "post_e0_11_pct": {
    "est": -0.14,
    "lo": -0.92,
@@ -166,7 +170,7 @@
    "n_e": 12
   },
   "placebo_overnight_pass": true,
-  "overnight_events": 25,
+  "overnight_events": 18,
   "daytime_same_file_pct": {
    "est": 0.34,
    "lo": -0.6,
@@ -179,6 +183,7 @@
   "verdict": "cannot tell",
   "n_events": 10,
   "n_events_with_estimates": 9,
+  "n_events_with_post_estimates": 9,
   "post_e0_11_pct": {
    "est": -1.8,
    "lo": -3.9,

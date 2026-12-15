@@ -82,7 +82,10 @@ class Runner:
                        borough_match, extra_windows, balanced)
         d = {w: summary_dict(res, w) for w in res.summaries["window"]}
         n_used = int(res.per_event.loc[res.per_event["used"], "event_id"].nunique()) if len(res.per_event) else 0
+        pe = res.per_event
+        n_post = int(pe.loc[pe["used"] & (pe["e"] >= 0), "event_id"].nunique()) if len(pe) else 0
         self.log[name] = {"n_events": int(len(events)), "n_events_with_estimates": n_used,
+                          "n_events_with_post_estimates": n_post,
                           "summaries_logpoints": d, "summaries_pct": {k: as_pct(v) for k, v in d.items()},
                           "seconds": round(time.time() - t0, 1)}
         if save_curve:

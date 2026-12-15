@@ -27,6 +27,7 @@
   "design_primary": {
    "n_events": 10,
    "n_events_with_estimates": 9,
+   "n_events_with_post_estimates": 9,
    "summaries_logpoints": {
     "post": {
      "est": -0.01820009674452395,
@@ -73,11 +74,12 @@
      "n_e": 12
     }
    },
-   "seconds": 0.7
+   "seconds": 0.8
   },
   "design_placebo12": {
    "n_events": 10,
    "n_events_with_estimates": 6,
+   "n_events_with_post_estimates": 6,
    "summaries_logpoints": {
     "post": {
      "est": 0.00032830653785357206,
@@ -143,6 +145,7 @@
   "design_peak": {
    "n_events": 10,
    "n_events_with_estimates": 9,
+   "n_events_with_post_estimates": 9,
    "summaries_logpoints": {
     "post": {
      "est": -0.013806532376804034,
@@ -194,6 +197,7 @@
   "design_offpeak": {
    "n_events": 10,
    "n_events_with_estimates": 9,
+   "n_events_with_post_estimates": 9,
    "summaries_logpoints": {
     "post": {
      "est": -0.02079300044738899,
@@ -240,11 +244,12 @@
      "n_e": 12
     }
    },
-   "seconds": 0.7
+   "seconds": 1.0
   },
   "design_R1_never_too": {
    "n_events": 10,
    "n_events_with_estimates": 10,
+   "n_events_with_post_estimates": 10,
    "summaries_logpoints": {
     "post": {
      "est": -0.017094906666364387,
@@ -296,6 +301,7 @@
   "design_R4_covid_dropped": {
    "n_events": 10,
    "n_events_with_estimates": 6,
+   "n_events_with_post_estimates": 6,
    "summaries_logpoints": {
     "post": {
      "est": 0.006317530452529834,
@@ -342,11 +348,12 @@
      "n_e": 12
     }
    },
-   "seconds": 0.6
+   "seconds": 1.0
   },
   "design_R7_no_borough": {
    "n_events": 10,
    "n_events_with_estimates": 10,
+   "n_events_with_post_estimates": 10,
    "summaries_logpoints": {
     "post": {
      "est": -0.010515304192892339,
@@ -398,6 +405,7 @@
   "design_R5_balanced_m12_p11": {
    "n_events": 10,
    "n_events_with_estimates": 2,
+   "n_events_with_post_estimates": 2,
    "summaries_logpoints": {
     "post": {
      "est": 0.00999490753192974,
@@ -449,6 +457,7 @@
   "design_R6_no_coopened_lanes": {
    "n_events": 7,
    "n_events_with_estimates": 6,
+   "n_events_with_post_estimates": 6,
    "summaries_logpoints": {
     "post": {
      "est": -0.018901659875918676,
@@ -500,6 +509,7 @@
   "design_R8_date_at_camera_start": {
    "n_events": 10,
    "n_events_with_estimates": 9,
+   "n_events_with_post_estimates": 9,
    "summaries_logpoints": {
     "post": {
      "est": -0.014084109850195257,
@@ -551,6 +561,7 @@
   "design_R12_v0_mileage_splits": {
    "n_events": 10,
    "n_events_with_estimates": 9,
+   "n_events_with_post_estimates": 8,
    "summaries_logpoints": {
     "post": {
      "est": -0.015728906855384254,
@@ -597,7 +608,7 @@
      "n_e": 12
     }
    },
-   "seconds": 1.0
+   "seconds": 1.4
   },
   "design_naive_before_after": {
    "estimate": 0.034015594278477314,

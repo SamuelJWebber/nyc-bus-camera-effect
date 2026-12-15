@@ -42,6 +42,7 @@ def judge(runs, label):
         "verdict": v,
         "n_events": runs.get(f"{label}_primary", {}).get("n_events"),
         "n_events_with_estimates": runs.get(f"{label}_primary", {}).get("n_events_with_estimates"),
+        "n_events_with_post_estimates": runs.get(f"{label}_primary", {}).get("n_events_with_post_estimates"),
         "post_e0_11_pct": _pp(post),
         "pre_e-12_-4_pct": _pp(pre),
         "pre_flat": flat,
@@ -49,7 +50,7 @@ def judge(runs, label):
         "placebo_12_months_early_pass": plac_pass,
         "placebo_overnight_pct": _pp(night),
         "placebo_overnight_pass": night_pass,
-        "overnight_events": runs.get(f"{label}_overnight", {}).get("n_events_with_estimates"),
+        "overnight_events": runs.get(f"{label}_overnight", {}).get("n_events_with_post_estimates"),
         "daytime_same_file_pct": _pp(_s(runs, f"{label}_daytime_hourlyfile", "post")),
         "post_e12_23_pct": _pp(_s(runs, f"{label}_primary", "post_12_23")),
     }
@@ -63,8 +64,9 @@ def n_by_e(stage, name):
 def main():
     conf, held, des = _load("confirm"), _load("heldout"), _load("design")
     out = {
-        "rule": "SPEC.md section 9: yes = post >= +2%, interval excludes 0, pre flat, placebos pass; "
-                "no = post interval inside -2%..+2%; no, slower = interval wholly below 0; else cannot tell.",
+        "rule": "SPEC.md section 9 as clarified after freeze: yes = post >= +2%, interval excludes 0, pre flat, "
+                "placebos run and pass; no = post interval inside -2%..+2% ('no, slower' if it is also wholly "
+                "below 0); else cannot tell.",
         "verdict_set_A_plus_B": judge(conf, "AB"),
         "set_A_ABLE_2022_23": judge(conf, "A"),
         "set_B_ACE_2024_new_routes": judge(conf, "B"),

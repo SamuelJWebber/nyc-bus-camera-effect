@@ -27,6 +27,7 @@
   "AB_primary": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": -0.00018409694509693324,
@@ -73,11 +74,12 @@
      "n_e": 9
     }
    },
-   "seconds": 0.9
+   "seconds": 0.8
   },
   "AB_placebo12": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 21,
    "summaries_logpoints": {
     "post": {
      "est": 0.0018471069527285695,
@@ -143,6 +145,7 @@
   "AB_overnight": {
    "n_events": 18,
    "n_events_with_estimates": 15,
+   "n_events_with_post_estimates": 15,
    "summaries_logpoints": {
     "post": {
      "est": 0.009348596463527153,
@@ -194,6 +197,7 @@
   "AB_daytime_hourlyfile": {
    "n_events": 15,
    "n_events_with_estimates": 15,
+   "n_events_with_post_estimates": 15,
    "summaries_logpoints": {
     "post": {
      "est": 0.0077430160615915575,
@@ -240,11 +244,12 @@
      "n_e": 9
     }
    },
-   "seconds": 0.8
+   "seconds": 0.7
   },
   "AB_peak": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": -0.0010551825420283358,
@@ -291,11 +296,12 @@
      "n_e": 9
     }
    },
-   "seconds": 0.8
+   "seconds": 0.6
   },
   "AB_offpeak": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": 0.0002588761147724044,
@@ -342,11 +348,12 @@
      "n_e": 9
     }
    },
-   "seconds": 0.8
+   "seconds": 0.9
   },
   "AB_R1_never_too": {
    "n_events": 24,
    "n_events_with_estimates": 24,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": -0.0006450316180042759,
@@ -398,6 +405,7 @@
   "AB_R4_covid_dropped": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": -0.00018409694509693324,
@@ -449,6 +457,7 @@
   "AB_R7_no_borough": {
    "n_events": 24,
    "n_events_with_estimates": 24,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": 0.0019244063245646037,
@@ -500,6 +509,7 @@
   "AB_R5_balanced_m12_p11": {
    "n_events": 24,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": -0.0016842420920044493,
@@ -551,6 +561,7 @@
   "AB_R6_no_coopened_lanes": {
    "n_events": 20,
    "n_events_with_estimates": 19,
+   "n_events_with_post_estimates": 19,
    "summaries_logpoints": {
     "post": {
      "est": 5.552052481703053e-05,
@@ -602,6 +613,7 @@
   "AB_R8_date_at_camera_start": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": 0.0011632307178655243,
@@ -653,6 +665,7 @@
   "AB_R12_v0_mileage_splits": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 22,
    "summaries_logpoints": {
     "post": {
      "est": -0.0014120770317877472,
@@ -699,7 +712,7 @@
      "n_e": 9
     }
    },
-   "seconds": 1.0
+   "seconds": 1.4
   },
   "AB_naive_before_after": {
    "estimate": -0.0010864978446232243,
@@ -939,6 +952,7 @@
   "A_primary": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.008771813411417905,
@@ -990,6 +1004,7 @@
   "A_placebo12": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 9,
    "summaries_logpoints": {
     "post": {
      "est": -0.0007806319977631199,
@@ -1055,6 +1070,7 @@
   "A_overnight": {
    "n_events": 5,
    "n_events_with_estimates": 5,
+   "n_events_with_post_estimates": 5,
    "summaries_logpoints": {
     "post": {
      "est": -0.0011970762449362417,
@@ -1106,6 +1122,7 @@
   "A_daytime_hourlyfile": {
    "n_events": 5,
    "n_events_with_estimates": 5,
+   "n_events_with_post_estimates": 5,
    "summaries_logpoints": {
     "post": {
      "est": 0.00539479717633096,
@@ -1157,6 +1174,7 @@
   "A_peak": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.007275406501129836,
@@ -1208,6 +1226,7 @@
   "A_offpeak": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.010210994631149694,
@@ -1259,6 +1278,7 @@
   "A_R1_never_too": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.006648941079106625,
@@ -1310,6 +1330,7 @@
   "A_R4_covid_dropped": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.008771813411417905,
@@ -1361,6 +1382,7 @@
   "A_R7_no_borough": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.004790558129171685,
@@ -1412,6 +1434,7 @@
   "A_R5_balanced_m12_p11": {
    "n_events": 11,
    "n_events_with_estimates": 6,
+   "n_events_with_post_estimates": 6,
    "summaries_logpoints": {
     "post": {
      "est": -0.016907947771320247,
@@ -1463,6 +1486,7 @@
   "A_R6_no_coopened_lanes": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.008771813411417905,
@@ -1514,6 +1538,7 @@
   "A_R8_date_at_camera_start": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.00709830433378405,
@@ -1565,6 +1590,7 @@
   "A_R12_v0_mileage_splits": {
    "n_events": 11,
    "n_events_with_estimates": 11,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": -0.008486430127893888,
@@ -1734,6 +1760,7 @@
   "B_primary": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.010736383074070878,
@@ -1785,6 +1812,7 @@
   "B_placebo12": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.003817911165597337,
@@ -1850,6 +1878,7 @@
   "B_overnight": {
    "n_events": 13,
    "n_events_with_estimates": 10,
+   "n_events_with_post_estimates": 10,
    "summaries_logpoints": {
     "post": {
      "est": 0.015530795338667714,
@@ -1901,6 +1930,7 @@
   "B_daytime_hourlyfile": {
    "n_events": 10,
    "n_events_with_estimates": 10,
+   "n_events_with_post_estimates": 10,
    "summaries_logpoints": {
     "post": {
      "est": 0.009890956838227362,
@@ -1952,6 +1982,7 @@
   "B_peak": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.007079471428701931,
@@ -2003,6 +2034,7 @@
   "B_offpeak": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.013402790514207055,
@@ -2054,6 +2086,7 @@
   "B_R1_never_too": {
    "n_events": 13,
    "n_events_with_estimates": 13,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.005315178898365399,
@@ -2105,6 +2138,7 @@
   "B_R4_covid_dropped": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.010736383074070878,
@@ -2156,6 +2190,7 @@
   "B_R7_no_borough": {
    "n_events": 13,
    "n_events_with_estimates": 13,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.008743879228537298,
@@ -2207,6 +2242,7 @@
   "B_R5_balanced_m12_p11": {
    "n_events": 13,
    "n_events_with_estimates": 6,
+   "n_events_with_post_estimates": 6,
    "summaries_logpoints": {
     "post": {
      "est": 0.013539463587311347,
@@ -2258,6 +2294,7 @@
   "B_R6_no_coopened_lanes": {
    "n_events": 9,
    "n_events_with_estimates": 8,
+   "n_events_with_post_estimates": 8,
    "summaries_logpoints": {
     "post": {
      "est": 0.016653111583322378,
@@ -2309,6 +2346,7 @@
   "B_R8_date_at_camera_start": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 12,
    "summaries_logpoints": {
     "post": {
      "est": 0.011398859200057612,
@@ -2360,6 +2398,7 @@
   "B_R12_v0_mileage_splits": {
    "n_events": 13,
    "n_events_with_estimates": 12,
+   "n_events_with_post_estimates": 11,
    "summaries_logpoints": {
     "post": {
      "est": 0.0072178665057766,
@@ -2547,6 +2586,7 @@
   "addon_primary": {
    "n_events": 21,
    "n_events_with_estimates": 20,
+   "n_events_with_post_estimates": 20,
    "summaries_logpoints": {
     "post": {
      "est": 0.007608444474041126,

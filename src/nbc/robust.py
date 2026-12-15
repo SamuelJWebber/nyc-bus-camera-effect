@@ -108,6 +108,83 @@ def citywide_trend(r: Runner, ev: pd.DataFrame, pre=(-15, -4), post=(0, 11)) -> 
             "note": "Same-borough never-camera local routes, same calendar months as each event's before/after."}
 
 
+def _cls(est, lo, hi):
+    if lo >= -2.0 and hi <= 2.0:
+        return "no, slower" if hi < 0 else "no"
+    return "cannot tell" if est < 2.0 or lo <= 0 else "yes-sized (other checks not applied)"
+
+
+def _row(point, draws):
+    d = draws[np.isfinite(draws)]
+    est, lo, hi = pct(point), pct(np.quantile(d, 0.025)), pct(np.quantile(d, 0.975))
+    return {"est": round(est, 2), "lo": round(lo, 2), "hi": round(hi, 2), "reading": _cls(est, lo, hi)}
+
+
+def pretrend_sensitivity(res, post=(0, 11), pre=(-12, -4)) -> dict:
+    """Added after freeze (breaker round 1, finding 1): S_post adjusted for pre-period gaps, on the same draws."""
+    e = res.e_grid.astype(float)
+    att = res.att.set_index("e")["att"].reindex(res.e_grid).to_numpy()
+    base = res.att.set_index("e")["is_base"].reindex(res.e_grid).fillna(False).to_numpy(bool)
+    ok = np.isfinite(att) & ~base
+    D = np.vstack([att[None, :], res.att_draws])  # row 0 = point estimate
+    ps = ok & (e >= post[0]) & (e <= post[1])
+    out = {}
+    s_post = np.nanmean(D[:, ps], axis=1)
+    s_pre = np.nanmean(D[:, ok & (e >= pre[0]) & (e <= pre[1])], axis=1)
+    out["none"] = _row(s_post[0], s_post[1:])
+    out["post_minus_pre_level"] = _row((s_post - s_pre)[0], (s_post - s_pre)[1:])
+    for lo_e in (-12, -24):
+        w = ok & (e >= lo_e) & (e <= pre[1])
+        X = np.column_stack([np.ones(w.sum()), e[w]])
+        coef = np.linalg.lstsq(X, D[:, w].T, rcond=None)[0]  # (2, B+1)
+        pred = coef[0][:, None] + coef[1][:, None] * e[ps][None, :]
+        adj = np.nanmean(D[:, ps] - pred, axis=1)
+        out[f"linear_trend_fit_e{lo_e}_to_{pre[1]}"] = _row(adj[0], adj[1:])
+    return out
+
+
+def route_first(res, post=(0, 11)) -> dict:
+    pe = res.per_event
+    u = pe[pe["used"] & (pe["e"] >= post[0]) & (pe["e"] <= post[1])]
+    m = u.groupby("event_id")["att"].mean()
+    n = len(m)
+    se = m.std(ddof=1) / np.sqrt(n)
+    t = {5: 2.571, 10: 2.228, 15: 2.131, 20: 2.086, 25: 2.060, 30: 2.042}
+    tq = t[min(t, key=lambda k: abs(k - (n - 1)))]
+    return {"n_events": n, "est": round(pct(m.mean()), 2), "lo": round(pct(m.mean() - tq * se), 2),
+            "hi": round(pct(m.mean() + tq * se), 2), "interval": "t across events (ignores control-mean noise)"}
+
+
+def sensitivity(r: Runner) -> dict:
+    out = {}
+    cfg = r.cfg
+    p = r.panel("y")[["route", "month", "y", "usable", "segment"]]
+    sets = {"AB": study.build_events(r.starts, "AB"), "A": study.build_events(r.starts, "A"),
+            "B": study.build_events(r.starts, "B"), "H": study.build_events(r.starts, "H")}
+
+    def est(ev, windows=None):
+        return estimator.estimate(p, r.routes, ev, e_min=cfg.e_min, e_max=cfg.e_max, min_controls=cfg.min_controls,
+                                  n_boot=cfg.n_boot, seed=cfg.seed, windows=windows or {"post": cfg.post_window})
+    for k, ev in sets.items():
+        res = est(ev)
+        out[k] = {"pretrend": pretrend_sensitivity(res), "route_first_mean": route_first(res)}
+    h = sets["H"]
+    res = est(h[h["route"] != "BX5"])
+    out["H"]["without_BX5"] = summary_pct(res, "post")
+    res = est(h, {"post_0_6": (0, 6)})
+    out["H"]["post_e0_6"] = summary_pct(res, "post_0_6")
+    ab = sets["AB"]
+    res = est(ab[~ab["route"].isin(["B62", "B26"])])
+    out["AB"]["without_B62_B26_low_enforcement"] = summary_pct(res, "post")
+    return out
+
+
+def summary_pct(res, name):
+    s = res.summaries.set_index("window").loc[name]
+    return {"est": round(pct(s["estimate"]), 2), "lo": round(pct(s["lo"]), 2), "hi": round(pct(s["hi"]), 2),
+            "n_events_post": int(res.per_event.loc[res.per_event["used"] & (res.per_event["e"] >= 0), "event_id"].nunique())}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cfg = Config()
@@ -132,6 +209,7 @@ def main():
     out["citywide_trend_AB"] = citywide_trend(r, ev)
     ba = json.loads((study.RESULTS / "confirm" / "summary.json").read_text())["runs"]["AB_naive_before_after"]
     out["mta_style_before_after_AB_pct"] = round(pct(ba["estimate"]), 2)
+    out["sensitivity_after_breaker_round1"] = sensitivity(r)
     (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(out), indent=1))
     print(json.dumps(study.to_jsonable({k: v for k, v in out.items()}), indent=1)[:4000])
 

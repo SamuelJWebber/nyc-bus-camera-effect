@@ -196,4 +196,24 @@ TWFE +1.2%. Files: `results/design/`.
 
 ## Changes after freeze
 
-(none yet)
+All made on 2026-12-15 after the confirmation and held-out runs; none changes the headline verdict.
+
+1. **Verdict rule, code brought into line with section 9 and the brief** (found by the page worker and the
+   breaker). "No, slower" is the sub-case of "No" whose interval, inside -2% .. +2%, also lies wholly below zero; an
+   interval wholly below zero that reaches past -2% is "cannot tell", as the brief says. A placebo that could not be
+   run does not count as passed, so it blocks "yes". Effect: set A changes from "no" to "no, slower"; nothing else.
+2. **Daytime comparison for the overnight placebo** now uses exactly the events with an overnight estimate (section
+   10 says "the same events"; it had used all events with 2023+ data).
+3. **Correction to section 3's "Settled" note on f**: the 60-day warning rule is dated by outside sources for the
+   2019 and 2022 batches and the June 2024 ACE batch, but for the verdict set's batches (Nov-Dec 2022, 2023,
+   Sept 2024) the first-fine dates are derived from the 60-day rule, not separately dated (breaker finding 7). The
+   violation records show no break at day 60. Alternative datings tried by the breaker move the headline between
+   -0.18% and +0.12%.
+4. **Correction to section 6's note**: R1 covers S79+, but not S46. S46's base month (2024-08) sits inside the
+   fare-free-pilot segment that ends at 2024-09, so no post-period comparison is allowed for it in any run (breaker
+   finding 5). Counts of routes "with estimates" now also report routes with post-period estimates.
+5. **Added reported sensitivity** (breaker finding 1): S_post adjusted for pre-period gaps (level, and linear trends
+   fitted on e = -12..-4 and -24..-4), route-first averaging, the held-out set without BX5 and over e = 0..6, and the
+   verdict set without B62 and B26 (barely enforced). In `results/robust/summary.json`. One of these (linear trend
+   fitted on -12..-4) widens the verdict-set interval to -2.6% .. +1.9%, which would read "cannot tell".
+6. **Design-sample record**: the before/after "+3.4%" above is 0.034 log points, +3.5% as a percentage.

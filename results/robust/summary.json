@@ -7,6 +7,7 @@
   "result": {
    "n_events": 24,
    "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
    "summaries_logpoints": {
     "post": {
      "est": -0.0010404280565175633,
@@ -75,5 +76,165 @@
   "n_events": 24,
   "note": "Same-borough never-camera local routes, same calendar months as each event's before/after."
  },
- "mta_style_before_after_AB_pct": -0.11
+ "mta_style_before_after_AB_pct": -0.11,
+ "sensitivity_after_breaker_round1": {
+  "AB": {
+   "pretrend": {
+    "none": {
+     "est": -0.02,
+     "lo": -0.88,
+     "hi": 1.02,
+     "reading": "no"
+    },
+    "post_minus_pre_level": {
+     "est": 0.32,
+     "lo": -0.41,
+     "hi": 1.19,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -0.43,
+     "lo": -2.6,
+     "hi": 1.94,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": 0.04,
+     "lo": -1.29,
+     "hi": 1.58,
+     "reading": "no"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 23,
+    "est": -0.2,
+    "lo": -1.24,
+    "hi": 0.85,
+    "interval": "t across events (ignores control-mean noise)"
+   },
+   "without_B62_B26_low_enforcement": {
+    "est": 0.04,
+    "lo": -0.88,
+    "hi": 1.16,
+    "n_events_post": 21
+   }
+  },
+  "A": {
+   "pretrend": {
+    "none": {
+     "est": -0.87,
+     "lo": -1.67,
+     "hi": -0.05,
+     "reading": "no, slower"
+    },
+    "post_minus_pre_level": {
+     "est": 0.05,
+     "lo": -0.68,
+     "hi": 0.82,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -2.8,
+     "lo": -5.33,
+     "hi": -0.44,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": -1.06,
+     "lo": -2.7,
+     "hi": 0.52,
+     "reading": "cannot tell"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 11,
+    "est": -0.7,
+    "lo": -1.65,
+    "hi": 0.26,
+    "interval": "t across events (ignores control-mean noise)"
+   }
+  },
+  "B": {
+   "pretrend": {
+    "none": {
+     "est": 1.08,
+     "lo": -0.53,
+     "hi": 2.65,
+     "reading": "cannot tell"
+    },
+    "post_minus_pre_level": {
+     "est": 0.89,
+     "lo": -0.42,
+     "hi": 2.46,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": 2.03,
+     "lo": -1.38,
+     "hi": 5.59,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": 1.2,
+     "lo": -0.78,
+     "hi": 3.99,
+     "reading": "cannot tell"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 12,
+    "est": 0.26,
+    "lo": -1.69,
+    "hi": 2.24,
+    "interval": "t across events (ignores control-mean noise)"
+   }
+  },
+  "H": {
+   "pretrend": {
+    "none": {
+     "est": -0.14,
+     "lo": -0.92,
+     "hi": 0.66,
+     "reading": "no"
+    },
+    "post_minus_pre_level": {
+     "est": -0.27,
+     "lo": -1.14,
+     "hi": 0.68,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -0.36,
+     "lo": -1.83,
+     "hi": 1.11,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": -0.16,
+     "lo": -1.1,
+     "hi": 0.81,
+     "reading": "no"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 19,
+    "est": -0.57,
+    "lo": -1.3,
+    "hi": 0.15,
+    "interval": "t across events (ignores control-mean noise)"
+   },
+   "without_BX5": {
+    "est": -0.05,
+    "lo": -1.1,
+    "hi": 0.84,
+    "n_events_post": 18
+   },
+   "post_e0_6": {
+    "est": -0.41,
+    "lo": -1.45,
+    "hi": 0.47,
+    "n_events_post": 19
+   }
+  }
+ }
 }

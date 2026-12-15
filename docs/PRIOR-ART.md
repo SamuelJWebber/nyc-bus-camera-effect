@@ -15,15 +15,20 @@ and none that runs a fake-early-start placebo or an overnight placebo. Every NYC
 before-and-after (MTA, Streetsblog, student teams), a before-and-after with a handful of hand-picked comparison
 routes and no formal test (student datathon teams), or a descriptive count (Gothamist, People-Oriented Cities).
 
-The caveat is method, not place: **González & Silva (2025, Journal of Urban Economics)** already ran exactly this
-kind of design for cameras on bus lanes **in Santiago, Chile**: a monthly event study with matched control routes
-and an imputation estimator built for staggered starts (Borusyak et al.). They found no effect of cameras on
-existing bus lanes, and an upper bound of +4%. So "event-study evidence on bus-lane cameras" is not new in the
-literature. "First such evidence for New York's 99 route starts, with not-yet-treated controls and placebos" is.
+The caveat is method, not place: **González & Silva (2025, Journal of Urban Economics)** studied cameras on bus lanes
+**in Santiago, Chile** with a monthly event study and propensity-matched control routes. Their camera result is a
+single start date (December 2016), 12 routes and fixed intersection cameras, so it is not a staggered design; the
+Borusyak et al. imputation estimator appears only in their yearly regressions. They found no effect of cameras on
+existing bus lanes (upper bound about +4%). So event-study evidence on bus-lane cameras with control routes is not
+new; "first such evidence for New York's staggered route starts, with routes still waiting for cameras as controls,
+and placebos" is. (Corrected 2026-12-15 by the manager after the breaker opened the PDF: an earlier version said
+they "already ran exactly this kind of design", which overstated it. Details per the breaker's reading of the
+PDF, docs/BREAKER-ROUND1.md finding 8.)
 
 Closest New York work, in order:
-1. **Dataneers, Macaulay Honors College × MTA Datathon, fall 2025**: 43 ACE routes against 6 randomly picked
-   non-ACE routes, time aligned on each route's start, "around a 4-5% gain", no test. This is the project the
+1. **Dataneers, Macaulay Honors College × MTA Datathon, fall 2025**: 43 ACE routes against 6 non-ACE comparison
+   routes (their page says randomly picked; two of them, M42 and B1, got ACE cameras later, in 2025-05 and
+   2026-10), time aligned on each route's start, "around a 4-5% gain", no test. This is the project the
    brief remembered. https://mhc-datathon.github.io/Dataneers/ACE (opened)
 2. **TJ-Team "Hunter on Time", same datathon**: M101 (ACE) against the parallel M102/M103 (no ACE) as a
    "placebo"/control check, plus t-tests; M101 +1.8% route-wide. One treated route, two controls, no event study.
