@@ -833,6 +833,11 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     status_counts = df["status"].value_counts().to_dict()
     med = rec["fines"].rolling(7, center=True, min_periods=4).median()
     short = rec[(rec["fines"] < 0.5 * med) & (rec["month"] <= lcm)]
+    st = df.groupby([df["ts"].dt.to_period("M").astype(str).rename("month"), "status"], observed=True).size()
+    st = st.unstack(fill_value=0)
+    st.to_csv(tables / "records_by_month_and_status.csv")
+    tech = (st["TECHNICAL ISSUE/OTHER"] / st.sum(axis=1)) if "TECHNICAL ISSUE/OTHER" in st.columns else None
+    tech_med = float(tech.median()) if tech is not None else None
     S["data"] = {
         "dataset": DATASET, "columns_pulled": COLUMNS,
         "fifth_column_note": "bus_route_id was pulled in addition to the four columns named in SPEC.md section 2, "
@@ -853,15 +858,17 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         "last_complete_month_rule": "walking back from the newest month, the first month whose issued fines are at "
                                     "least 60% of the median of the 6 months before it (records enter the file "
                                     "only once processed, so the newest months are short)",
-        "short_months_inside_cut": [{"month": m, "fines": int(f), "rolling_median": float(x)}
-                                    for m, f, x in zip(short["month"], short["fines"], med[short.index])],
+        "short_months_inside_cut": [{"month": m, "fines": int(f), "rolling_median": float(x),
+                                     "records": int(n), "technical_issue_share": float(tech.get(m, np.nan))
+                                     if tech is not None else None}
+                                    for m, f, x, n in zip(short["month"], short["fines"], med[short.index],
+                                                          short["records"])],
+        "technical_issue_share_median_month": tech_med,
     }
     rec.to_csv(tables / "records_by_month.csv", index=False)
     tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=200)]
     tail.groupby(tail["ts"].dt.to_period("W-SUN").astype(str)).agg(
         records=("issued", "size"), fines=("issued", "sum")).to_csv(tables / "records_by_week_last_200_days.csv")
-    st = df.groupby([df["ts"].dt.to_period("M").astype(str).rename("month"), "status"], observed=True).size()
-    st.unstack(fill_value=0).to_csv(tables / "records_by_month_and_status.csv")
 
     # 3. hash stability (computed first: it decides whether the repeat measures need stable windows)
     yo_f, yo_f_sum = year_overlap(fines["veh"].to_numpy(), fines["ts"].dt.year.to_numpy())
@@ -895,6 +902,10 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     vs = pd.concat(vs_parts, ignore_index=True)
     rt = repeat_tables(vs)
     rt.to_csv(tables / "repeat_12m.csv", index=False)
+    bm = vs[vs["in_base"]].assign(f1_month=pd.to_datetime(vs.loc[vs["in_base"], "f1_ts"]).dt.to_period("M").astype(str))
+    bm.groupby("f1_month").agg(n_base=("rep12", "size"), share_repeat_12m=("rep12", "mean"),
+                               share_repeat_ever=("rep_ever", "mean")).reset_index().to_csv(
+        tables / "repeat_12m_by_f1_month.csv", index=False)
     ov = rt[rt["dimension"] == "overall"].iloc[0].to_dict()
     S["repeat_12m"] = {
         "definition": f"Among vehicles whose first fine (F1) is at least 365 days before {cut_ts.date()}, the end of "
@@ -1119,8 +1130,10 @@ def write_readme(S: dict) -> str:
       "`tables/records_by_week_last_200_days.csv`.")
     for m in d["short_months_inside_cut"]:
         w(f"- **Short month inside the cut: {m['month']}** has {m['fines']:,} fines against a running median of "
-          f"{m['rolling_median']:,.0f}. It is kept (the file gives no reason); vehicles whose 12 months include it "
-          "had less chance of a recorded repeat. See `tables/records_by_month_and_status.csv`.")
+          f"{m['rolling_median']:,.0f} ({m['records']:,} records, {pct(m['technical_issue_share'])} of them "
+          f"\"TECHNICAL ISSUE/OTHER\" against {pct(d['technical_issue_share_median_month'])} in the median month). "
+          "It is kept; vehicles whose 12 months include it had less chance of a recorded repeat "
+          "(`tables/records_by_month_and_status.csv`, `tables/repeat_12m_by_f1_month.csv`).")
     w("")
     w("## Definitions")
     w("")

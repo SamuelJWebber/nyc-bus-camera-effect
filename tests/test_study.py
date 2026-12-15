@@ -125,6 +125,7 @@ def test_redesign_split_only_when_mileage_changes():
     (dict(est=0.04, lo=0.01, hi=0.07), dict(est=0, lo=-0.01, hi=0.01), [True, None], "yes"),
     (dict(est=0.0, lo=-0.015, hi=0.015), dict(est=0, lo=-0.01, hi=0.01), [False], "no"),
     (dict(est=-0.05, lo=-0.08, hi=-0.02), dict(est=0, lo=-0.01, hi=0.01), [True], "no, slower"),
+    (dict(est=-0.0087, lo=-0.0168, hi=-0.0005), dict(est=0, lo=-0.01, hi=0.01), [True], "no, slower"),
     (dict(est=0.01, lo=-0.03, hi=0.05), dict(est=0, lo=-0.01, hi=0.01), [True], "cannot tell"),
 ])
 def test_verdict_rule(post, pre, plac, expected):

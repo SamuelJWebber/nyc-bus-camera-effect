@@ -379,8 +379,8 @@ def verdict(post: dict, pre: dict, placebos_pass: list[bool | None]) -> str:
     plac = all(p for p in placebos_pass if p is not None)
     if est >= 2.0 and lo > 0 and flat and plac:
         return "yes"
+    if hi < 0:  # SPEC 9: an interval wholly below zero is reported as "no, slower" (checked before the band;
+        return "no, slower"  # fixed 2026-12-15 after the page worker found set A labelled "no")
     if lo >= -2.0 and hi <= 2.0:
         return "no"
-    if hi < 0:
-        return "no, slower"
     return "cannot tell"

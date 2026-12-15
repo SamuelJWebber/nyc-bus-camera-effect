@@ -111,8 +111,10 @@ def standard_battery(r: Runner, label: str, ev: pd.DataFrame, which: str):
     r.run(f"{label}_placebo12", study.build_events(r.starts, which, placebo_shift=12), extra_windows={"placebo": (0, 9)})
     ov = overnight_events(ev)
     if len(ov):
-        r.run(f"{label}_overnight", ov, outcome="overnight")
-        r.run(f"{label}_daytime_hourlyfile", ov, outcome="daytime")
+        night = r.run(f"{label}_overnight", ov, outcome="overnight")
+        # SPEC 10: daytime from the same file on the same events: those with an overnight estimate
+        used = set(night.per_event.loc[night.per_event["used"], "event_id"]) if night is not None else set()
+        r.run(f"{label}_daytime_hourlyfile", ov[ov["event_id"].isin(used)], outcome="daytime")
     r.run(f"{label}_peak", ev, outcome="y_peak")
     r.run(f"{label}_offpeak", ev, outcome="y_offpeak")
     r.run(f"{label}_R1_never_too", ev, control_rule="not_yet_or_never")

@@ -1,0 +1,226 @@
+"""Tests for nbc.page: the page is built from the real results/ into a tmp dir and checked against the files."""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+from nbc import page
+
+MINUS = "−"
+
+
+def pct_str(v: float) -> str:
+    """Independent of page.fmt_pct: one decimal, explicit sign, typographic minus."""
+    return f"{v:+.1f}%".replace("-", MINUS)
+
+
+class Tags(HTMLParser):
+    """Collect start tags with their attributes and the <svg> they sit in."""
+
+    def __init__(self):
+        super().__init__()
+        self.tags: list[tuple[str, dict, int | None]] = []
+        self.svg_index = -1
+        self.in_svg: int | None = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "svg":
+            self.svg_index += 1
+            self.in_svg = self.svg_index
+        self.tags.append((tag, a, self.in_svg))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag == "svg":
+            self.in_svg = None
+
+    def handle_endtag(self, tag):
+        if tag == "svg":
+            self.in_svg = None
+
+
+def need(path: Path):
+    if not path.exists():
+        pytest.skip(f"{path} not present")
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    for k in ("verdict", "att_ab", "att_h"):
+        need(page.PATHS[k])
+    out = tmp_path_factory.mktemp("dist") / "index.html"
+    page.build(out)
+    return out.read_text()
+
+
+@pytest.fixture(scope="module")
+def verdict():
+    need(page.PATHS["verdict"])
+    return json.loads(page.PATHS["verdict"].read_text())
+
+
+@pytest.fixture(scope="module")
+def tags(built):
+    p = Tags()
+    p.feed(built)
+    return p
+
+
+def paragraph(html: str, pid: str) -> str:
+    m = re.search(rf'<p[^>]*id="{pid}"[^>]*>(.*?)</p>', html, re.S)
+    assert m, f"no paragraph #{pid}"
+    return re.sub(r"<[^>]+>", "", m.group(1))
+
+
+def zero_n_months(path: Path) -> set[int]:
+    with open(path, newline="") as fh:
+        return {int(r["e"]) for r in csv.DictReader(fh) if int(float(r["n_events"] or 0)) == 0 or not r["att"]}
+
+
+def drawn_months(path: Path) -> list[int]:
+    with open(path, newline="") as fh:
+        return sorted(int(r["e"]) for r in csv.DictReader(fh) if int(float(r["n_events"] or 0)) > 0 and r["att"])
+
+
+# --------------------------------------------------------------------------------------------- headline
+
+def test_headline_verdict_word_and_numbers_match_verdict_json(built, verdict):
+    ans = paragraph(built, "answer")
+    word = verdict["headline"]["verdict"]
+    assert ans.startswith(page.VERDICT_WORD.get(word, word.capitalize()) + ".")
+    post = verdict["verdict_set_A_plus_B"]["post_e0_11_pct"]
+    assert pct_str(post["est"]) in ans
+    assert f"95% interval {pct_str(post['lo'])} to {pct_str(post['hi'])}" in ans
+    if word == "no":
+        assert "±2%" in ans
+
+
+def test_held_out_line_matches_verdict_json(built, verdict):
+    held = paragraph(built, "held-out")
+    h = verdict["held_out_ACE_2025_26"]["post_e0_11_pct"]
+    assert ("agree:" in held) == bool(verdict["headline"]["held_out_agrees"])
+    assert pct_str(h["est"]) in held and pct_str(h["lo"]) in held and pct_str(h["hi"]) in held
+    few = sorted(int(e) for e, n in verdict["events_by_e"]["H"].items() if 0 <= int(e) <= 11 and 0 < n < page.FEW_ROUTES)
+    if few:
+        assert f"months {few[0]}–{few[-1]}" in held or f"months {few[0]}" in held
+        n = verdict["events_by_e"]["H"][str(few[0])]
+        assert f"rest on {n} route" in held
+
+
+def test_fmt_pct():
+    assert page.fmt_pct(-0.02) == f"{MINUS}0.0%"
+    assert page.fmt_pct(1.02) == "+1.0%"
+    assert page.fmt_pct(-0.88) == f"{MINUS}0.9%"
+    assert page.fmt_pct(None) == "n/a"
+    assert page.fmt_pct(float("nan")) == "n/a"
+    assert abs(page.pct_from_log(math.log(1.05)) - 5.0) < 1e-9
+
+
+# --------------------------------------------------------------------------------------------- the chart
+
+def test_svg_has_one_line_path_per_series(tags):
+    svgs = {i for t, a, i in tags.tags if t == "svg" and "chart" in a.get("class", "")}
+    assert svgs, "no chart svg"
+    for i in svgs:
+        lines = [a for t, a, s in tags.tags if t == "path" and s == i and "line" in a.get("class", "").split()]
+        series = sorted(a.get("data-series") for a in lines)
+        assert series == ["AB", "H"], f"svg {i}: line paths {series}"
+        bands = [a for t, a, s in tags.tags if t == "path" and s == i and a.get("class") == "band"]
+        assert len(bands) == 1
+        svg_attrs = next(a for t, a, s in tags.tags if t == "svg" and s == i)
+        assert svg_attrs.get("role") == "img" and svg_attrs.get("aria-labelledby")
+    titles = [a for t, a, s in tags.tags if t in ("title", "desc") and s is not None]
+    assert len(titles) == 2 * len(svgs)
+
+
+def test_months_with_no_routes_are_not_drawn(tags):
+    for key, series in (("att_ab", "AB"), ("att_h", "H")):
+        empty = zero_n_months(page.PATHS[key])
+        want = drawn_months(page.PATHS[key])
+        svgs = {i for t, a, i in tags.tags if t == "svg" and "chart" in a.get("class", "")}
+        for i in svgs:
+            marks = sorted(int(a["data-e"]) for t, a, s in tags.tags
+                           if t == "circle" and s == i and a.get("data-series") == series and "data-e" in a)
+            assert marks == want
+            assert not set(marks) & empty
+            path = next(a["d"] for t, a, s in tags.tags
+                        if t == "path" and s == i and a.get("data-series") == series and "line" in a.get("class", ""))
+            assert len(re.findall(r"[ML]", path)) == len(want)
+    # the verdict set really has empty months at the end (the case this test is about)
+    assert zero_n_months(page.PATHS["att_ab"])
+
+
+def test_base_month_marker_matches_per_event_reference(built):
+    att = page.read_att(page.PATHS["att_ab"])
+    ref = page.reference_months(page.PATHS["per_event_ab"], att)
+    flagged = [e for e, r in att.items() if r["is_base"]]
+    if flagged:
+        assert ref["base_e"] == flagged[0]
+    else:
+        assert ref["base_e"] == ref["counts"].most_common(1)[0][0]
+    assert "ref-base" in built
+
+
+# --------------------------------------------------------------------------------------------- self-contained
+
+def test_no_external_resources(built, tags):
+    for t, a, _ in tags.tags:
+        if t == "script":
+            assert "http" not in (a.get("src") or ""), a
+            assert "src" not in a, "page must not load scripts"
+        if t == "link":
+            assert "http" not in (a.get("href") or ""), a
+        if t in ("img", "iframe", "source", "video", "audio"):
+            assert "http" not in (a.get("src") or ""), a
+    css = "".join(re.findall(r"<style>(.*?)</style>", built, re.S))
+    assert "@import" not in css and "url(" not in css
+
+
+# --------------------------------------------------------------------------------------------- optional inputs
+
+def test_builds_without_optional_results(tmp_path, monkeypatch):
+    for k in ("verdict", "att_ab", "att_h"):
+        need(page.PATHS[k])
+    for k in ("repeat_summary", "stretches_summary", "robust_summary"):
+        monkeypatch.setitem(page.PATHS, k, tmp_path / "missing" / f"{k}.json")
+    out = page.build(tmp_path / "index.html")
+    html = out.read_text()
+    m = re.search(r'<section id="repeat".*?</section>', html, re.S)
+    assert m and "Pending" in m.group(0)
+    assert 'id="stretches"' not in html and 'id="robust"' not in html
+    assert 'id="answer"' in html
+
+
+def test_unknown_optional_layouts_do_not_break_the_page(tmp_path, monkeypatch):
+    for k in ("verdict", "att_ab", "att_h"):
+        need(page.PATHS[k])
+    odd = tmp_path / "odd.json"
+    odd.write_text(json.dumps({"headline": "something", "x": {"summaries_logpoints": {"est": 0.01, "lo": 0, "hi": 0.02},
+                                                               "summaries_pct": {"est": 1.0, "lo": 0.0, "hi": 2.0}}}))
+    for k in ("repeat_summary", "stretches_summary", "robust_summary"):
+        monkeypatch.setitem(page.PATHS, k, odd)
+    html = page.build(tmp_path / "index.html").read_text()
+    assert 'id="stretches"' in html and 'id="robust"' in html and 'id="repeat"' in html
+    sec = re.search(r'<section id="robust".*?</section>', html, re.S).group(0)
+    assert "logpoints" not in sec and "+1.0%" in sec
+
+
+def test_verdict_rule_check_flags_mismatch():
+    v = {"verdict_set_A_plus_B": {"verdict": "no", "post_e0_11_pct": {"est": -1.0, "lo": -1.8, "hi": -0.1}},
+         "set_A_ABLE_2022_23": {"verdict": "no", "post_e0_11_pct": {"est": 0.0, "lo": -1.0, "hi": 1.0}}}
+    w = page.check_verdict_consistency(v)
+    assert len(w) == 1 and "no, slower" in w[0]
+
+
+def test_stack_tables_labels_cells():
+    t = ('<table class="checks"><thead><tr><th scope="col">Check</th><th scope="col">Estimate</th></tr></thead>'
+         '<tbody><tr><th scope="row">a</th><td class="num">+1.0%</td></tr></tbody></table>')
+    out = page.stack_tables(t)
+    assert 'class="checks stack"' in out and 'data-label="Estimate"' in out and '<span class="cv">+1.0%</span>' in out

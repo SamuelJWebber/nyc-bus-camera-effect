@@ -73,7 +73,7 @@
      "n_e": 12
     }
    },
-   "seconds": 0.6
+   "seconds": 0.7
   },
   "design_placebo12": {
    "n_events": 10,
@@ -240,7 +240,7 @@
      "n_e": 12
     }
    },
-   "seconds": 0.6
+   "seconds": 0.7
   },
   "design_R1_never_too": {
    "n_events": 10,
@@ -342,7 +342,7 @@
      "n_e": 12
     }
    },
-   "seconds": 0.7
+   "seconds": 0.6
   },
   "design_R7_no_borough": {
    "n_events": 10,

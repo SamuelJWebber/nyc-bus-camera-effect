@@ -56,6 +56,7 @@ PRE_E = (-12, -4)
 POST_E = (0, 11)
 PLACEBO_LATE = (-8, -4)
 PLACEBO_EARLY = (-12, -9)
+PATH_CHANGE_RATIO = 1.10  # check only: a stretch whose monthly road distance varies by more than 10% changed path
 N_BOOT = 1999
 SEED = 20261215
 EARTH_R = 6371008.8
@@ -494,3 +495,441 @@ def pull_all(routes: pd.DataFrame, log=print) -> dict:
         status["pulled"].append(meta["route"])
         log(f"{meta['route']} ({meta['set']}): {len(sp)} stretch rows, {len(vi)} violation rows, {time.time() - t:.0f}s")
     return status
+
+
+# ================================================================================================ analysis
+
+def prepare_stretch_rows(raw: pd.DataFrame) -> pd.DataFrame:
+    """Raw aggregate rows -> one row per stretch-month with log speed y (trip-weighted: sum(d*n)/sum(t*n))."""
+    if raw.empty:
+        return raw
+    d = raw.copy()
+    num = ["dist_x_trips", "min_x_trips", "trips", "n_rows", "road_distance_min", "road_distance_max",
+           "lat0", "lon0", "lat1", "lon1", "year", "month"]
+    for c in num:
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d["month_ts"] = pd.to_datetime(dict(year=d["year"], month=d["month"], day=1))
+    d["key"] = d["direction"].astype(str) + "|" + d["timepoint_stop_id"].astype(str) + "|" + d["next_timepoint_stop_id"].astype(str)
+    ok = (d["dist_x_trips"] > 0) & (d["min_x_trips"] > 0) & (d["trips"] > 0)
+    d = d[ok].copy()
+    d["y"] = np.log(d["dist_x_trips"] / d["min_x_trips"])  # log miles per minute
+    return d
+
+
+def stretch_geometry(d: pd.DataFrame) -> pd.DataFrame:
+    g = d.groupby("key").agg(direction=("direction", "first"), from_id=("timepoint_stop_id", "first"),
+                             to_id=("next_timepoint_stop_id", "first"), from_name=("name0", "first"),
+                             to_name=("name1", "first"), lat0=("lat0", "median"), lon0=("lon0", "median"),
+                             lat1=("lat1", "median"), lon1=("lon1", "median"), dxt=("dist_x_trips", "sum"),
+                             trips=("trips", "sum"), rd_min=("road_distance_min", "min"),
+                             rd_max=("road_distance_max", "max"), n_months=("month_ts", "nunique"))
+    g["miles"] = g["dxt"] / g["trips"]
+    # month-to-month spread of the trip-weighted road distance: a path change inside the window
+    rd = (d["dist_x_trips"] / d["trips"]).groupby(d["key"])
+    g["rd_month_ratio"] = rd.max() / rd.min()
+    return g.drop(columns=["dxt"]).reset_index()
+
+
+def prepare_violations(raw: pd.DataFrame, route: str) -> pd.DataFrame:
+    if raw is None or raw.empty:
+        return pd.DataFrame(columns=["label", "kind", "stop_id", "lat", "lon", "violation_type", "n"])
+    lab = violation_labels(route)
+    v = raw.rename(columns={"bus_route_id": "label", "bus_stop_latitude": "lat", "bus_stop_longitude": "lon"}).copy()
+    v["lat"] = pd.to_numeric(v["lat"], errors="coerce")
+    v["lon"] = pd.to_numeric(v["lon"], errors="coerce")
+    v["n"] = pd.to_numeric(v["n"], errors="coerce").fillna(0).astype(int)
+    v["kind"] = np.where(v["label"].isin(lab["own"]), "own", "borrowed")
+    return v
+
+
+def analyse_route(meta, raw_sp: pd.DataFrame, raw_vi: pd.DataFrame, use_censor: bool = True,
+                  drop_path_change: bool = False, max_m: float = MAX_ASSIGN_M):
+    """One route: (route row dict, per-stretch DataFrame or None). Follows SPEC section 13 and the task brief.
+
+    Checks: drop_path_change also drops stretches whose monthly road distance varies by more than 10%;
+    max_m changes the 150 m assignment cut-off."""
+    route = meta["route"]
+    row = dict(route=route, set=meta["set"], group=meta["group"], program=meta["program"],
+               f=meta["f"].strftime("%Y-%m"), borough=meta["borough"], cbd=bool(meta["cbd"]),
+               breaks=";".join(m.strftime("%Y-%m") for m in meta["breaks"]),
+               ace_censor_from=(meta["censor_from"].strftime("%Y-%m") if use_censor and pd.notna(meta["censor_from"]) else ""))
+    lab = violation_labels(route)
+    row["labels_own"] = ";".join(lab["own"])
+    row["labels_borrowed"] = ";".join(lab["borrowed"])
+    vend = add_months(meta["f"], 5)
+    row["violation_window"] = f"{meta['f']:%Y-%m}..{vend:%Y-%m}"
+    row["violation_window_truncated"] = bool(vend > LAST_COMPLETE_VIOLATION_MONTH)
+    row["eligible"] = False
+    al = route_window(meta, use_censor)
+    e_of = {m: e for e, m in al.items()}
+    d = prepare_stretch_rows(raw_sp)
+    if d.empty:
+        row["reason"] = "no stretch rows for this route_id"
+        return row, None
+    # only months that enter a before/after mean (e = -12..-4 and 0..11; the warning months -3..-1 never do)
+    e_of = {m: e for m, e in e_of.items() if PRE_E[0] <= e <= PRE_E[1] or POST_E[0] <= e <= POST_E[1]}
+    d = d[d["month_ts"].isin(list(e_of))].copy()
+    d["e"] = d["month_ts"].map(e_of)
+    route_months = sorted(d["month_ts"].unique())
+    pre_m = [m for m in route_months if PRE_E[0] <= e_of[m] <= PRE_E[1]]
+    post_m = [m for m in route_months if POST_E[0] <= e_of[m] <= POST_E[1]]
+    row["n_pre_months"], row["n_post_months"] = len(pre_m), len(post_m)
+    row["pre_months"] = f"{min(pre_m):%Y-%m}..{max(pre_m):%Y-%m}" if pre_m else ""
+    row["post_months"] = f"{min(post_m):%Y-%m}..{max(post_m):%Y-%m}" if post_m else ""
+    if len(pre_m) < MIN_WINDOW_MONTHS or len(post_m) < MIN_WINDOW_MONTHS:
+        row["reason"] = f"stretch data cover {len(pre_m)} pre / {len(post_m)} post usable months (need {MIN_WINDOW_MONTHS})"
+        return row, None
+    geo = stretch_geometry(d)
+    nm = len(route_months)
+    geo["presence"] = geo["n_months"] / nm
+    geo["kept"] = geo["presence"] >= MIN_PRESENCE
+    geo["path_change"] = geo["rd_month_ratio"] > PATH_CHANGE_RATIO
+    row["n_stretches_all"] = int(len(geo))
+    row["n_stretches_dropped_presence"] = int((~geo["kept"]).sum())
+    row["n_stretches_path_change"] = int((geo["kept"] & geo["path_change"]).sum())
+    if drop_path_change:
+        geo["kept"] = geo["kept"] & ~geo["path_change"]
+
+    # ---- violations: nearest stretch (either direction) within 150 m, among all stretches seen in the window
+    v = prepare_violations(raw_vi, route)
+    row["fines_own_total"] = int(v.loc[v["kind"] == "own", "n"].sum())
+    row["fines_borrowed_pulled"] = int(v.loc[v["kind"] == "borrowed", "n"].sum())
+    by_type = v[v["kind"] == "own"].groupby("violation_type")["n"].sum()
+    row["fines_own_by_type"] = ";".join(f"{k.replace('MOBILE ', '').lower()}={int(x)}" for k, x in by_type.items())
+    kept_keys = set(geo.loc[geo["kept"], "key"])
+    if len(v):
+        a = assign_points(v, geo, max_m=max_m)
+        a["assigned"] = a["key"].notna()
+        own, bor = a[a["kind"] == "own"], a[a["kind"] == "borrowed"]
+        row["fines_own_no_coords"] = int(own.loc[own["lat"].isna() | own["lon"].isna(), "n"].sum())
+        row["fines_own_unassigned"] = int(own.loc[~own["assigned"], "n"].sum())
+        row["fines_own_to_dropped_stretch"] = int(own.loc[own["assigned"] & ~own["key"].isin(kept_keys), "n"].sum())
+        row["fines_borrowed_assigned"] = int(bor.loc[bor["assigned"], "n"].sum())
+        fines = a[a["assigned"]].groupby("key")["n"].sum()
+        fines_own = own[own["assigned"]].groupby("key")["n"].sum()
+        # direction-pooled check: each stop counts for the nearest stretch of each direction within 150 m
+        ap = assign_points(v, geo, max_m=max_m, by_direction=True)
+        fines_pooled = ap[ap["key"].notna()].groupby("key")["n"].sum()
+    else:
+        for k in ("fines_own_no_coords", "fines_own_unassigned", "fines_own_to_dropped_stretch", "fines_borrowed_assigned"):
+            row[k] = 0
+        fines = fines_own = fines_pooled = pd.Series(dtype=float)
+    row["unassigned_share_own"] = (row["fines_own_unassigned"] / row["fines_own_total"]) if row["fines_own_total"] else np.nan
+
+    # ---- per-stretch deltas
+    st = geo[geo["kept"]].copy()
+    st = st[st["miles"] > 0]
+    piv = d[d["key"].isin(st["key"])].pivot_table(index="key", columns="e", values="y", aggfunc="mean")
+
+    def wmean(lo, hi):
+        cols = [c for c in piv.columns if lo <= c <= hi]
+        return piv[cols].mean(axis=1) if cols else pd.Series(np.nan, index=piv.index), piv[cols].notna().sum(axis=1) if cols else 0
+
+    post_mean, n_post = wmean(*POST_E)
+    pre_mean, n_pre = wmean(*PRE_E)
+    late, n_late = wmean(*PLACEBO_LATE)
+    early, n_early = wmean(*PLACEBO_EARLY)
+    st = st.set_index("key")
+    st["n_pre"], st["n_post"] = n_pre, n_post
+    st["y_pre"], st["y_post"] = pre_mean, post_mean
+    st["delta"] = post_mean - pre_mean
+    st.loc[(st["n_pre"] < 2) | (st["n_post"] < 2), "delta"] = np.nan
+    route_early = sum(1 for m in route_months if PLACEBO_EARLY[0] <= e_of[m] <= PLACEBO_EARLY[1])
+    route_late = sum(1 for m in route_months if PLACEBO_LATE[0] <= e_of[m] <= PLACEBO_LATE[1])
+    row["n_placebo_early_months"], row["n_placebo_late_months"] = route_early, route_late
+    st["delta_pre"] = late - early
+    if route_early < 2 or route_late < 2:
+        st["delta_pre"] = np.nan
+    st["fines"] = fines.reindex(st.index).fillna(0).astype(int)
+    st["fines_own_only"] = fines_own.reindex(st.index).fillna(0).astype(int)
+    st["fines_dir_pooled"] = fines_pooled.reindex(st.index).fillna(0).astype(int)
+    st = st[np.isfinite(st["delta"])]
+    if len(st) < 2:
+        row["reason"] = f"fewer than 2 stretches with a before/after change ({len(st)})"
+        return row, None
+    for suffix, col in (("", "fines"), ("_own_only", "fines_own_only"), ("_dir_pooled", "fines_dir_pooled")):
+        st["intensity" + suffix] = st[col] / st["miles"]
+        st["group" + suffix] = split_high_low(st["intensity" + suffix])
+    st["log1p_intensity"] = np.log1p(st["intensity"])
+    st["group_median_intensity"] = float(np.median(st["intensity"]))
+    st = st.reset_index()
+    st.insert(0, "route", route)
+    st.insert(1, "set", meta["set"])
+    st.insert(2, "group_set", meta["group"])
+
+    row["n_stretches_used"] = int(len(st))
+    row["n_high"] = int((st["group"] == "high").sum())
+    row["n_low"] = int((st["group"] == "low").sum())
+    row["miles_high"] = float(st.loc[st["group"] == "high", "miles"].sum())
+    row["miles_low"] = float(st.loc[st["group"] == "low", "miles"].sum())
+    row["median_intensity"] = float(np.median(st["intensity"]))
+    row["fines_in_used_stretches"] = int(st["fines"].sum())
+    if row["n_high"] == 0:
+        row["reason"] = "no stretch above the route median intensity (all equal)"
+        return row, st
+    row["eligible"] = True
+    row["reason"] = ""
+    row["D_w"] = route_statistic(st, "delta", "miles")
+    row["D_u"] = route_statistic(st, "delta", None)
+    row["D_pre_w"] = route_statistic(st, "delta_pre", "miles")
+    row["D_pre_u"] = route_statistic(st, "delta_pre", None)
+    row["D_w_own_labels_only"] = route_statistic(st.assign(group=st["group_own_only"]), "delta", "miles")
+    row["D_w_dir_pooled"] = route_statistic(st.assign(group=st["group_dir_pooled"]), "delta", "miles")
+    row["mean_delta_route_w"] = float(np.average(st["delta"], weights=st["miles"]))
+    row["slope_within"] = demeaned_slope(st)
+    for k in ("D_w", "D_u", "D_pre_w", "D_pre_u", "D_w_own_labels_only", "D_w_dir_pooled", "mean_delta_route_w"):
+        row[k + "_pct"] = pct(row[k])
+    return row, st
+
+
+def summarise(per_route: pd.DataFrame, per_stretch: pd.DataFrame, routes: list[str]) -> dict:
+    """Mean over routes of D_r (several variants), slope, placebo, each with a route bootstrap."""
+    pr = per_route.set_index("route")
+    ps = per_stretch[per_stretch["route"].isin(routes)]
+    by_route = {r: g for r, g in ps.groupby("route")}
+
+    def mean_of(col):
+        vals = {r: float(pr.loc[r, col]) for r in routes}
+
+        def f(rs):
+            x = np.array([vals[r] for r in rs])
+            x = x[np.isfinite(x)]
+            return float(x.mean()) if len(x) else np.nan
+        return f
+
+    # within-route demeaning makes the pooled slope a ratio of per-route sums (a resampled route counts as its
+    # own route each time it is drawn)
+    sxy, sxx = {}, {}
+    for r, g in by_route.items():
+        g = g[np.isfinite(g["delta"]) & np.isfinite(g["log1p_intensity"])]
+        xd = g["log1p_intensity"] - g["log1p_intensity"].mean()
+        yd = g["delta"] - g["delta"].mean()
+        sxy[r], sxx[r] = float((xd * yd).sum()), float((xd * xd).sum())
+
+    def slope(rs):
+        den = sum(sxx[r] for r in rs)
+        return sum(sxy[r] for r in rs) / den if den > 0 else np.nan
+
+    def out(b, log_points=True):
+        o = {"est_log": b["est"], "lo_log": b["lo"], "hi_log": b["hi"]}
+        if log_points:
+            o.update(est_pct=pct(b["est"]), lo_pct=pct(b["lo"]), hi_pct=pct(b["hi"]))
+        o["n_draws"] = b["n_draws"]
+        return o
+
+    res = {"n_routes": len(routes), "n_stretches": int(len(ps)), "routes": routes}
+    if not routes:
+        return res
+    res["headline_D_mile_weighted"] = out(bootstrap_routes(routes, mean_of("D_w")))
+    res["check_D_unweighted"] = out(bootstrap_routes(routes, mean_of("D_u")))
+    pre_routes = [r for r in routes if np.isfinite(float(pr.loc[r, "D_pre_w"]))]
+    res["placebo_pre_period_D_mile_weighted"] = out(bootstrap_routes(pre_routes, mean_of("D_pre_w"))) if pre_routes else None
+    res["placebo_pre_period_D_unweighted"] = out(bootstrap_routes(pre_routes, mean_of("D_pre_u"))) if pre_routes else None
+    res["placebo_n_routes"] = len(pre_routes)
+    res["dose_response_slope"] = out(bootstrap_routes(routes, slope))
+    res["check_own_labels_only_D_w"] = out(bootstrap_routes(routes, mean_of("D_w_own_labels_only")))
+    res["check_direction_pooled_assignment_D_w"] = out(bootstrap_routes(routes, mean_of("D_w_dir_pooled")))
+    # not an effect estimate: plain before/after of the route's kept stretches, no comparison routes
+    res["naive_before_after_all_stretches_w"] = out(bootstrap_routes(routes, mean_of("mean_delta_route_w")))
+    big = [r for r in routes if pr.loc[r, "n_stretches_used"] >= 4]
+    res["check_routes_with_4plus_stretches_D_w"] = out(bootstrap_routes(big, mean_of("D_w"))) if big else None
+    res["check_routes_with_4plus_stretches_n"] = len(big)
+    res["n_routes_D_positive"] = int((pr.loc[routes, "D_w"] > 0).sum())
+    sub = pr.loc[routes]
+    res["fines_own_total"] = int(sub["fines_own_total"].sum())
+    res["fines_own_unassigned"] = int(sub["fines_own_unassigned"].sum())
+    res["unassigned_share_own"] = float(sub["fines_own_unassigned"].sum() / max(sub["fines_own_total"].sum(), 1))
+    res["fines_own_to_dropped_stretch"] = int(sub["fines_own_to_dropped_stretch"].sum())
+    res["fines_borrowed_assigned"] = int(sub["fines_borrowed_assigned"].sum())
+    res["stretches_dropped_presence"] = int(sub["n_stretches_dropped_presence"].sum())
+    res["stretches_all"] = int(sub["n_stretches_all"].sum())
+    return res
+
+
+# ================================================================================================ run + outputs
+
+def load_cached(meta) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+    """Stretch and violation aggregates from cache/stretches only (no request)."""
+    f = meta["f"]
+    m0 = max(add_months(f, PRE_E[0]), DATA_START)
+    m1 = min(add_months(f, POST_E[1]), STRETCH_DATA_END)
+    parts = []
+    for ds, ya, yb in STRETCH_DATASETS:
+        y0, y1 = max(ya, m0.year), min(yb, m1.year)
+        if y0 > y1:
+            continue
+        p = CACHE / f"stretch_{ds}_{_safe(meta['route'])}_{y0}_{y1}.csv"
+        if not p.exists():
+            return None, None
+        parts.append(pd.read_csv(p, dtype=str, keep_default_na=False).assign(dataset=ds))
+    pv = CACHE / f"viol_{_safe(meta['route'])}_{f:%Y-%m}.csv"
+    if not pv.exists():
+        return None, None
+    sp = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    return sp, pd.read_csv(pv, dtype=str, keep_default_na=False)
+
+
+def run_variant(routes: pd.DataFrame, use_censor: bool = True, **kw):
+    rows, stretches = [], []
+    for _, meta in routes.iterrows():
+        ok, why = a_priori(meta, use_censor)
+        base = dict(route=meta["route"], set=meta["set"], group=meta["group"], program=meta["program"],
+                    f=meta["f"].strftime("%Y-%m"), eligible=False)
+        if not ok:
+            rows.append({**base, "reason": "a priori: " + why})
+            continue
+        sp, vi = load_cached(meta)
+        if sp is None:
+            rows.append({**base, "reason": "not pulled (time budget or request failure)"})
+            continue
+        r, st = analyse_route(meta, sp, vi, use_censor, **kw)
+        rows.append(r)
+        if st is not None and r["eligible"]:
+            stretches.append(st)
+    pr = pd.DataFrame(rows)
+    ps = pd.concat(stretches, ignore_index=True) if stretches else pd.DataFrame(columns=["route"])
+    return pr, ps
+
+
+DEFINITIONS = {
+    "y": "log stretch speed in a month = log(sum(road_distance * bus_trip_count) / sum(average_travel_time * "
+         "bus_trip_count)) over weekday (Mon-Fri) hours 7-18 (7 a.m.-7 p.m.) rows of 58t6-89vi (2023-24) / kufs-yh3x (2025-)",
+    "stretch": "one (direction, timepoint_stop_id, next_timepoint_stop_id) of the route; kept if present in >= 80% "
+               "of the route's usable months",
+    "delta": "mean y over usable e = 0..11 minus mean y over usable e = -12..-4 (e = months from the first-fine "
+             "month f); a stretch needs >= 2 months on each side",
+    "intensity": "issued violations (status VIOLATION ISSUED) with first_occurrence in f .. f+5, grouped by the "
+                 "nearest bus stop (stop_id, bus_stop_latitude/longitude), each stop's count given to the nearest "
+                 "stretch of either direction (point to the straight segment between the two timepoints, local "
+                 "equirectangular metres) within 150 m, divided by the stretch's road_distance in miles",
+    "high_low": "within a route, high = intensity above the route median, low = at or below it",
+    "D_r": "mile-weighted mean delta of high stretches minus mile-weighted mean delta of low stretches "
+           "(unweighted as a check)",
+    "headline": "mean of D_r over routes (equal weight per route), shown as 100*(exp(x)-1); 95% interval from a "
+                "route bootstrap (routes resampled with replacement, 1999 draws, seed 20261215, percentile)",
+    "dose_response_slope": "OLS slope of delta on log(1 + intensity) after subtracting each route's mean of both "
+                           "(pooled within routes, unweighted); log points of speed change per unit of log(1 + fines "
+                           "per mile); same route bootstrap",
+    "placebo_pre_period": "same split, with delta_pre = mean y over e = -8..-4 minus mean y over e = -12..-9 "
+                          "(routes with >= 2 usable months in each half)",
+    "usable_months": "frozen breaks of SPEC section 7: CBD routes (route_cbd_share >= 0.05) lose months from "
+                     "2025-01; Queens local routes lose 2025-06..2025-09 and no comparison crosses it; fare-free "
+                     "pilot routes split at 2023-09 and 2024-09; an ABLE event's months from the route's ACE start "
+                     "on are not used (SPEC section 6); stretch data 2023-01..2026-11",
+    "eligible": ">= 6 usable months with stretch data in e = -12..-4 and >= 6 in e = 0..11, >= 2 stretches with "
+                "a change, and at least one stretch above the route median",
+}
+
+
+def request_record(status: dict | None = None) -> dict:
+    """What was fetched, from the cache sidecars (one per request group), and whether any stop was hit."""
+    side = [json.loads(p.read_text()) for p in sorted(CACHE.glob("*.json"))]
+    times = sorted(x["pulled_utc"] for x in side)
+    return {
+        "source": "data.ny.gov only (58t6-89vi, kufs-yh3x, kh8p-hcbm), User-Agent 'nyc-bus-cameras research', "
+                  "no token, >= 1 s between requests, aggregate SoQL queries one route at a time",
+        "cached_query_results": len(side),
+        "pulled_utc_first": times[0] if times else None,
+        "pulled_utc_last": times[-1] if times else None,
+        "http_429_or_403": STOP_FILE.exists(),
+        "stop_file": str(STOP_FILE.relative_to(ROOT)) if STOP_FILE.exists() else None,
+        "note": "plus 4 small probe queries (day_of_week values, month range, one test query per dataset) "
+                "before the pulls; no error from data.ny.gov",
+        "this_run": status or {},
+    }
+
+
+def write_outputs(routes: pd.DataFrame, status: dict | None = None) -> dict:
+    OUT.mkdir(parents=True, exist_ok=True)
+    pr, ps = run_variant(routes)
+    variants = {
+        "no_ace_censor": dict(use_censor=False),
+        "path_change_stretches_dropped": dict(drop_path_change=True),
+        "cutoff_300m": dict(max_m=300.0),
+    }
+    var_out = {}
+    for name, kw in variants.items():
+        pv, sv = run_variant(routes, **kw)
+        var_out[name] = (pv, sv)
+    elig = lambda p, g: sorted(p.loc[(p["group"] == g) & p["eligible"], "route"])  # noqa: E731
+    prim, held = elig(pr, "primary"), elig(pr, "heldout")
+    excluded = {g: {r["route"]: r["reason"] for _, r in pr[pr["group"] == g].iterrows() if not r["eligible"]}
+                for g in ("primary", "heldout")}
+    summary = {
+        "what": "SPEC.md section 13 (within-route stretches, secondary). Did the stretches of a camera route where "
+                "issued violations were concentrated in the first six months of fines speed up more than its other "
+                "stretches, first year of fines against e = -12..-4?",
+        "proof_level": "seen on the data",
+        "computed_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "definitions": DEFINITIONS,
+        "primary": summarise(pr, ps, prim),
+        "heldout_ace_2025_26": summarise(pr, ps, held),
+        "checks_primary": {name: summarise(pv, sv, elig(pv, "primary")) for name, (pv, sv) in var_out.items()},
+        "checks_heldout": {name: summarise(pv, sv, elig(pv, "heldout")) for name, (pv, sv) in var_out.items()
+                           if name != "no_ace_censor"},
+        "excluded": excluded,
+        "violation_windows_truncated": sorted(pr.loc[pr.get("violation_window_truncated", False) == True, "route"]),  # noqa: E712
+        "labels": {r["route"]: {"own": r.get("labels_own", ""), "borrowed": r.get("labels_borrowed", "")}
+                   for _, r in pr.iterrows() if r.get("eligible")},
+        "changes_after_freeze": [
+            "Violations are placed by their nearest bus stop's coordinates (kh8p-hcbm bus_stop_latitude/longitude, "
+            "grouped by stop_id), not by each violation's own coordinates as SPEC section 13 says: a coarser "
+            "stand-in chosen to keep the query an aggregate (one request per route).",
+            "Details SPEC section 13 left open, fixed here before any result was seen: hours 7-18 Monday-Friday; "
+            "trip-weighted speeds; stretches present in < 80% of usable months dropped; ties at the median go to "
+            "'low'; mile-weighted D_r (unweighted as a check); >= 6 usable months each side; shared-corridor "
+            "labels of kh8p-hcbm (see 'labels') counted when within 150 m of the route's stretches.",
+            "Checks added before any result: pre-period placebo, dose-response slope, unweighted D_r, own-labels-"
+            "only, direction-pooled assignment, no-ACE-censor (adds Q54).",
+            "Fixed after the first look at per-route numbers (a bug, not a choice): the 80% presence rule first "
+            "counted the warning months e = -3..-1, which enter no mean; it now counts only e = -12..-4 and 0..11.",
+            "Checks added after the first look at per-route numbers (so not part of the headline): stretches "
+            "whose monthly road distance varies by more than 10% dropped (M79+'s western terminal stretch "
+            "changed path twice inside its window, 0.858 -> 0.510 -> 0.945 mi, and alone drove M79+'s D_r); "
+            "a 300 m cut-off (unassigned shares were high on routes with few timepoints); routes with >= 4 "
+            "stretches only.",
+        ],
+        "speed_weighting": "trip-weighted (bus_trip_count exists in both stretch datasets); plain means not used",
+        "requests": request_record(status),
+    }
+    pr.to_csv(OUT / "per_route.csv", index=False)
+    cols_first = ["route", "set", "group_set", "direction", "from_id", "to_id", "from_name", "to_name", "miles",
+                  "rd_min", "rd_max", "lat0", "lon0", "lat1", "lon1", "presence", "n_pre", "n_post", "y_pre", "y_post",
+                  "delta", "delta_pre", "fines", "intensity", "log1p_intensity", "group", "fines_own_only",
+                  "intensity_own_only", "group_own_only", "fines_dir_pooled", "intensity_dir_pooled",
+                  "group_dir_pooled", "group_median_intensity", "trips", "n_months", "key"]
+    if len(ps):
+        ps = ps[[c for c in cols_first if c in ps.columns] + [c for c in ps.columns if c not in cols_first]]
+    ps.to_csv(OUT / "per_stretch.csv", index=False)
+    for name, (pv, _) in var_out.items():
+        pv.to_csv(OUT / f"per_route_check_{name}.csv", index=False)
+    from nbc.study import to_jsonable
+    (OUT / "summary.json").write_text(json.dumps(to_jsonable(summary), indent=1))
+    return summary
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["pull", "analyse", "all"])
+    ap.add_argument("--group", default="primary,heldout")
+    a = ap.parse_args(argv)
+    rt = route_table()
+    groups = a.group.split(",")
+    rt = pd.concat([rt[rt["group"] == g] for g in groups], ignore_index=True)
+    status = None
+    if a.what in ("pull", "all"):
+        status = pull_all(rt)
+        status["n_requests_this_run"] = N_REQUESTS[0]
+        status["stop_file"] = STOP_FILE.exists()
+        print(json.dumps(status, indent=1, default=str))
+    if a.what in ("analyse", "all"):
+        s = write_outputs(rt, status)
+        p = s["primary"]
+        if p.get("n_routes"):
+            h = p["headline_D_mile_weighted"]
+            print(f"primary: {h['est_pct']:+.2f}% [{h['lo_pct']:+.2f}, {h['hi_pct']:+.2f}] n={p['n_routes']} routes, "
+                  f"{p['n_stretches']} stretches")
+
+
+if __name__ == "__main__":
+    main()

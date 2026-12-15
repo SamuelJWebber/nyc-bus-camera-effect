@@ -33,9 +33,9 @@
   "placebo_overnight_pass": true,
   "overnight_events": 15,
   "daytime_same_file_pct": {
-   "est": 1.02,
-   "lo": -0.3,
-   "hi": 2.37,
+   "est": 0.78,
+   "lo": -0.63,
+   "hi": 2.15,
    "n_e": 12
   },
   "post_e12_23_pct": {
@@ -46,7 +46,7 @@
   }
  },
  "set_A_ABLE_2022_23": {
-  "verdict": "no",
+  "verdict": "no, slower",
   "n_events": 11,
   "n_events_with_estimates": 11,
   "post_e0_11_pct": {
@@ -123,9 +123,9 @@
   "placebo_overnight_pass": true,
   "overnight_events": 10,
   "daytime_same_file_pct": {
-   "est": 1.29,
-   "lo": -0.56,
-   "hi": 3.0,
+   "est": 0.99,
+   "lo": -1.16,
+   "hi": 2.93,
    "n_e": 12
   },
   "post_e12_23_pct": {
@@ -168,9 +168,9 @@
   "placebo_overnight_pass": true,
   "overnight_events": 25,
   "daytime_same_file_pct": {
-   "est": 0.12,
-   "lo": -0.87,
-   "hi": 1.01,
+   "est": 0.34,
+   "lo": -0.6,
+   "hi": 1.17,
    "n_e": 12
   },
   "post_e12_23_pct": null
