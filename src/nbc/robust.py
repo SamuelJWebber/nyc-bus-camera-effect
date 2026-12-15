@@ -179,8 +179,68 @@ def sensitivity(r: Runner) -> dict:
     return out
 
 
+def power_placebo(r: Runner, ev: pd.DataFrame, n: int = N_PLACEBO, seed: int = 20261215,
+                  steps=(0.0, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04)) -> dict:
+    """Added after breaker round 2 (finding 2), replacing power(): how often would the frozen rule read "yes", "no"
+    or "cannot tell" if the true first-year effect were a given step? The same never-camera placebo sets as R10 (same
+    seed, same draws) are run with the full bootstrap; a step c = log(1 + s) added to a fake route's speed from its
+    first-fine month on shifts its post estimate and both interval ends by exactly c (the estimator is linear in y,
+    the step enters only fake-treated post cells, and fake routes are never controls), so each draw is read at every
+    step without re-running. The pre-period test is applied per draw; the two placebos are assumed to pass."""
+    p = r.panel("y")
+    pan = p[["route", "month", "y", "usable", "segment"]]
+    rt = r.routes.set_index("route")
+    pool = rt[(~rt["eventually_treated"]) & rt["eligible_control"]]
+    observed = set(p.loc[p["usable"], "route"])
+    pool = pool[pool.index.isin(observed)]
+    rng = np.random.default_rng(seed)
+    draws = []
+    for i in range(n):
+        rows, used = [], set()
+        for _, e in ev.iterrows():
+            cand = [c for c in pool.index[pool["borough"] == rt.loc[e["route"], "borough"]] if c not in used]
+            if not cand:
+                continue
+            c = cand[rng.integers(len(cand))]
+            used.add(c)
+            rows.append(dict(e, event_id=f"fake:{c}|{e['event_id']}", route=c, censor_from=pd.NaT))
+        res = estimator.estimate(pan, r.routes, pd.DataFrame(rows), e_min=r.cfg.e_min, e_max=r.cfg.e_max,
+                                 min_controls=r.cfg.min_controls, n_boot=r.cfg.n_boot, seed=r.cfg.seed + i,
+                                 windows={"post": r.cfg.post_window, "pre": r.cfg.pre_window})
+        s = res.summaries.set_index("window")
+        draws.append({k: float(s.loc[w, c]) for w in ("post", "pre") for c, k in
+                      (("estimate", f"{w}_est"), ("lo", f"{w}_lo"), ("hi", f"{w}_hi"))})
+    d = pd.DataFrame(draws).dropna()
+    out = {"n_draws": int(len(d)), "rule": "SPEC section 9 on the post interval; pre-period flat tested per draw; "
+                                           "placebos assumed to pass (so 'yes' is an upper bound)", "steps": {}}
+    for st in steps:
+        c = np.log1p(st)
+        reads = []
+        for _, x in d.iterrows():
+            post = {"est": x["post_est"] + c, "lo": x["post_lo"] + c, "hi": x["post_hi"] + c}
+            pre = {"est": x["pre_est"], "lo": x["pre_lo"], "hi": x["pre_hi"]}
+            v = study.verdict(post, pre, [True, True])
+            reads.append("no" if v.startswith("no") else v)
+        reads = pd.Series(reads)
+        est = pct(d["post_est"] + c)
+        out["steps"][f"+{st:.1%}"] = {
+            "step_pct": round(100 * st, 2),
+            "share_yes": round(float((reads == "yes").mean()), 3),
+            "share_no": round(float((reads == "no").mean()), 3),
+            "share_cannot_tell": round(float((reads == "cannot tell").mean()), 3),
+            "est_pct_median": round(float(np.median(est)), 2),
+            "est_pct_2_5_97_5": [round(float(np.quantile(est, 0.025)), 2), round(float(np.quantile(est, 0.975)), 2)],
+        }
+    out["share_pre_not_flat"] = round(float(((d["pre_lo"] > 0) | (d["pre_hi"] < 0)).mean()), 3)
+    out["median_interval_width_pct_points"] = round(float(np.median(pct(d["post_hi"]) - pct(d["post_lo"]))), 2)
+    return out
+
+
 def power(r: Runner, steps=(0.01, 0.02, 0.025, 0.03)) -> dict:
-    """Synthetic step: add log(1 + step) to each verdict-set route's own speed from its first-fine month on (its
+    """Superseded after breaker round 2 (finding 2): shifting the real routes by a step just shifts the headline
+    interval, so this cannot fail. Kept for the record; main() no longer writes it. Use power_placebo().
+
+    Synthetic step: add log(1 + step) to each verdict-set route's own speed from its first-fine month on (its
     months as a control before its own camera start are untouched), re-run the primary estimator, apply the rule."""
     cfg = r.cfg
     ev = study.build_events(r.starts, "AB")
@@ -233,7 +293,7 @@ def main():
     ba = json.loads((study.RESULTS / "confirm" / "summary.json").read_text())["runs"]["AB_naive_before_after"]
     out["mta_style_before_after_AB_pct"] = round(pct(ba["estimate"]), 2)
     out["sensitivity_after_breaker_round1"] = sensitivity(r)
-    out["power_synthetic_step"] = power(r)
+    out["power_placebo_step"] = power_placebo(r, ev)
     (OUT / "summary.json").write_text(json.dumps(study.to_jsonable(out), indent=1))
     print(json.dumps(study.to_jsonable({k: v for k, v in out.items()}), indent=1)[:4000])
 

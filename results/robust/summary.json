@@ -54,7 +54,7 @@
      "n_e": 9
     }
    },
-   "seconds": 0.8
+   "seconds": 0.9
   }
  },
  "R10_placebo_in_space": {
@@ -237,30 +237,89 @@
    }
   }
  },
- "power_synthetic_step": {
-  "+1.0%": {
-   "est": 0.98,
-   "lo": 0.11,
-   "hi": 2.03,
-   "reading_if_placebos_pass": "cannot tell"
+ "power_placebo_step": {
+  "n_draws": 500,
+  "rule": "SPEC section 9 on the post interval; pre-period flat tested per draw; placebos assumed to pass (so 'yes' is an upper bound)",
+  "steps": {
+   "+0.0%": {
+    "step_pct": 0.0,
+    "share_yes": 0.0,
+    "share_no": 0.904,
+    "share_cannot_tell": 0.096,
+    "est_pct_median": -0.01,
+    "est_pct_2_5_97_5": [
+     -0.81,
+     0.82
+    ]
+   },
+   "+1.0%": {
+    "step_pct": 1.0,
+    "share_yes": 0.012,
+    "share_no": 0.576,
+    "share_cannot_tell": 0.412,
+    "est_pct_median": 0.99,
+    "est_pct_2_5_97_5": [
+     0.18,
+     1.83
+    ]
+   },
+   "+1.5%": {
+    "step_pct": 1.5,
+    "share_yes": 0.12,
+    "share_no": 0.18,
+    "share_cannot_tell": 0.7,
+    "est_pct_median": 1.49,
+    "est_pct_2_5_97_5": [
+     0.68,
+     2.33
+    ]
+   },
+   "+2.0%": {
+    "step_pct": 2.0,
+    "share_yes": 0.468,
+    "share_no": 0.02,
+    "share_cannot_tell": 0.512,
+    "est_pct_median": 1.99,
+    "est_pct_2_5_97_5": [
+     1.17,
+     2.84
+    ]
+   },
+   "+2.5%": {
+    "step_pct": 2.5,
+    "share_yes": 0.866,
+    "share_no": 0.002,
+    "share_cannot_tell": 0.132,
+    "est_pct_median": 2.49,
+    "est_pct_2_5_97_5": [
+     1.67,
+     3.34
+    ]
+   },
+   "+3.0%": {
+    "step_pct": 3.0,
+    "share_yes": 0.952,
+    "share_no": 0.0,
+    "share_cannot_tell": 0.048,
+    "est_pct_median": 2.99,
+    "est_pct_2_5_97_5": [
+     2.16,
+     3.85
+    ]
+   },
+   "+4.0%": {
+    "step_pct": 4.0,
+    "share_yes": 0.96,
+    "share_no": 0.0,
+    "share_cannot_tell": 0.04,
+    "est_pct_median": 3.99,
+    "est_pct_2_5_97_5": [
+     3.16,
+     4.85
+    ]
+   }
   },
-  "+2.0%": {
-   "est": 1.98,
-   "lo": 1.11,
-   "hi": 3.04,
-   "reading_if_placebos_pass": "cannot tell"
-  },
-  "+2.5%": {
-   "est": 2.48,
-   "lo": 1.6,
-   "hi": 3.55,
-   "reading_if_placebos_pass": "yes"
-  },
-  "+3.0%": {
-   "est": 2.98,
-   "lo": 2.1,
-   "hi": 4.05,
-   "reading_if_placebos_pass": "yes"
-  }
+  "share_pre_not_flat": 0.04,
+  "median_interval_width_pct_points": 1.71
  }
 }

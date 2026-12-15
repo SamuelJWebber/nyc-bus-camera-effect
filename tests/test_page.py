@@ -265,52 +265,37 @@ def test_sureness_block(built, verdict):
     assert built.index('id="sure"') < built.index('id="checks"')
     power = page.power_from_robust(robust)
     if power:
-        # the +2.0% ('cannot tell') and +2.5% ('yes') steps, read from the robust file and cited
-        assert "power_synthetic_step" in sec.group(0)
-        for step in (2.0, 2.5):
-            p = next(p for p in power if p["step"] == step)
-            assert f"made-up +{step:.1f}% step" in text
-            assert f"{pct_str(p['lo'])} to {pct_str(p['hi'])}" in text
-    elif page.parse_power(page.PATHS["breaker"]):
-        assert "Power:" in text
+        # placebo-based power (breaker round 2, finding 2), read from the robust file and cited
+        assert "power_placebo_step" in sec.group(0)
+        p2 = next(p for p in power if p["step"] == 2.0)
+        assert f"A true +2.0% would read ‘yes’ in {p2['yes']:.0%}" in text
 
 
-def test_power_from_robust_and_fallback(tmp_path, monkeypatch):
-    robust = {"power_synthetic_step": {
-        "+1.0%": {"est": 0.98, "lo": 0.11, "hi": 2.03, "reading_if_placebos_pass": "cannot tell"},
-        "+2.0%": {"est": 1.98, "lo": 1.11, "hi": 3.04, "reading_if_placebos_pass": "cannot tell"},
-        "+2.5%": {"est": 2.48, "lo": 1.6, "hi": 3.55, "reading_if_placebos_pass": "yes"},
-        "+3.0%": {"est": 2.98, "lo": 2.1, "hi": 4.05, "reading_if_placebos_pass": "yes"}}}
+def test_power_from_robust_placebo_shares():
+    robust = {"power_placebo_step": {"n_draws": 500, "steps": {
+        "+0.0%": {"step_pct": 0.0, "share_yes": 0.0, "share_no": 0.9, "share_cannot_tell": 0.1},
+        "+1.0%": {"step_pct": 1.0, "share_yes": 0.0, "share_no": 0.4, "share_cannot_tell": 0.6},
+        "+2.0%": {"step_pct": 2.0, "share_yes": 0.45, "share_no": 0.0, "share_cannot_tell": 0.55},
+        "+2.5%": {"step_pct": 2.5, "share_yes": 0.8, "share_no": 0.0, "share_cannot_tell": 0.2}}}}
     rows = page.power_from_robust(robust)
-    assert [(r["step"], r["reading"]) for r in rows] == [
-        (1.0, "cannot tell"), (2.0, "cannot tell"), (2.5, "yes"), (3.0, "yes")]
+    assert [r["step"] for r in rows] == [0.0, 1.0, 2.0, 2.5]
     verdict = {"verdict_set_A_plus_B": {"post_e0_11_pct": {"est": 0.0, "lo": -0.9, "hi": 1.0}}}
-    sec = page.sureness_section(verdict, robust)
-    text = re.sub(r"<[^>]+>", " ", sec)
-    assert "made-up +2.0% step" in text and "made-up +2.5% step" in text
-    assert "made-up +1.0% step" not in text and "made-up +3.0% step" not in text
-    assert "power_synthetic_step" in sec and "BREAKER" not in sec
-    # without the robust entry it falls back to the breaker's markdown table
-    doc = tmp_path / "b.md"
-    doc.write_text("| 2.0% step | +1.98% [+1.11, +3.04] | cannot tell |\n| 2.5% step | +2.48% [+1.60, +3.55] | yes |\n")
-    monkeypatch.setitem(page.PATHS, "breaker", doc)
-    sec = page.sureness_section(verdict, {"R10_placebo_in_space": None})
-    assert "BREAKER-ROUND1.md" in sec and "made-up +2.5% step" in sec
+    text = re.sub(r"<[^>]+>", " ", page.sureness_section(verdict, robust))
+    assert "A true +2.0% would read ‘yes’ in 45%" in text
+    assert "a true +2.5% reads ‘yes’ in 80%" in text and "a true +1.0% reads ‘no’ in 40%" in text
+    # the old shifted-interval rows are gone (they could not fail)
+    assert "power_synthetic_step" not in page.sureness_section(verdict, robust)
+    assert page.power_from_robust({"power_synthetic_step": {"+2.5%": {"est": 2.48, "lo": 1.6, "hi": 3.55}}}) == []
 
 
-def test_parse_power_reads_indented_markdown(tmp_path):
-    doc = tmp_path / "b.md"
-    doc.write_text("   | Injected effect | Estimate | Verdict |\n   |---|---|---|\n"
-                   "   | 2.0% step | +1.98% [+1.11, +3.04] | cannot tell |\n   | 2.5% step | +2.48% [+1.60, +3.55] | yes |\n")
-    rows = page.parse_power(doc)
-    assert [(r["step"], r["reading"]) for r in rows] == [(2.0, "cannot tell"), (2.5, "yes")]
-    assert rows[1]["lo"] == 1.60
-
-
-def test_set_a_note_explains_drift(built, verdict):
+def test_set_a_note_gives_both_readings(built, verdict):
     a = verdict.get("set_A_ABLE_2022_23") or {}
     if a.get("pre_flat") is not False:
         pytest.skip("set A pre-period is flat in these results")
     note = re.sub(r"<[^>]+>", "", re.search(r"<li><strong>A</strong>.*?</li>", built, re.S).group(0))
-    assert pct_str(a["post_e0_11_pct"]["est"]) in note and pct_str(a["pre_e-12_-4_pct"]["est"]) in note
-    assert "not flat" in note
+    assert pct_str(a["pre_e-12_-4_pct"]["est"]) in note and "not flat" in note
+    # breaker round 2, finding 3: both readings shown, neither chosen
+    assert "not a camera effect" not in note and "drift that was already there" not in note
+    robust = json.loads(page.PATHS["robust_summary"].read_text())
+    tr = robust["sensitivity_after_breaker_round1"]["A"]["pretrend"]["linear_trend_fit_e-12_to_-4"]
+    assert pct_str(tr["est"]) in note and "does not settle" in note

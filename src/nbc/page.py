@@ -641,32 +641,22 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
         '</section>')
 
 
-def parse_power(path: Path) -> list[dict]:
-    """Rows '| 2.5% step | +2.48% [+1.60, +3.55] | yes |' of the breaker's power table (docs/BREAKER-ROUND1.md)."""
-    try:
-        text = path.read_text()
-    except OSError:
-        return []
-    num = r"([+\-−]?\d+(?:\.\d+)?)"
-    pat = re.compile(rf"^\s*\|\s*{num}% step\s*\|\s*{num}%\s*\[{num},\s*{num}\]\s*\|\s*([^|]+?)\s*\|", re.M)
-
-    def f(x):
-        return float(x.replace("−", "-"))
-
-    return [{"step": f(m.group(1)), "est": f(m.group(2)), "lo": f(m.group(3)), "hi": f(m.group(4)),
-             "reading": m.group(5).strip()} for m in pat.finditer(text)]
-
-
 def power_from_robust(robust: dict | None) -> list[dict]:
-    """Rows of results/robust/summary.json "power_synthetic_step": {"+2.5%": {est, lo, hi, reading_if_placebos_pass}}."""
+    """Rows of results/robust/summary.json "power_placebo_step" (after breaker round 2, finding 2): for each made-up
+    true effect, the share of the placebo-in-space sets the frozen rule reads yes / cannot tell / no."""
     out = []
-    for k, v in (get(robust, "power_synthetic_step", default={}) or {}).items():
-        m = re.match(r"^\s*\+?(\d+(?:\.\d+)?)\s*%?\s*$", str(k))
-        if not m or not isinstance(v, dict) or not all(is_num(v.get(x)) for x in ("est", "lo", "hi")):
+    pw = get(robust, "power_placebo_step", default={}) or {}
+    for k, v in (pw.get("steps") or {}).items():
+        if not isinstance(v, dict) or not all(is_num(v.get(x)) for x in ("step_pct", "share_yes", "share_no",
+                                                                         "share_cannot_tell")):
             continue
-        out.append({"step": float(m.group(1)), "est": v["est"], "lo": v["lo"], "hi": v["hi"],
-                    "reading": str(v.get("reading_if_placebos_pass") or band_reading(v))})
+        out.append({"step": float(v["step_pct"]), "yes": v["share_yes"], "no": v["share_no"],
+                    "cannot": v["share_cannot_tell"], "n": pw.get("n_draws")})
     return sorted(out, key=lambda p: p["step"])
+
+
+def _step_label(step: float) -> str:
+    return "none (0%)" if step == 0 else f"+{step:.1f}%"
 
 
 def band_reading(d) -> str:
@@ -693,18 +683,6 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
                     f'<td>{esc(reading or d.get("reading") or band_reading(d))}</td></tr>')
 
     power = power_from_robust(robust)
-    power_src = "<code>results/robust/summary.json</code> (<code>power_synthetic_step</code>)"
-    if not power:
-        power = parse_power(PATHS["breaker"])
-        power_src = "<code>docs/BREAKER-ROUND1.md</code> (an outside check, seen on the data)"
-    yes_steps = [p for p in power if p["reading"].lower() == "yes"]
-    smallest_yes = min(yes_steps, key=lambda p: p["step"]) if yes_steps else None
-    below = [p for p in power if smallest_yes and p["step"] < smallest_yes["step"]]
-    largest_below = max(below, key=lambda p: p["step"]) if below else None
-    for p in (largest_below, smallest_yes):
-        if p:
-            tr(f"Power: a made-up +{p['step']:.1f}% step added to each route’s speed from its first fine",
-               p, f"{p['reading']} (found)" if p["reading"].lower() == "yes" else p["reading"])
     pt = sens.get("pretrend") or {}
     pt_labels = [("none", "No adjustment (the headline)"),
                  ("post_minus_pre_level", f"After minus before (before = months {MINUS}12 to {MINUS}4)"),
@@ -734,24 +712,25 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
                         f'<br><span class="ci">fakes {fmt_ci(qlo, qhi)}</span></td>'
                         f'<td>{"real result among the fakes" if qlo <= real <= qhi else "real result outside the fakes"}'
                         f'</td></tr>')
-    if not rows:
+    if not rows and not power:
         return ""
     paras = []
-    if smallest_yes:
-        txt = (f"The ‘no’ is not for want of power. Adding a made-up +{smallest_yes['step']:.1f}% step at each "
-               f"verdict-set route’s first fine and re-running the same method finds it "
-               f"({fmt_pct(smallest_yes['est'])}, interval {fmt_ci(smallest_yes['lo'], smallest_yes['hi'])}) and "
-               f"reads ‘yes’")
-        if largest_below:
-            b = largest_below
-            txt += (f"; a +{b['step']:.1f}% step comes out at {fmt_pct(b['est'])} ({fmt_ci(b['lo'], b['hi'])}) but "
-                    f"reads ‘{esc(b['reading'])}’")
-        txt += ". "
-    else:
-        txt = ""
+    txt = ""
+    by_step = {round(p["step"], 1): p for p in power}
+    p2, p25, p1 = by_step.get(2.0), by_step.get(2.5), by_step.get(1.0)
+    if p2 and p25:
+        txt = (f"Could this method have found an effect the size of the brief’s threshold? Each of "
+               f"{fmt_int(p2['n'])} placebo sets (never-camera routes given the camera routes’ dates, as below) was "
+               f"given a made-up effect and read by the same rule. A true +2.0% would read ‘yes’ in "
+               f"{p2['yes']:.0%} of them and ‘cannot tell’ in {p2['cannot']:.0%}; a true +2.5% reads ‘yes’ in "
+               f"{p25['yes']:.0%}")
+        if p1:
+            txt += f"; a true +1.0% reads ‘no’ in {p1['no']:.0%}"
+        txt += (". So a ‘no’ is good evidence against an effect of +2% or more, but not against a small one of "
+                "about +1%. ")
     if is_num(post.get("hi")):
-        txt += (f"What the ‘no’ rules out is a first-year effect above about {fmt_pct(post['hi'])}, the top of the "
-                f"interval.")
+        txt += (f"This ‘no’ puts the top of the plausible range at about {fmt_pct(post['hi'])} (the top of the "
+                f"interval).")
     paras.append(f"<p>{txt}</p>")
     lt = pt.get("linear_trend_fit_e-12_to_-4")
     if isinstance(lt, dict) and is_num(lt.get("lo")) and lt.get("reading") != pt.get("none", {}).get("reading"):
@@ -761,9 +740,14 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
             f"{fmt_ci(lt['lo'], lt['hi'])}, which would read ‘{esc(lt.get('reading'))}’. The other ways of "
             f"allowing for the before-period, and the other checks below, keep the ‘no’.</p>")
     src = "Source: <code>results/robust/summary.json</code>"
-    if smallest_yes:
-        src += (f"; the power rows are from {power_src}" if "docs/" in power_src
-                else " (power rows: <code>power_synthetic_step</code>; their readings assume the placebos pass)")
+    if power:
+        prow = "".join(f'<tr><th scope="row">{_step_label(p["step"])}</th><td class="num">{p["yes"]:.0%}</td>'
+                       f'<td class="num">{p["cannot"]:.0%}</td><td class="num">{p["no"]:.0%}</td></tr>' for p in power)
+        paras.append('<div class="scroll"><table class="power"><thead><tr><th scope="col">Made-up true effect</th>'
+                     '<th scope="col">Reads ‘yes’</th><th scope="col">‘Cannot tell’</th><th scope="col">‘No’</th>'
+                     f'</tr></thead><tbody>{prow}</tbody></table></div>')
+        src += (" (power: <code>power_placebo_step</code>; the before-period test is applied to each set, the two "
+                "placebos are assumed to pass, so ‘yes’ is an upper bound)")
     return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
             + "".join(paras)
             + '<div class="scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
@@ -851,14 +835,24 @@ def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> st
     notes = []
     if a:
         apre, apost = a.get("pre_e-12_-4_pct") or {}, a.get("post_e0_11_pct") or {}
-        diff = get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", "post_minus_pre_level", "est")
+        apt = get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", default={}) or {}
+        diff = get(apt, "post_minus_pre_level", "est")
+        trend = apt.get("linear_trend_fit_e-12_to_-4") or {}
         same = (is_num(apre.get("est")) and is_num(apost.get("est"))
                 and fmt_pct(apre["est"]) == fmt_pct(apost["est"]))
         flat_words = "not flat" if a.get("pre_flat") is False else "flat"
-        if same and a.get("pre_flat") is False:
+        if a.get("pre_flat") is False and is_num(trend.get("est")):
+            # Breaker round 2, finding 3: two readings of the before-period disagree; pick neither.
+            line = (f"‘{esc(a.get('verdict'))}’ by the rule, but its before-period is {flat_words} "
+                    f"({fmt_pct(apre.get('est'))}), and the two usual ways of allowing for that disagree. "
+                    f"Subtracting the before-gap leaves {fmt_pct(diff, 2) if is_num(diff) else 'n/a'}: nothing. "
+                    f"Carrying forward the straight-line trend of months {MINUS}12 to {MINUS}4 gives "
+                    f"{fmt_pct(trend['est'])} ({fmt_ci(trend.get('lo'), trend.get('hi'))}): a slowdown. The monthly "
+                    f"gaps rise towards the reference month and fall after it, which fits neither a steady drift nor "
+                    f"a clean step. Set A alone does not settle whether bus-lane cameras slowed these routes.")
+        elif same and a.get("pre_flat") is False:
             line = (f"‘{esc(a.get('verdict'))}’ by the rule, but its gap after fines ({fmt_pct(apost['est'])}) equals "
-                    f"its gap before fines ({fmt_pct(apre['est'])}; the before-period is {flat_words}), so it is a "
-                    f"drift that was already there, not a camera effect"
+                    f"its gap before fines ({fmt_pct(apre['est'])}; the before-period is {flat_words})"
                     + (f" (after minus before: {fmt_pct(diff, 2)})" if is_num(diff) else "") + ".")
         else:
             line = (f"‘{esc(a.get('verdict'))}’: {fmt_pct(apost.get('est'))} after fines against "
@@ -872,11 +866,10 @@ def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> st
             f"<li><strong>B</strong>: ‘{esc(b.get('verdict'))}’. {fmt_pct(bpost.get('est'))}, but the interval "
             f"({fmt_ci(bpost.get('lo'), bpost.get('hi'))}) reaches past the ±{BAND:.0f}% band, so on its own it "
             f"can say neither yes nor no."
-            + (f" Its speeds at 1–5 a.m., when few cars block anything, rose "
-               f"{'at least' if bon['est'] >= bday['est'] else 'about'} as much "
-               f"({fmt_pct(bon['est'])}) as its daytime speeds ({fmt_pct(bday['est'])}), which points away from "
-               f"the cameras as the cause." if is_num(bon.get("est")) and is_num(bday.get("est")) and bday["est"] > 0
-               and bon["est"] >= 0.75 * bday["est"] else "")
+            + (f" Its 1–5 a.m. placebo passes ({fmt_pct(bon['est'])}, {fmt_ci(bon.get('lo'), bon.get('hi'))}; "
+               f"daytime from the same hourly file {fmt_pct(bday['est'])}, {fmt_ci(bday.get('lo'), bday.get('hi'))}); "
+               f"with intervals this wide the two cannot be told apart."
+               if is_num(bon.get("est")) and is_num(bday.get("est")) else "")
             + "</li>")
     if ad:
         adpost = ad.get("post_e0_11_pct") or {}
@@ -953,7 +946,7 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
         '<p>The MTA’s +5% (quoted in the brief and in press reports of an MTA board presentation; this project '
         'did not see the MTA’s own calculation) is a before/after on camera routes alone. A before/after counts '
         'everything that moved bus speeds in those months — season, traffic, the recovery from the pandemic, new '
-        f'bus lanes — as the cameras’ doing. On the first camera routes of 2019–20 a before/after gives '
+        f'bus lanes — as the cameras’ doing. On the first ten camera routes (2019–22) a before/after gives '
         f'{fmt_pct(d_ba)}, close to the MTA’s figure; set against routes still waiting for cameras, the same '
         f'routes show {fmt_pct(dpost.get("est"))}. On the verdict set the before/after is already {fmt_pct(ab_ba)}, '
         f'and against waiting routes nothing is left ({fmt_pct(vpost.get("est"))}).{trend_txt}{tw_txt}</p>'
@@ -1283,7 +1276,8 @@ def limits_section(confirm: dict, ref: dict) -> str:
         "and the series split there.",
         "<strong>Not the first study of its kind.</strong> González and Silva (2025, <em>Journal of Urban "
         "Economics</em>) found no effect of fixed cameras added to an existing kerbside bus lane in Santiago, Chile "
-        "(12 routes against matched routes around one start date). This is the first such evidence for New York, "
+        "(12 routes against matched routes around one start date). This is the first such evidence for New York we "
+        "could find on the open web (student datathon work we could not see may exist), "
         "with bus-mounted cameras, staggered starts, routes still waiting for cameras as the comparison and "
         "placebos; the idea is not new.",
     ]
@@ -1514,10 +1508,17 @@ def chart_desc(ab: dict, verdict: dict) -> str:
     last = max(ab) if ab else 0
     lo = fmt_pct(min(pre)) if pre else "n/a"
     hi = fmt_pct(max(pre)) if pre else "n/a"
+    # Computed, not hard-coded (breaker round 2, finding 9): the months whose band leaves the +-2% zone.
+    out = [e for e, r in sorted(ab.items()) if is_num(r.get("lo")) and is_num(r.get("hi"))
+           and (r["lo"] < -BAND or r["hi"] > BAND)]
+    if out:
+        band_txt = (f"The band reaches outside the brief's plus or minus 2% zone in month"
+                    f"{'s' if len(out) > 1 else ''} {', '.join(month_word(e) for e in out)}.")
+    else:
+        band_txt = "The band stays inside the brief's plus or minus 2% zone in every month."
     return (f"Line with a shaded 95% band, months {MINUS}24 to {month_word(last)} from the first fine. Before the "
             f"cameras the monthly gap stays between {lo} and {hi}; over the first year of fines it averages "
-            f"{fmt_pct(v.get('est'))}. The band stays inside the brief's plus or minus 2% zone until the last "
-            f"months, where few routes remain. The table below the chart gives every month.")
+            f"{fmt_pct(v.get('est'))}. {band_txt} The table below the chart gives every month.")
 
 
 def table_view(ab: dict, h: dict, ref: dict) -> str:

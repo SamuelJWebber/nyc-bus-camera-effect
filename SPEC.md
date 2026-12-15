@@ -217,3 +217,27 @@ All made on 2026-12-15 after the confirmation and held-out runs; none changes th
    verdict set without B62 and B26 (barely enforced). In `results/robust/summary.json`. One of these (linear trend
    fitted on -12..-4) widens the verdict-set interval to -2.6% .. +1.9%, which would read "cannot tell".
 6. **Design-sample record**: the before/after "+3.4%" above is 0.034 log points, +3.5% as a percentage.
+7. **Section 13, violations placed by stop, not by their own coordinates**: the violation file's own latitude and
+   longitude were not used; each record is placed at its stop's coordinates and assigned to the nearest stretch
+   within 150 m. A bug in the "80% of months" coverage rule (it counted months outside the two windows) was fixed. Both
+   are recorded in `results/stretches/README.md` (breaker round 2, finding 6).
+8. **Section 14, base cut and an added column** (breaker round 2, finding 6). The base and follow-up are cut at the end
+   of the last complete month (2026-09-30), not "the file's last record" (2026-12-08): the newest months are not yet
+   processed, so the literal rule gives follow-up years ending in near-empty months. Literal rule 39.6% of 1,202,494;
+   with the cut 39.8% of 1,108,752. A fifth column, `bus_route_id`, was pulled for the per-1,000-bus-miles item; it
+   changes no repeat measure.
+9. **Section 14, warning notices** (breaker round 2, finding 4). Section 3 says warning notices are recorded as
+   "VIOLATION ISSUED", so the as-specified repeat measure counts them as fines. A variant without records dated before
+   each route-programme's first fine (implementation date + 60 days) is reported beside it, with the other
+   definitional variants, instead of a census "95% interval". The comparison "against the MTA's 9%" is dropped: NYC
+   DOT's 9% (opened, docs/PRIOR-ART.md) is the share of vehicles ticketed in a calendar year that got exactly two
+   tickets that year, a different measure, now reported per calendar year.
+10. **Power check replaced** (breaker round 2, finding 2). The first power check added a step to the real routes and
+   re-ran the estimator; that only shifts the headline interval, so it cannot fail. Replaced by
+   `power_placebo_step` in `results/robust/summary.json`: the 500 placebo-in-space sets (R10's draws) with the full
+   bootstrap, each read by section 9's rule at made-up true effects of 0 to +4% (the pre-period test per set; the two
+   placebos assumed to pass). A true +2.0% reads "yes" in 47% of sets, +2.5% in 87%; a true 0 reads "no" in 90%.
+11. **Section 13, warning-month selection** (breaker round 2, finding 5): stretches picked as "busy" by fines in months
+   f .. f+5 sit inside the outcome window, which biases the comparison toward zero. A selection by warning-month records
+   (s .. f-1, in neither window), per bus trip-mile, is reported beside the frozen one, with every check
+   (`results/stretches/`).
