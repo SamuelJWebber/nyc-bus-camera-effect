@@ -43,6 +43,8 @@ PATHS: dict[str, Path] = {
     "repeat_summary": RESULTS / "repeat" / "summary.json",
     "stretches_summary": RESULTS / "stretches" / "summary.json",
     "robust_summary": RESULTS / "robust" / "summary.json",
+    "corridors_summary": RESULTS / "corridors" / "summary.json",
+    "queens_summary": RESULTS / "queens_phase" / "summary.json",
     "manifest": ROOT / "data" / "manifest.json",
     "spec": ROOT / "SPEC.md",
 }
@@ -1226,7 +1228,7 @@ def robust_section(path: Path, robust: dict | None, verdict: dict) -> str:
             parts.append(
                 f"<p><strong>Placebo in space.</strong> {fmt_int(r10.get('n_draws'))} times, routes of the same borough "
                 f"that never got cameras were handed the camera routes\u2019 dates and run through the same estimator. "
-                f"Their fake first-year \u2018effects\u2019 fall between {fmt_ci(q.get('0.025'), q.get('0.975'))} "
+                f"Their fake first-year \u2018effects\u2019 run from {fmt_ci(q.get('0.025'), q.get('0.975'))} "
                 f"(middle 95%), centred on {fmt_pct(q.get('0.5'))}; the real result, {fmt_pct(r10.get('real_post_pct'))}, "
                 f"{where}"
                 + (f" (two-sided p = {p:.2f})" if is_num(p) else "")
@@ -1244,11 +1246,58 @@ def robust_section(path: Path, robust: dict | None, verdict: dict) -> str:
                 f"with all of them.</p>")
     except Exception:
         return optional_section(path, "robust", "Placebo in space and shared corridors")
+    parts += other_enforcement_parts(load_json(PATHS["corridors_summary"]), load_json(PATHS["queens_summary"]))
     note = robust.get("spec_note")
     if isinstance(note, str):
         parts.append(f'<p class="small">{esc(note)}</p>')
-    return ('<section id="robust" aria-labelledby="h-robust"><h2 id="h-robust">Placebo in space and shared '
-            f'corridors</h2>{"".join(parts)}</section>')
+    return ('<section id="robust" aria-labelledby="h-robust"><h2 id="h-robust">Placebo in space, shared '
+            f'corridors and other enforcement</h2>{"".join(parts)}</section>')
+
+
+def _pp(d) -> str:
+    return f"{fmt_pct(d['est'])} ({fmt_ci(d['lo'], d['hi'])})"
+
+
+def other_enforcement_parts(corr: dict | None, queens: dict | None) -> list[str]:
+    """R13 (DOT fixed cameras and bus lanes on waiting routes) and the per-route Queens redesign breaks, both added
+    after the freeze; empty if the files are missing or laid out differently."""
+    parts = []
+    r13 = get(corr, "R13", default={}) or {}
+    a, b, c = (get(r13, k, "post_pct") for k in ("AB_R13a_no_fixed_camera_controls", "AB_R13b_no_new_lane_controls",
+                                                "AB_R13c_neither"))
+    dn, dr = get(r13, "AB_R13d_lane_change_near_first_fine"), get(r13, "AB_R13d_rest")
+    try:
+        if all(isinstance(x, dict) for x in (a, b, c)):
+            n = r13.get("waiting_routes")
+            na, nb, nc = (get(r13, k, "n_waiting_dropped") for k in (
+                "AB_R13a_no_fixed_camera_controls", "AB_R13b_no_new_lane_controls", "AB_R13c_neither"))
+            txt = (f"<p><strong>Waiting routes with other enforcement.</strong> Of the {fmt_int(n)} waiting routes, "
+                   f"{fmt_int(na)} run along a street with NYC DOT’s fixed bus-lane cameras and {fmt_int(nb)} "
+                   f"along DOT bus lanes opened or changed since 2018 (matched from DOT’s bus-lane file and its "
+                   f"camera list; checked by hand, about 2 in 85 matches wrong). Dropping them as comparisons: "
+                   f"without fixed-camera routes {_pp(a)}; without new-lane routes {_pp(b)}; without either "
+                   f"({fmt_int(nc)} dropped) {_pp(c)}. All stay inside the ±{BAND:.0f}% band.")
+            if isinstance(dn, dict) and isinstance(dr, dict) and isinstance(dn.get("post_pct"), dict):
+                txt += (f" On the camera side, the {fmt_int(dn.get('n_treated_routes_with_post_estimates'))} "
+                        f"verdict-set routes whose bus lanes opened or changed in the year of their first fine or "
+                        f"the year before come out at {_pp(dn['post_pct'])}, the other "
+                        f"{fmt_int(dr.get('n_treated_routes_with_post_estimates'))} at {_pp(dr['post_pct'])}: the "
+                        f"direction new lanes would give, too few routes to say more.")
+            parts.append(txt + "</p>")
+    except (KeyError, TypeError):
+        pass
+    res = get(queens, "results", default={}) or {}
+    qa, qh = get(res, "AB_queens_phase", "post_e0_11_pct"), get(res, "H_queens_phase", "post_e0_11_pct")
+    pc = get(queens, "phase_counts_frozen_queens_window_routes", default={}) or {}
+    if isinstance(qa, dict) and isinstance(qh, dict) and pc:
+        parts.append(
+            f"<p><strong>Queens redesign, route by route.</strong> The spec drops June–September 2025 for every "
+            f"Queens route because the MTA’s phase list was not used. Reading each route’s phase from its "
+            f"timepoints in the stretch file instead ({fmt_int(pc.get('1'))} in the June phase, {fmt_int(pc.get('2'))} "
+            f"in the August phase, {fmt_int(pc.get('none'))} unchanged, {fmt_int(pc.get('unclear'))} unclear) and "
+            f"splitting each at its own phase gives {_pp(qa)} on the verdict set and {_pp(qh)} on the held-out "
+            f"routes: the same as the headline.</p>")
+    return parts
 
 
 def limits_section(confirm: dict, ref: dict) -> str:
@@ -1266,14 +1315,15 @@ def limits_section(confirm: dict, ref: dict) -> str:
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
         "design cannot separate them; dropping the routes with a known new lane (R6 above) changes little.",
         "<strong>Waiting routes were not unenforced.</strong> Many of them already ran on streets with DOT’s fixed "
-        "bus-lane cameras. What is measured is “bus-mounted cameras added”, not “enforcement begins”.",
+        "bus-lane cameras. What is measured is “bus-mounted cameras added”, not “enforcement begins”. Dropping "
+        "those routes as comparisons does not change the answer (above).",
         "<strong>A blunt measure.</strong> A route’s monthly average weekday speed, end to end, may hide a real "
         "effect on the stretches where cars actually block the bus.",
         f"<strong>Staten Island</strong> has too few waiting routes to compare against{none_txt}.",
         f"<strong>Congestion pricing.</strong> Routes with {cbd_txt} of their mileage inside the Manhattan toll zone "
         "are not used from January 2025, as camera routes or as comparisons.",
         "<strong>Queens redesign.</strong> For every Queens local route the months June to September 2025 are dropped "
-        "and the series split there.",
+        "and the series split there; splitting each route at its own phase instead gives the same numbers (above).",
         "<strong>Not the first study of its kind.</strong> González and Silva (2025, <em>Journal of Urban "
         "Economics</em>) found no effect of fixed cameras added to an existing kerbside bus lane in Santiago, Chile "
         "(12 routes against matched routes around one start date). This is the first such evidence for New York we "

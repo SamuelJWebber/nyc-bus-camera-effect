@@ -299,3 +299,20 @@ def test_set_a_note_gives_both_readings(built, verdict):
     robust = json.loads(page.PATHS["robust_summary"].read_text())
     tr = robust["sensitivity_after_breaker_round1"]["A"]["pretrend"]["linear_trend_fit_e-12_to_-4"]
     assert pct_str(tr["est"]) in note and "does not settle" in note
+
+
+def test_other_enforcement_parts_reads_r13_and_queens():
+    pp = {"est": 0.1, "lo": -0.8, "hi": 1.3}
+    corr = {"R13": {"waiting_routes": 79,
+                    "AB_R13a_no_fixed_camera_controls": {"post_pct": pp, "n_waiting_dropped": 42},
+                    "AB_R13b_no_new_lane_controls": {"post_pct": pp, "n_waiting_dropped": 41},
+                    "AB_R13c_neither": {"post_pct": {"est": 0.13, "lo": -0.8, "hi": 1.29}, "n_waiting_dropped": 53},
+                    "AB_R13d_lane_change_near_first_fine": {"post_pct": pp, "n_treated_routes_with_post_estimates": 5},
+                    "AB_R13d_rest": {"post_pct": pp, "n_treated_routes_with_post_estimates": 18}}}
+    queens = {"phase_counts_frozen_queens_window_routes": {"1": 34, "2": 15, "none": 5, "unclear": 24},
+              "results": {"AB_queens_phase": {"post_e0_11_pct": pp}, "H_queens_phase": {"post_e0_11_pct": pp}}}
+    text = re.sub(r"<[^>]+>", " ", " ".join(page.other_enforcement_parts(corr, queens)))
+    assert "Of the 79 waiting routes, 42 run along" in text and "(53 dropped) +0.1%" in text
+    assert "the 5 verdict-set routes" in text and "34 in the June phase" in text
+    assert page.other_enforcement_parts(None, None) == []
+    assert page.other_enforcement_parts({"R13": {"odd": 1}}, {"results": {}}) == []
