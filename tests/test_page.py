@@ -263,8 +263,39 @@ def test_sureness_block(built, verdict):
     assert f"{pct_str(lt['lo'])} to {pct_str(lt['hi'])}" in text
     assert pct_str(verdict["verdict_set_A_plus_B"]["post_e0_11_pct"]["hi"]) in text
     assert built.index('id="sure"') < built.index('id="checks"')
-    if page.parse_power(page.PATHS["breaker"]):
+    power = page.power_from_robust(robust)
+    if power:
+        # the +2.0% ('cannot tell') and +2.5% ('yes') steps, read from the robust file and cited
+        assert "power_synthetic_step" in sec.group(0)
+        for step in (2.0, 2.5):
+            p = next(p for p in power if p["step"] == step)
+            assert f"made-up +{step:.1f}% step" in text
+            assert f"{pct_str(p['lo'])} to {pct_str(p['hi'])}" in text
+    elif page.parse_power(page.PATHS["breaker"]):
         assert "Power:" in text
+
+
+def test_power_from_robust_and_fallback(tmp_path, monkeypatch):
+    robust = {"power_synthetic_step": {
+        "+1.0%": {"est": 0.98, "lo": 0.11, "hi": 2.03, "reading_if_placebos_pass": "cannot tell"},
+        "+2.0%": {"est": 1.98, "lo": 1.11, "hi": 3.04, "reading_if_placebos_pass": "cannot tell"},
+        "+2.5%": {"est": 2.48, "lo": 1.6, "hi": 3.55, "reading_if_placebos_pass": "yes"},
+        "+3.0%": {"est": 2.98, "lo": 2.1, "hi": 4.05, "reading_if_placebos_pass": "yes"}}}
+    rows = page.power_from_robust(robust)
+    assert [(r["step"], r["reading"]) for r in rows] == [
+        (1.0, "cannot tell"), (2.0, "cannot tell"), (2.5, "yes"), (3.0, "yes")]
+    verdict = {"verdict_set_A_plus_B": {"post_e0_11_pct": {"est": 0.0, "lo": -0.9, "hi": 1.0}}}
+    sec = page.sureness_section(verdict, robust)
+    text = re.sub(r"<[^>]+>", " ", sec)
+    assert "made-up +2.0% step" in text and "made-up +2.5% step" in text
+    assert "made-up +1.0% step" not in text and "made-up +3.0% step" not in text
+    assert "power_synthetic_step" in sec and "BREAKER" not in sec
+    # without the robust entry it falls back to the breaker's markdown table
+    doc = tmp_path / "b.md"
+    doc.write_text("| 2.0% step | +1.98% [+1.11, +3.04] | cannot tell |\n| 2.5% step | +2.48% [+1.60, +3.55] | yes |\n")
+    monkeypatch.setitem(page.PATHS, "breaker", doc)
+    sec = page.sureness_section(verdict, {"R10_placebo_in_space": None})
+    assert "BREAKER-ROUND1.md" in sec and "made-up +2.5% step" in sec
 
 
 def test_parse_power_reads_indented_markdown(tmp_path):

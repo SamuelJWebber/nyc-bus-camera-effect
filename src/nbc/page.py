@@ -657,6 +657,18 @@ def parse_power(path: Path) -> list[dict]:
              "reading": m.group(5).strip()} for m in pat.finditer(text)]
 
 
+def power_from_robust(robust: dict | None) -> list[dict]:
+    """Rows of results/robust/summary.json "power_synthetic_step": {"+2.5%": {est, lo, hi, reading_if_placebos_pass}}."""
+    out = []
+    for k, v in (get(robust, "power_synthetic_step", default={}) or {}).items():
+        m = re.match(r"^\s*\+?(\d+(?:\.\d+)?)\s*%?\s*$", str(k))
+        if not m or not isinstance(v, dict) or not all(is_num(v.get(x)) for x in ("est", "lo", "hi")):
+            continue
+        out.append({"step": float(m.group(1)), "est": v["est"], "lo": v["lo"], "hi": v["hi"],
+                    "reading": str(v.get("reading_if_placebos_pass") or band_reading(v))})
+    return sorted(out, key=lambda p: p["step"])
+
+
 def band_reading(d) -> str:
     if not isinstance(d, dict) or not all(is_num(d.get(k)) for k in ("lo", "hi")):
         return "—"
@@ -680,13 +692,19 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
                     f'{f"<br><span class=ci>{ci}</span>" if ci else ""}{extra}</td>'
                     f'<td>{esc(reading or d.get("reading") or band_reading(d))}</td></tr>')
 
-    power = parse_power(PATHS["breaker"])
+    power = power_from_robust(robust)
+    power_src = "<code>results/robust/summary.json</code> (<code>power_synthetic_step</code>)"
+    if not power:
+        power = parse_power(PATHS["breaker"])
+        power_src = "<code>docs/BREAKER-ROUND1.md</code> (an outside check, seen on the data)"
     yes_steps = [p for p in power if p["reading"].lower() == "yes"]
     smallest_yes = min(yes_steps, key=lambda p: p["step"]) if yes_steps else None
     below = [p for p in power if smallest_yes and p["step"] < smallest_yes["step"]]
-    if smallest_yes:
-        tr(f"Power: a made-up +{smallest_yes['step']:g}% step added to each route’s speed from its first fine",
-           smallest_yes, f"{smallest_yes['reading']} (found)")
+    largest_below = max(below, key=lambda p: p["step"]) if below else None
+    for p in (largest_below, smallest_yes):
+        if p:
+            tr(f"Power: a made-up +{p['step']:.1f}% step added to each route’s speed from its first fine",
+               p, f"{p['reading']} (found)" if p["reading"].lower() == "yes" else p["reading"])
     pt = sens.get("pretrend") or {}
     pt_labels = [("none", "No adjustment (the headline)"),
                  ("post_minus_pre_level", f"After minus before (before = months {MINUS}12 to {MINUS}4)"),
@@ -720,13 +738,14 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
         return ""
     paras = []
     if smallest_yes:
-        txt = (f"The ‘no’ is not for want of power. Adding a made-up +{smallest_yes['step']:g}% step at each "
+        txt = (f"The ‘no’ is not for want of power. Adding a made-up +{smallest_yes['step']:.1f}% step at each "
                f"verdict-set route’s first fine and re-running the same method finds it "
                f"({fmt_pct(smallest_yes['est'])}, interval {fmt_ci(smallest_yes['lo'], smallest_yes['hi'])}) and "
                f"reads ‘yes’")
-        if below:
-            b = max(below, key=lambda p: p["step"])
-            txt += f"; a +{b['step']:g}% step is also found but reads ‘{esc(b['reading'])}’"
+        if largest_below:
+            b = largest_below
+            txt += (f"; a +{b['step']:.1f}% step comes out at {fmt_pct(b['est'])} ({fmt_ci(b['lo'], b['hi'])}) but "
+                    f"reads ‘{esc(b['reading'])}’")
         txt += ". "
     else:
         txt = ""
@@ -741,9 +760,10 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
             f"{MINUS}12 to {MINUS}4 and carrying it forward widens the interval to about "
             f"{fmt_ci(lt['lo'], lt['hi'])}, which would read ‘{esc(lt.get('reading'))}’. The other ways of "
             f"allowing for the before-period, and the other checks below, keep the ‘no’.</p>")
-    src = "Sources: <code>results/robust/summary.json</code>"
+    src = "Source: <code>results/robust/summary.json</code>"
     if smallest_yes:
-        src += "; the power test is from <code>docs/BREAKER-ROUND1.md</code> (an outside check, seen on the data)"
+        src += (f"; the power rows are from {power_src}" if "docs/" in power_src
+                else " (power rows: <code>power_synthetic_step</code>; their readings assume the placebos pass)")
     return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
             + "".join(paras)
             + '<div class="scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
