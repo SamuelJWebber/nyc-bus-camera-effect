@@ -314,12 +314,24 @@ def load_redesigns() -> list[dict]:
 
 
 def to_jsonable(x):
+    if isinstance(x, pd.DataFrame):
+        return to_jsonable(x.to_dict(orient="records"))
+    if isinstance(x, pd.Series):
+        return to_jsonable(x.to_dict())
+    if x is pd.NaT:
+        return None
+    if isinstance(x, float) and not np.isfinite(x):
+        return None
     if isinstance(x, (pd.Timestamp,)):
         return x.date().isoformat()
     if isinstance(x, (np.integer,)):
         return int(x)
     if isinstance(x, (np.floating,)):
-        return float(x)
+        return float(x) if np.isfinite(x) else None
+    if isinstance(x, np.bool_):
+        return bool(x)
+    if isinstance(x, np.ndarray):
+        return to_jsonable(x.tolist())
     if isinstance(x, dict):
         return {str(k): to_jsonable(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):

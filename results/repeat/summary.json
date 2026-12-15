@@ -1,0 +1,431 @@
+{
+ "generated_utc": "2026-12-15T16:09:21Z",
+ "spec": "SPEC.md section 14 (v0, committed before these numbers)",
+ "data": {
+  "dataset": "kh8p-hcbm",
+  "columns_pulled": [
+   "vehicle_id",
+   "first_occurrence",
+   "violation_type",
+   "violation_status",
+   "bus_route_id"
+  ],
+  "fifth_column_note": "bus_route_id was pulled in addition to the four columns named in SPEC.md section 2, for the per-route counts and fines per 1,000 bus-miles (section 14, last item).",
+  "months_in_file": 87,
+  "months_included": [
+   "2019-10",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-02",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-11",
+   "2020-12",
+   "2021-01",
+   "2021-02",
+   "2021-03",
+   "2021-04",
+   "2021-05",
+   "2021-06",
+   "2021-07",
+   "2021-08",
+   "2021-09",
+   "2021-10",
+   "2021-11",
+   "2021-12",
+   "2022-01",
+   "2022-02",
+   "2022-03",
+   "2022-04",
+   "2022-05",
+   "2022-06",
+   "2022-07",
+   "2022-08",
+   "2022-09",
+   "2022-10",
+   "2022-11",
+   "2022-12",
+   "2023-01",
+   "2023-02",
+   "2023-03",
+   "2023-04",
+   "2023-05",
+   "2023-06",
+   "2023-07",
+   "2023-08",
+   "2023-09",
+   "2023-10",
+   "2023-11",
+   "2023-12",
+   "2024-01",
+   "2024-02",
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09"
+  ],
+  "months_missing": [
+   "2024-10",
+   "2024-11",
+   "2024-12",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12"
+  ],
+  "rows_in_file_by_aggregate_query": 7597185,
+  "rows_used": 1269595,
+  "first_record": "2019-10-07 07:06:54",
+  "last_record": "2024-09-30 23:58:47",
+  "status_counts": {
+   "VIOLATION ISSUED": 813022,
+   "EXEMPT - EMERGENCY VEHICLE": 105222,
+   "TECHNICAL ISSUE/OTHER": 105087,
+   "EXEMPT - BUS/PARATRANSIT": 84176,
+   "DRIVER/VEHICLE INFO MISSING": 79832,
+   "EXEMPT - OTHER": 49004,
+   "EXEMPT - COMMERCIAL UNDER 20": 33252
+  },
+  "fines": 813022,
+  "fines_without_vehicle_hash": 0,
+  "vehicles_fined": 460784,
+  "vehicles_any_record": 567284,
+  "hash_not_64_hex_rows": 0,
+  "last_complete_month": "2021-05",
+  "last_complete_month_rule": "last month before the first month with fewer than 60% of the median rows of the 6 months before it (records are added only once processed)"
+ },
+ "hash_stability": {
+  "fined_vehicles": {
+   "vehicles": 460784,
+   "share_seen_in_more_than_one_year": 0.11437463106357859,
+   "by_years_seen": {
+    "1": 408082,
+    "2": 45882,
+    "3": 5511,
+    "4": 966,
+    "5": 285,
+    "6": 58
+   }
+  },
+  "all_records_with_hash": {
+   "vehicles": 567284,
+   "share_seen_in_more_than_one_year": 0.13458514606440514,
+   "by_years_seen": {
+    "1": 490936,
+    "2": 63646,
+    "3": 10006,
+    "4": 2053,
+    "5": 512,
+    "6": 131
+   }
+  },
+  "breaks_used": []
+ },
+ "repeat_12m": {
+  "definition": "Among vehicles whose first fine (F1) is at least 365 days before the file's last record (the base), the share with another fine on a later New York calendar date within 365 days of F1's date.",
+  "last_record_date": "2024-09-30",
+  "base_f1_through": "2023-10-01",
+  "overall": {
+   "dimension": "overall",
+   "group": "all",
+   "n_base": 214999,
+   "n_repeat_12m": 51030,
+   "share_repeat_12m": 0.23734994116251704,
+   "ci95_lo": 0.2355562405703494,
+   "ci95_hi": 0.23915302729949278,
+   "n_repeat_ever": 69650,
+   "share_repeat_ever": 0.32395499513951226,
+   "share_12m_if_same_day_counted": 0.2396290215303327
+  },
+  "by_first_fine_type": [
+   {
+    "dimension": "first_fine_type",
+    "group": "bus_lane",
+    "n_base": 214999,
+    "n_repeat_12m": 51030,
+    "share_repeat_12m": 0.23734994116251704,
+    "ci95_lo": 0.2355562405703494,
+    "ci95_hi": 0.23915302729949278,
+    "n_repeat_ever": 69650,
+    "share_repeat_ever": 0.32395499513951226,
+    "share_12m_if_same_day_counted": 0.2396290215303327
+   }
+  ],
+  "by_f1_year": [
+   {
+    "dimension": "f1_year",
+    "group": "2019",
+    "n_base": 5823,
+    "n_repeat_12m": 1674,
+    "share_repeat_12m": 0.2874806800618238,
+    "ci95_lo": 0.27599919326393124,
+    "ci95_hi": 0.2992423818732138,
+    "n_repeat_ever": 2367,
+    "share_repeat_ever": 0.40649149922720246,
+    "share_12m_if_same_day_counted": 0.2936630602782071
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2020",
+    "n_base": 38985,
+    "n_repeat_12m": 8538,
+    "share_repeat_12m": 0.21900731050404001,
+    "ci95_lo": 0.2149297365902284,
+    "ci95_hi": 0.22314025522766562,
+    "n_repeat_ever": 12414,
+    "share_repeat_ever": 0.3184301654482493,
+    "share_12m_if_same_day_counted": 0.22493266641015774
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2021",
+    "n_base": 35686,
+    "n_repeat_12m": 5623,
+    "share_repeat_12m": 0.1575687944852323,
+    "ci95_lo": 0.15382559132546433,
+    "ci95_hi": 0.16138571248047653,
+    "n_repeat_ever": 9420,
+    "share_repeat_ever": 0.26396906349829063,
+    "share_12m_if_same_day_counted": 0.15784901642100543
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2022",
+    "n_base": 45179,
+    "n_repeat_12m": 10387,
+    "share_repeat_12m": 0.22990770048031164,
+    "ci95_lo": 0.22605079464535272,
+    "ci95_hi": 0.2338105329736771,
+    "n_repeat_ever": 14493,
+    "share_repeat_ever": 0.3207906328161314,
+    "share_12m_if_same_day_counted": 0.2301511764315279
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2023",
+    "n_base": 89326,
+    "n_repeat_12m": 24808,
+    "share_repeat_12m": 0.27772429079999106,
+    "ci95_lo": 0.27479680467917544,
+    "ci95_hi": 0.2806708940038164,
+    "n_repeat_ever": 30956,
+    "share_repeat_ever": 0.3465508362626783,
+    "share_12m_if_same_day_counted": 0.27998567046548595
+   }
+  ],
+  "by_era": [
+   {
+    "dimension": "era",
+    "group": "ABLE era (F1 before 2024-06-20)",
+    "n_base": 214999,
+    "n_repeat_12m": 51030,
+    "share_repeat_12m": 0.23734994116251704,
+    "ci95_lo": 0.2355562405703494,
+    "ci95_hi": 0.23915302729949278,
+    "n_repeat_ever": 69650,
+    "share_repeat_ever": 0.32395499513951226,
+    "share_12m_if_same_day_counted": 0.2396290215303327
+   }
+  ],
+  "vehicles_with_tied_f1_time": 174,
+  "mta_figure": 0.09,
+  "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. The dataset's own overview defines a recidivist as a vehicle with more than 2 violations within a given period, which is a different measure.",
+  "sensitivity_cut_at_last_complete_month": {
+   "cut": "2021-05",
+   "base_f1_through": "2020-05-31",
+   "overall": {
+    "dimension": "overall",
+    "group": "all",
+    "n_base": 16946,
+    "n_repeat_12m": 4894,
+    "share_repeat_12m": 0.288799716747315,
+    "ci95_lo": 0.28202466213134597,
+    "ci95_hi": 0.29567050290222524,
+    "n_repeat_ever": 5145,
+    "share_repeat_ever": 0.3036114717337425,
+    "share_12m_if_same_day_counted": 0.2984185058420866
+   },
+   "by_f1_year": [
+    {
+     "dimension": "f1_year",
+     "group": "2019",
+     "n_base": 5823,
+     "n_repeat_12m": 1674,
+     "share_repeat_12m": 0.2874806800618238,
+     "ci95_lo": 0.27599919326393124,
+     "ci95_hi": 0.2992423818732138,
+     "n_repeat_ever": 1847,
+     "share_repeat_ever": 0.3171904516572214,
+     "share_12m_if_same_day_counted": 0.2936630602782071
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2020",
+     "n_base": 11123,
+     "n_repeat_12m": 3220,
+     "share_repeat_12m": 0.289490245437382,
+     "ci95_lo": 0.2811357808779174,
+     "ci95_hi": 0.29799006383679344,
+     "n_repeat_ever": 3298,
+     "share_repeat_ever": 0.29650274206598937,
+     "share_12m_if_same_day_counted": 0.30090802840960174
+    }
+   ],
+   "by_era": [
+    {
+     "dimension": "era",
+     "group": "ABLE era (F1 before 2024-06-20)",
+     "n_base": 16946,
+     "n_repeat_12m": 4894,
+     "share_repeat_12m": 0.288799716747315,
+     "ci95_lo": 0.28202466213134597,
+     "ci95_hi": 0.29567050290222524,
+     "n_repeat_ever": 5145,
+     "share_repeat_ever": 0.3036114717337425,
+     "share_12m_if_same_day_counted": 0.2984185058420866
+    }
+   ]
+  }
+ },
+ "repeat_ever": {
+  "definition": "Share fined again on any later calendar date, no time limit (context only; longer follow-up for earlier F1).",
+  "base_vehicles": {
+   "n": 214999,
+   "k": 69650,
+   "share": 0.32395499513951226,
+   "ci95_lo": 0.321980002071716,
+   "ci95_hi": 0.32593627900461003
+  },
+  "all_fined_vehicles": {
+   "n": 460784,
+   "k": 129124,
+   "share": 0.28022674398416614,
+   "ci95_lo": 0.27893184286594586,
+   "ci95_hi": 0.28152530947826715
+  }
+ },
+ "fines_per_vehicle": {
+  "whole_file": {
+   "vehicles_fined": 460784,
+   "fines": 813022,
+   "mean_fines_per_vehicle": 1.7644319247196083,
+   "median_fines_per_vehicle": 1.0,
+   "max_fines_one_vehicle": 352,
+   "share_of_fines_to_vehicles_with_2plus": 0.5984339907161184,
+   "share_of_fines_to_vehicles_with_5plus": 0.2585206796372054,
+   "share_of_vehicles_with_2plus": 0.2914641133372687,
+   "share_of_vehicles_with_5plus": 0.04797909649640612,
+   "top_1pct_vehicles": 4608,
+   "top_1pct_share_of_fines": 0.12123903166211984,
+   "top_1pct_min_fines": 10,
+   "top_10pct_share_of_fines": 0.3624047073756922
+  },
+  "bins": [
+   {
+    "fines_per_vehicle": "1",
+    "vehicles": 326482,
+    "share_of_vehicles": 0.7085358866627314,
+    "fines": 326482,
+    "share_of_fines": 0.40156600928388164
+   },
+   {
+    "fines_per_vehicle": "2",
+    "vehicles": 72772,
+    "share_of_vehicles": 0.15793083093162957,
+    "fines": 145544,
+    "share_of_fines": 0.17901606598591427
+   },
+   {
+    "fines_per_vehicle": "3-4",
+    "vehicles": 39422,
+    "share_of_vehicles": 0.08555418590923296,
+    "fines": 130813,
+    "share_of_fines": 0.16089724509299871
+   },
+   {
+    "fines_per_vehicle": "5-9",
+    "vehicles": 16580,
+    "share_of_vehicles": 0.03598215215806105,
+    "fines": 102413,
+    "share_of_fines": 0.12596584102275216
+   },
+   {
+    "fines_per_vehicle": "10+",
+    "vehicles": 5528,
+    "share_of_vehicles": 0.011996944338345082,
+    "fines": 107770,
+    "share_of_fines": 0.13255483861445325
+   }
+  ]
+ },
+ "time_to_second_fine": {
+  "among": "base vehicles with a repeat within 12 months",
+  "p10": 4.0,
+  "p25": 13.0,
+  "p50": 54.0,
+  "p75": 170.0,
+  "p90": 282.0,
+  "n": 51030,
+  "mean": 100.51144424848128,
+  "share_within_7_days": 0.1861845972957084,
+  "share_within_30_days": 0.40023515579071134
+ },
+ "hazard_second_fine": {
+  "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the whole month inside the file; all fined vehicles.",
+  "cumulative_repeat_by_day_360": 0.28567067212419794,
+  "cumulative_repeat_by_day_360_cut_at_last_complete_month": 0.22184482770945468,
+  "table": "tables/hazard_second_fine.csv"
+ },
+ "same_day": {
+  "vehicles_fined": 460784,
+  "vehicles_with_2plus_fines_on_some_day": 16586,
+  "share_of_fined_vehicles": 0.03599517344352234,
+  "vehicle_days_with_a_fine": 774199,
+  "vehicle_days_with_2plus_fines": 28145,
+  "share_of_vehicle_days": 0.03635370234267934,
+  "fines_that_are_2nd_or_later_on_their_day": 38823,
+  "share_of_all_fines": 0.04775147535983036,
+  "base_vehicles_with_2plus_fines_on_f1_day": 1144,
+  "share_of_base_vehicles_with_2plus_fines_on_f1_day": 0.005320954981185959
+ },
+ "per_1000_bus_miles": {
+  "computed": true,
+  "camera_routes": 82,
+  "camera_routes_with_mileage": 82,
+  "camera_routes_without_mileage": [],
+  "fines_on_route_labels_without_mileage": 0.0,
+  "fines_total": 807823.0,
+  "last_complete_month": "2021-05",
+  "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"
+ }
+}

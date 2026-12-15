@@ -41,6 +41,13 @@
     "source": "kh8p-hcbm",
     "windows": 34
   },
+  "data/violations_route_daily_start.csv.gz": {
+    "pulled_utc": "2026-12-15T16:09:18Z",
+    "query": "per implementation date D: SELECT bus_route_id, date_trunc_ymd(first_occurrence) AS day, violation_type, violation_status, count(*) AS n WHERE bus_route_id IN (<labels of the routes starting on D>) AND first_occurrence >= D-30d AND first_occurrence < D+151d GROUP BY bus_route_id, day, violation_type, violation_status",
+    "rows": 135142,
+    "source": "kh8p-hcbm",
+    "windows": 34
+  },
   "data/violations_route_first_last.csv": {
     "pulled_utc": "2026-12-15T16:07:53Z",
     "query": "derived from the per-month aggregates above (min of monthly min, max of monthly max, sum of counts)",

@@ -31,16 +31,17 @@ def estimate(panel, routes, events, cfg: Config, control_rule="not_yet_treated_e
     windows = {"post": cfg.post_window, "pre": cfg.pre_window, "post_12_23": (12, 23)}
     if extra_windows:
         windows.update(extra_windows)
-    res = estimator.event_study(
-        panel[["route", "month", "borough", "y", "usable", "segment"]], routes, events,
+    res = estimator.estimate(
+        panel[["route", "month", "y", "usable", "segment"]], routes, events,
         e_min=cfg.e_min, e_max=cfg.e_max, control_rule=control_rule, borough_match=borough_match,
-        min_controls=cfg.min_controls, n_boot=cfg.n_boot, seed=cfg.seed, summary_windows=windows)
+        min_controls=cfg.min_controls, n_boot=cfg.n_boot, seed=cfg.seed, windows=windows)
     return res
 
 
 def summary_dict(res, name):
     s = res.summaries.set_index("window").loc[name]
-    return dict(est=float(s["est"]), lo=float(s["lo"]), hi=float(s["hi"]), se=float(s["se"]))
+    return dict(est=float(s["estimate"]), lo=float(s["lo"]), hi=float(s["hi"]), se=float(s["se"]),
+                n_e=int(s["n_e"]))
 
 
 def as_pct(d):
@@ -78,7 +79,7 @@ class Runner:
         res = estimate(p, self.routes if routes is None else routes, events, self.cfg, control_rule,
                        borough_match, extra_windows)
         d = {w: summary_dict(res, w) for w in res.summaries["window"]}
-        n_used = int(res.per_event.dropna(subset=["att"])["event_id"].nunique()) if len(res.per_event) else 0
+        n_used = int(res.per_event.loc[res.per_event["used"], "event_id"].nunique()) if len(res.per_event) else 0
         self.log[name] = {"n_events": int(len(events)), "n_events_with_estimates": n_used,
                           "summaries_logpoints": d, "summaries_pct": {k: as_pct(v) for k, v in d.items()},
                           "seconds": round(time.time() - t0, 1)}
@@ -124,8 +125,10 @@ def standard_battery(r: Runner, label: str, ev: pd.DataFrame, which: str):
     except Exception as exc:  # report, do not hide
         r.log[f"{label}_naive_before_after"] = {"error": repr(exc)}
     try:
-        tw = estimator.twfe_event_study(p, r.routes, ev, e_min=r.cfg.e_min, e_max=r.cfg.e_max)
-        r.log[f"{label}_naive_twfe"] = study.to_jsonable(tw)
+        tw = estimator.twfe_static(p, r.routes, ev)
+        r.log[f"{label}_naive_twfe_static"] = study.to_jsonable(tw)
+        twe = estimator.twfe_event_study(p, r.routes, ev, e_min=r.cfg.e_min, e_max=r.cfg.e_max)
+        twe.to_csv(r.out / f"twfe_{label}.csv", index=False)
     except Exception as exc:
         r.log[f"{label}_naive_twfe"] = {"error": repr(exc)}
     return res
