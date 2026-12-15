@@ -23,6 +23,12 @@ Definitions (SPEC.md section 14, computed as written):
   are not repeats; a fine on day 366 is not a repeat);
 - base = vehicles with (date of the file's last record) - d1 >= 365 days, so every base vehicle's 365-day window
   lies inside the file.
+
+After-freeze additions (2026-12-15, breaker round 2 findings 1, 4, 11): the file has no warning status, so the
+"fine" above includes the warning notices of each route-programme's 60-day warning period. warning_flags marks
+every record dated before the first-fine date of the programme covering its type on its route; every repeat
+measure is also given without those records (summary.json repeat_12m_no_warnings, warning_window). NYC DOT's
+calendar-year measure (fines_by_calendar_year) and the definitional variants (repeat_12m.variants) are added.
 """
 
 from __future__ import annotations
@@ -73,6 +79,8 @@ DOT_REPORTED = {
     2022: {"share_1": 0.86, "share_2": 0.09, "share_3plus": 0.05},
     2023: {"share_1": 0.80, "share_2": 0.12, "share_3plus": 0.08},
 }
+PROGRAMME_NAMES = {0: "no dated programme", 1: "ABLE (bus lane, ABLE routes)",
+                   2: "ACE on ABLE routes (double parking, bus stop)", 3: "ACE on ACE-only routes (all types)"}
 DOT_SOURCE = ("NYC DOT, 'New York City Bus Lane Camera Enforcement - 2024 Report' (covers 2022-23; docs/PRIOR-ART.md "
               "row 3, opened). DOT's count is of its bus-lane camera tickets; PRIOR-ART item 4 reads it as all "
               "cameras (fixed and bus-mounted). This file has bus-mounted cameras only.")
@@ -441,10 +449,15 @@ def warning_flags(df: pd.DataFrame, treatment: pd.DataFrame, warning_days: int =
     on its route (first_fine_dates). Route labels are read as for the per-mile rates (split_route_label,
     FINE_ROUTE_ALIASES); a label naming two routes takes the earlier of their first-fine dates. Records whose label
     gives no dated programme (no route label, or a route not in the camera-start file) are `undated` and are not
-    flagged as warnings. Returns columns first_fine (NaT if undated), warning, undated, aligned with df.index.
+    flagged as warnings. Returns columns first_fine (NaT if undated), warning, undated and programme (PROGRAMME_NAMES
+    code of the covering programme: 1 ABLE, 2 ACE on an ABLE route, 3 ACE on an ACE-only route, 0 undated), aligned
+    with df.index.
     """
     ff = first_fine_dates(treatment, warning_days)
-    lookup = {(r, int(v)): d for r, v, d in zip(ff["route"], ff["vtype"], ff["first_fine"])}
+    able_routes = set(ff.loc[ff["program"] == "ABLE", "route"])
+    lookup = {}
+    for r, v, p, d in zip(ff["route"], ff["vtype"], ff["program"], ff["first_fine"]):
+        lookup[(r, int(v))] = (d, 1 if p == "ABLE" else (2 if r in able_routes else 3))
     route = df["route"]
     if isinstance(route.dtype, pd.CategoricalDtype):
         codes = route.cat.codes.to_numpy().astype(np.int64)
@@ -453,21 +466,27 @@ def warning_flags(df: pd.DataFrame, treatment: pd.DataFrame, warning_days: int =
         codes, uniq = pd.factorize(route.astype(str))
         labels = [str(u) for u in uniq]
     table = np.full((len(labels) + 1, len(TYPES)), np.datetime64("NaT"), dtype="datetime64[ns]")
+    prog = np.zeros((len(labels) + 1, len(TYPES)), dtype=np.int8)
     for i, lab in enumerate(labels):
         parts = [FINE_ROUTE_ALIASES.get(p, p) for p in split_route_label(lab)]
         for code in range(len(TYPES)):
-            dates = [lookup[(p, code)] for p in parts if (p, code) in lookup]
-            if dates:
-                table[i, code] = np.datetime64(min(dates), "ns")
+            dated = [lookup[(p, code)] for p in parts if (p, code) in lookup]
+            if dated:
+                d, pr = min(dated, key=lambda x: x[0])
+                table[i, code] = np.datetime64(d, "ns")
+                prog[i, code] = pr
     codes = np.where(codes < 0, len(labels), codes)  # missing label -> the all-NaT last row
     vt = df["vtype"].to_numpy().astype(np.int64)
     first = np.full(len(df), np.datetime64("NaT"), dtype="datetime64[ns]")
+    programme = np.zeros(len(df), dtype=np.int8)
     ok = vt >= 0
     first[ok] = table[codes[ok], vt[ok]]
+    programme[ok] = prog[codes[ok], vt[ok]]
     ts = df["ts"].to_numpy().astype("datetime64[ns]")
     undated = np.isnat(first)
     warning = ~undated & (ts < first)
-    return pd.DataFrame({"first_fine": first, "warning": warning, "undated": undated}, index=df.index)
+    return pd.DataFrame({"first_fine": first, "warning": warning, "undated": undated, "programme": programme},
+                        index=df.index)
 
 
 def vehicle_summary(fines: pd.DataFrame, last_day: int, window: int = WINDOW_DAYS) -> pd.DataFrame:
@@ -587,6 +606,186 @@ def repeat_tables(vs: pd.DataFrame) -> pd.DataFrame:
                          "share_3plus_fines_within_12m": f3["share"],
                          "share_3plus_fine_days_within_12m": d3["share"]})
     return pd.DataFrame(rows)
+
+
+CHANGE_FROM_SPEC = ("SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last "
+                    "months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), "
+                    "so a base set by the last record would give its last cohorts follow-up years that end in "
+                    "near-empty months. The base is set by the end of the last complete month instead (manager's "
+                    "instruction, 2026-12-15); the literal version is reported as 'spec_literal'.")
+MTA_NOTE = ("The brief quotes a 9% repeat figure. docs/PRIOR-ART.md finds two sources: NYC DOT's 2024 report (opened), "
+            "where 9% is the share of vehicles ticketed in calendar 2022 that got exactly two tickets that year (86% "
+            "once, 9% twice, 5% three or more; 2023: 80/12/8), and an MTA statement that 9% received more than one "
+            "(window not given; the MTA's own calculation was not seen). share_repeat_12m is a different measure "
+            "(fined again on a later day within 365 days of the first fine) and is not comparable with either. DOT's "
+            "measure is computed here in fines_by_calendar_year, which gives 9.1% for 2022.")
+
+
+def repeat_block(vs: pd.DataFrame, cut_ts: pd.Timestamp, cut_day: int, last_day: int, definition: str,
+                 v_lit: pd.DataFrame | None = None) -> tuple[dict, pd.DataFrame, pd.DataFrame | None]:
+    """The summary.json block for one definition of a fine: overall, by era, by first-fine type, by F1 year (and the
+    SPEC-literal base if `v_lit` is given). Returns (block, table, literal table)."""
+    rt = repeat_tables(vs)
+    block = {
+        "definition": definition,
+        "change_from_spec_wording": CHANGE_FROM_SPEC,
+        "cut": str(cut_ts.date()),
+        "base_f1_through": day_to_date(cut_day - WINDOW_DAYS),
+        "last_record_date": day_to_date(last_day),
+        "overall": rt[rt["dimension"] == "overall"].iloc[0].to_dict(),
+        "by_first_fine_type": rt[rt["dimension"] == "first_fine_type"].to_dict("records"),
+        "by_f1_year": rt[rt["dimension"] == "f1_year"].to_dict("records"),
+        "by_era": rt[rt["dimension"] == "era"].to_dict("records"),
+        "vehicles_with_tied_f1_time": int(vs["f1_tie"].sum()),
+        "mta_figure": MTA_FIGURE,
+        "mta_figure_note": MTA_NOTE,
+    }
+    rt_lit = None
+    if v_lit is not None:
+        rt_lit = repeat_tables(v_lit)
+        block["spec_literal"] = {
+            "last_record_date": day_to_date(last_day), "base_f1_through": day_to_date(last_day - WINDOW_DAYS),
+            "overall": rt_lit[rt_lit["dimension"] == "overall"].iloc[0].to_dict(),
+            "by_f1_year": rt_lit[rt_lit["dimension"] == "f1_year"].to_dict("records"),
+            "by_era": rt_lit[rt_lit["dimension"] == "era"].to_dict("records")}
+    return block, rt, rt_lit
+
+
+def repeat_variants(vs: pd.DataFrame, vs_nw: pd.DataFrame, v_lit: pd.DataFrame, cut: str,
+                    last_record: str) -> list[dict]:
+    """The 12-month repeat share under each definitional choice (breaker round 2, finding 11). On a census the
+    Wilson interval (about +-0.1 point) is binomial noise; these choices move the number by points."""
+    b, bn, bl = vs[vs["in_base"]], vs_nw[vs_nw["in_base"]], v_lit[v_lit["in_base"]]
+
+    def v(name, label, sub, flag, note=""):
+        n, k = int(len(sub)), int(sub[flag].sum())
+        return {"name": name, "label": label, "share": k / n if n else None, "n_base": n, "n_repeat": k,
+                "note": note}
+
+    first_repeat_day2 = ((b["gap2"] >= 2) & (b["gap2"] <= WINDOW_DAYS)).mean() if len(b) else np.nan
+    return [
+        v("as_specified", f"As specified (the headline): every \"VIOLATION ISSUED\" record is a fine, warning-window "
+          f"notices included; repeat = a fine 1-365 days after F1's date; base F1 at least 365 days before the cut "
+          f"({cut})", b, "rep12"),
+        v("warnings_removed", "Warning-window notices removed: only records dated on or after the covering "
+          "programme's first-fine date count, for F1 and for the repeat", bn, "rep12",
+          "repeat_12m_no_warnings.overall; vehicles whose only notices were warnings leave the base"),
+        v("spec_literal_base", f"SPEC-literal base: F1 at least 365 days before the file's last record "
+          f"({last_record}), all fines, no cut", bl, "rep12",
+          "follow-up years of the last cohorts end in months the file has not yet filled"),
+        v("same_day_counted", "A second fine on F1's own date counts as a repeat", b, "rep12_incl_same_day"),
+        v("next_day_dropped", "Fines on the day after F1 do not count: repeat = a fine 2-365 days after F1's date",
+          b, "rep12_excl_next_day",
+          f"counting as non-repeaters all vehicles whose first later fine came the next day, even if fined again "
+          f"later in the year, gives {pct(first_repeat_day2)}"),
+        v("warnings_removed_next_day_dropped", "Warnings removed and next-day fines not counted", bn,
+          "rep12_excl_next_day"),
+        v("first_notice_then_fine", "F1 = first notice, warning or fine; the repeat must be a fine outside any "
+          "warning window", b, "rep12_fine_after_notice", "same base as the headline"),
+        v("same_type", "The repeat must be the same violation type as F1", b, "rep12_same_type"),
+        v("same_route", "The repeat must be on F1's route", b, "rep12_same_route",
+          "camera routes grew from 1 to about 100; most repeats are on another route"),
+    ]
+
+
+def warning_window_summary(df: pd.DataFrame, wf: pd.DataFrame, treatment: pd.DataFrame, cut_ts: pd.Timestamp,
+                           vs: pd.DataFrame, warning_days: int = WARNING_DAYS) -> tuple[dict, dict]:
+    """Counts and shares for the warning-window flag; returns (summary dict, tables by name)."""
+    ts = df["ts"]
+    issued = df["issued"].to_numpy()
+    thru = (ts <= cut_ts).to_numpy()
+    sel = issued & thru
+    w = wf["warning"].to_numpy()
+    und = wf["undated"].to_numpy()
+    prog = wf["programme"].to_numpy()
+    vt = df["vtype"].to_numpy()
+    year = ts.dt.year.to_numpy()
+    ff = first_fine_dates(treatment, warning_days)
+    t = pd.DataFrame({"year": year[sel], "warning": w[sel], "undated": und[sel]})
+    by_year = t.groupby("year").agg(issued=("warning", "size"), in_warning_window=("warning", "sum"),
+                                    undated=("undated", "sum")).reset_index()
+    by_year["share_in_warning_window"] = by_year["in_warning_window"] / by_year["issued"]
+    by_prog = []
+    for code, name in PROGRAMME_NAMES.items():
+        m = sel & (prog == code)
+        by_prog.append({"programme": name, "issued": int(m.sum()), "in_warning_window": int((m & w).sum())})
+    first_fine = wf["first_fine"].to_numpy()
+    impl = first_fine - np.timedelta64(warning_days, "D")
+    before_impl = sel & w & (ts.to_numpy().astype("datetime64[ns]") < impl)
+    june = (sel & np.isin(vt, (1, 2)) & (prog == 2) & (ts >= ACE_START).to_numpy()
+            & (ts < ACE_START + pd.Timedelta(days=warning_days)).to_numpy())
+    # per route label and programme
+    lab = df["route"].astype(str).str.strip().to_numpy()
+    rp = pd.DataFrame({"route_label": lab[sel], "programme": prog[sel], "first_fine": first_fine[sel],
+                       "warning": w[sel]})
+    rp = rp.groupby(["route_label", "programme"], dropna=False).agg(
+        first_fine=("first_fine", "min"), issued=("warning", "size"), in_warning_window=("warning", "sum")
+    ).reset_index()
+    rp["programme"] = rp["programme"].map(PROGRAMME_NAMES)
+    rp["first_fine"] = rp["first_fine"].dt.date.astype(str).replace("NaT", "")
+    # undated records: could any route have been in a warning window that day for that type?
+    um = sel & und
+    u_ts, u_vt = ts.to_numpy()[um].astype("datetime64[ns]"), vt[um]
+    could_be_warning = np.zeros(int(um.sum()), dtype=bool)
+    for _, r in ff.iterrows():
+        a = np.datetime64(r["implementation_date"], "ns")
+        z = np.datetime64(r["first_fine"], "ns")
+        could_be_warning |= (u_vt == r["vtype"]) & (u_ts >= a) & (u_ts < z)
+    u_year = pd.Series(year[um]).value_counts().sort_index()
+    u_labels = pd.Series(lab[um]).replace("", "(no route label)").value_counts()
+    base = vs[vs["in_base"]]
+    f1d = pd.to_datetime(base["f1_ts"])
+    era = np.where(f1d < ACE_START, "ABLE era (F1 before 2024-06-20)", "ACE era (F1 from 2024-06-20)")
+    S = {
+        "rule": ("A record is a warning-window notice if it is dated before the first-fine date of the programme "
+                 "that covers its violation type on its route: ABLE covers bus-lane records on ABLE routes; ACE "
+                 "covers double-parking and bus-stop records on ABLE routes (the 2024 ACE-on-ABLE switch) and all "
+                 "types on routes whose cameras were ACE only. First-fine date = implementation date in "
+                 f"data/treatment.csv (ki2b-sg5y) + {warning_days} days, the exact day (SPEC.md section 3; NYC DOF's "
+                 "ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). The file has no warning status: "
+                 "warning notices are recorded as \"VIOLATION ISSUED\". A label naming two routes takes the earlier "
+                 "first-fine date."),
+        "warning_days": warning_days,
+        "through": str(cut_ts.date()),
+        "after_freeze_change": "2026-12-15, breaker round 2 finding 4",
+        "counts": {
+            "issued_records_through_cut": int(sel.sum()),
+            "issued_in_warning_windows": int((sel & w).sum()),
+            "issued_in_warning_windows_dated_before_implementation_date": int(before_impl.sum()),
+            "ace_on_able_june_2024_batch_dp_bs_2024_06_20_to_08_18": int(june.sum()),
+            "ace_on_able_dp_bs_before_their_ace_first_fine": int((sel & w & (prog == 2)).sum()),
+            "issued_without_dated_programme": int(um.sum()),
+            "issued_whole_file": int(issued.sum()),
+            "issued_in_warning_windows_whole_file": int((issued & w).sum()),
+            "base_vehicles": int(len(base)),
+            "base_vehicles_whose_f1_is_a_warning": int(base["f1_warning"].sum()),
+        },
+        "shares": {
+            "issued_records_in_warning_windows": float((sel & w).sum() / max(sel.sum(), 1)),
+            "base_vehicles_whose_f1_is_a_warning": float(base["f1_warning"].mean()) if len(base) else None,
+        },
+        "by_year": by_year.to_dict("records"),
+        "by_programme": by_prog,
+        "f1_is_warning_by_era": [{"group": g, "n_base": int(len(s)), "share": float(s.mean())}
+                                 for g, s in pd.Series(base["f1_warning"].to_numpy()).groupby(era)],
+        "f1_is_warning_by_f1_year": [{"group": str(g), "n_base": int(len(s)), "share": float(s.mean())}
+                                     for g, s in base["f1_warning"].groupby(f1d.dt.year.to_numpy())],
+        "undated": {
+            "issued_records": int(um.sum()),
+            "by_year": {int(k): int(v) for k, v in u_year.items()},
+            "by_label": {str(k): int(v) for k, v in u_labels.items()},
+            "on_days_no_route_was_in_a_warning_window_for_their_type": int((~could_be_warning).sum()),
+            "on_days_some_route_was_in_a_warning_window_for_their_type": int(could_be_warning.sum()),
+            "handling": "kept as fines (never flagged as warnings), in both versions",
+        },
+        "tables": ["tables/warning_window_by_year.csv", "tables/warning_window_by_route_label.csv",
+                   "tables/first_fine_dates.csv"],
+    }
+    ff_out = ff.copy()
+    ff_out["vtype"] = ff_out["vtype"].map(TYPE_SHORT)
+    for c in ("implementation_date", "first_fine"):
+        ff_out[c] = ff_out[c].dt.date.astype(str)
+    return S, {"warning_window_by_year": by_year, "warning_window_by_route_label": rp, "first_fine_dates": ff_out}
 
 
 def fines_per_vehicle(vs: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -961,6 +1160,12 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     df, qa = load_compact()
     tables = RESULTS / "tables"
     tables.mkdir(parents=True, exist_ok=True)
+    treat_path = ROOT / "data" / "treatment.csv"
+    if not treat_path.exists():
+        raise FileNotFoundError(f"{treat_path} is needed to date the warning windows (camera-start file)")
+    treat = pd.read_csv(treat_path, dtype=str)
+    wf = warning_flags(df, treat)
+    df["warning"] = wf["warning"].to_numpy()
     counts = month_counts()
     last_ts = df["ts"].max()
     last_day = int(day_number([last_ts])[0])
@@ -1069,44 +1274,64 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         v["window"] = f"{a.date() if a is not None else 'start'}..{b.date() if b is not None else str(cut_ts.date())}"
         vs_parts.append(v)
     vs = pd.concat(vs_parts, ignore_index=True)
-    rt = repeat_tables(vs)
-    rt.to_csv(tables / "repeat_12m.csv", index=False)
     bm = vs[vs["in_base"]].assign(f1_month=pd.to_datetime(vs.loc[vs["in_base"], "f1_ts"]).dt.to_period("M").astype(str))
     bm.groupby("f1_month").agg(n_base=("rep12", "size"), share_repeat_12m=("rep12", "mean"),
                                share_repeat_ever=("rep_ever", "mean")).reset_index().to_csv(
         tables / "repeat_12m_by_f1_month.csv", index=False)
-    ov = rt[rt["dimension"] == "overall"].iloc[0].to_dict()
-    S["repeat_12m"] = {
-        "definition": f"Among vehicles whose first fine (F1) is at least 365 days before {cut_ts.date()}, the end of "
-                      "the last complete month (the base), the share with another fine on a later New York "
-                      "calendar date within 365 days of F1's date. Fines after the cut are not used.",
-        "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. "
-                                    "The file's last months are not yet processed (issued fines fall from about "
-                                    "160,000 a month to a few thousand), so a base set by the last record would "
-                                    "give its last cohorts follow-up years that end in near-empty months. The base "
-                                    "is set by the end of the last complete month instead (manager's instruction, "
-                                    "2026-12-15); the literal version is reported as 'spec_literal'.",
-        "cut": str(cut_ts.date()),
-        "base_f1_through": day_to_date(cut_day - WINDOW_DAYS),
-        "overall": ov,
-        "by_first_fine_type": rt[rt["dimension"] == "first_fine_type"].to_dict("records"),
-        "by_f1_year": rt[rt["dimension"] == "f1_year"].to_dict("records"),
-        "by_era": rt[rt["dimension"] == "era"].to_dict("records"),
-        "vehicles_with_tied_f1_time": int(vs["f1_tie"].sum()),
-        "mta_figure": MTA_FIGURE,
-        "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. "
-                           "The dataset's own overview defines a recidivist as a vehicle with more than 2 "
-                           "violations within a given period, which is a different measure.",
-    }
     # SPEC wording taken literally: all fines, base set by the date of the file's last record
     v_lit = vehicle_summary(fines_all, last_day)
-    rt_lit = repeat_tables(v_lit)
+    S["repeat_12m"], rt, rt_lit = repeat_block(
+        vs, cut_ts, cut_day, last_day,
+        f"Among vehicles whose first fine (F1) is at least 365 days before {cut_ts.date()}, the end of the last "
+        "complete month (the base), the share with another fine on a later New York calendar date within 365 days "
+        "of F1's date. Fines after the cut are not used. A fine is any record with status \"VIOLATION ISSUED\", "
+        "which includes the warning notices of each route's 60-day warning period (the file has no warning "
+        "status); repeat_12m_no_warnings leaves them out.", v_lit)
+    rt.to_csv(tables / "repeat_12m.csv", index=False)
     rt_lit.to_csv(tables / "repeat_12m_spec_literal_last_record.csv", index=False)
-    S["repeat_12m"]["spec_literal"] = {
-        "last_record_date": day_to_date(last_day), "base_f1_through": day_to_date(last_day - WINDOW_DAYS),
-        "overall": rt_lit[rt_lit["dimension"] == "overall"].iloc[0].to_dict(),
-        "by_f1_year": rt_lit[rt_lit["dimension"] == "f1_year"].to_dict("records"),
-        "by_era": rt_lit[rt_lit["dimension"] == "era"].to_dict("records")}
+    ov = S["repeat_12m"]["overall"]
+
+    # 1b. the same without warning-window notices (breaker round 2, finding 4; after-freeze change)
+    fines_nw = fines[~fines["warning"]].reset_index(drop=True)
+    vs_nw = vehicle_summary(fines_nw, cut_day)
+    v_lit_nw = vehicle_summary(fines_all[~fines_all["warning"]].reset_index(drop=True), last_day)
+    S["repeat_12m_no_warnings"], rt_nw, rt_lit_nw = repeat_block(
+        vs_nw, cut_ts, cut_day, last_day,
+        f"As repeat_12m, but records dated in a warning window (before the first-fine date of the programme that "
+        f"covers their type on their route; see warning_window) are not fines: F1 is a vehicle's first fine dated "
+        f"on or after that date, and only such fines count as repeats. Base: that F1 at least 365 days before "
+        f"{cut_ts.date()}. After-freeze change (2026-12-15, breaker round 2 finding 4).", v_lit_nw)
+    rt_nw.to_csv(tables / "repeat_12m_no_warnings.csv", index=False)
+    rt_lit_nw.to_csv(tables / "repeat_12m_no_warnings_spec_literal_last_record.csv", index=False)
+    ww, ww_tables = warning_window_summary(df, wf, treat, cut_ts, vs)
+    S["warning_window"] = ww
+    for name, tab in ww_tables.items():
+        tab.to_csv(tables / f"{name}.csv", index=False)
+    variants = repeat_variants(vs, vs_nw, v_lit, str(cut_ts.date()), day_to_date(last_day))
+    S["repeat_12m"]["variants"] = variants
+    S["repeat_12m"]["variants_note"] = (
+        "The ci95 fields are Wilson binomial intervals. The base is a census of every fined vehicle, so they show "
+        "only binomial noise (about +-0.1 point); the definitional choices in `variants` move the share by points. "
+        "After-freeze addition (2026-12-15, breaker round 2 finding 11).")
+    pd.DataFrame(variants).to_csv(tables / "repeat_12m_variants.csv", index=False)
+
+    # 1c. NYC DOT's measure: vehicles fined in a calendar year by their number of fines that year (finding 1)
+    cy = fines_by_calendar_year(fines, df["ts"].min(), cut_ts)
+    cy.to_csv(tables / "fines_by_calendar_year.csv", index=False)
+    cy_rows = []
+    for r in cy.to_dict("records"):
+        d = {k: v for k, v in r.items() if not k.startswith("dot_")}
+        d["dot_reported"] = ({k: DOT_REPORTED[int(r["year"])][k] for k in ("share_1", "share_2", "share_3plus")}
+                             if int(r["year"]) in DOT_REPORTED else None)
+        cy_rows.append(d)
+    S["fines_by_calendar_year"] = cy_rows
+    S["fines_by_calendar_year_definition"] = (
+        "NYC DOT's definition: vehicles fined in the calendar year (up to the cut), by their number of fines in "
+        "that same year: share_1 once, share_2 exactly twice, share_3plus three or more. As specified (warning-window "
+        "notices counted as fines) and without them (_no_warnings). dot_reported: DOT's published split. "
+        "This answers 'of the vehicles fined in a year, how many were fined exactly twice that year?', not "
+        "'how many first-time offenders were fined again within a year?' (repeat_12m). " + DOT_SOURCE
+        + " After-freeze addition (2026-12-15, breaker round 2 finding 1).")
     S["repeat_ever"] = {
         "definition": "Share fined again on any later calendar date up to the cut, no time limit (context only; "
                       "longer follow-up for earlier F1).",
@@ -1118,7 +1343,10 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     fpv.to_csv(tables / "fines_per_vehicle.csv", index=False)
     fpy = fines_per_vehicle_by_year(fines)
     fpy.to_csv(tables / "fines_per_vehicle_by_year.csv", index=False)
-    S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "to_cut": conc, "bins": fpv.to_dict("records")}
+    # whole_file is the key the page reads (renamed to_cut in 2ec2a8f, which dropped the page's sentence); both kept,
+    # same numbers: all vehicles fined up to the cut.
+    S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "whole_file": conc, "to_cut": conc,
+                              "bins": fpv.to_dict("records")}
 
     # 4. time to second fine and hazard
     tts, q = time_to_second(vs)
@@ -1246,6 +1474,17 @@ def pct(x, digits: int = 1) -> str:
     return "n/a" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.{digits}f}%"
 
 
+NARROWER_VARIANTS = ("same_type", "same_route")  # variants that ask a narrower question, listed last
+
+
+def dot_gap(c: dict, suffix: str = "") -> float:
+    """Largest gap, in percentage points, between a calendar-year row's split and DOT's (whole-percent) split."""
+    dot = c.get("dot_reported") or {}
+    gaps = [abs(100 * (c.get(k + suffix) or 0) - 100 * dot[k]) for k in ("share_1", "share_2", "share_3plus")
+            if k in dot]
+    return max(gaps) if gaps else float("nan")
+
+
 def write_readme(S: dict) -> str:
     d, r, f = S["data"], S["repeat_12m"], S["fines_per_vehicle"]["to_cut"]
     ov = r["overall"]
@@ -1256,30 +1495,69 @@ def write_readme(S: dict) -> str:
     tts, sd, hz = S["time_to_second_fine"], S["same_day"], S["hazard_second_fine"]
     pm = S["per_1000_bus_miles"]
     era = {g["group"].split()[0]: g for g in r["by_era"]}
+    rn = S["repeat_12m_no_warnings"]
+    ovn = rn["overall"]
+    era_n = {g["group"].split()[0]: g for g in rn["by_era"]}
+    ww = S["warning_window"]
+    wc, wsh = ww["counts"], ww["shares"]
+    var = {v["name"]: v for v in r["variants"]}
+    cy = {c["year"]: c for c in S["fines_by_calendar_year"]}
+
+    def split3(c, suffix=""):
+        return (f"{pct(c['share_1' + suffix])} / {pct(c['share_2' + suffix])} / "
+                f"{pct(c['share_3plus' + suffix])}")
+
     L = []
     w = L.append
     w("# Repeat offending in the bus-camera violation file (SPEC.md section 14)")
     w("")
     w(f"Generated {S['generated_utc']} by `PYTHONPATH=src python3 -m nbc.repeat compute` from data.ny.gov "
       f"`{d['dataset']}`. Every number here is \"seen on the data\"; the code that makes them is fixture-proven "
-      "(`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`.")
+      "(`tests/test_repeat.py`). All numbers are in `summary.json`; tables are in `tables/`. The warning-window "
+      "count, the calendar-year table and the definitional variants are after-freeze changes (see \"After-freeze "
+      "changes\").")
     w("")
     w("## The answer in one paragraph")
     w("")
-    above = ("above" if ov["ci95_lo"] > MTA_FIGURE else
-             ("below" if ov["ci95_hi"] < MTA_FIGURE else "not distinguishable from"))
-    w(f"Of the {ov['n_base']:,} vehicles whose first fine came at least a year before {r['cut']} (the end of the "
-      f"last complete month), **{pct(ov['share_repeat_12m'])}** (95% interval {pct(ov['ci95_lo'])} to "
-      f"{pct(ov['ci95_hi'])}) were fined again on a later day within 365 days. That is {above} the MTA's quoted "
-      f"9%, whose definition and source this project has not seen, so the two may not measure the same thing. "
-      + (f"By era of the first fine: ABLE era {pct(era['ABLE']['share_repeat_12m'])} "
-         f"({era['ABLE']['n_base']:,} vehicles), ACE era {pct(era['ACE']['share_repeat_12m'])} "
-         f"({era['ACE']['n_base']:,} vehicles). " if "ABLE" in era and "ACE" in era else "")
-      + f"With no time limit, {pct(ov['share_repeat_ever'])} of the same vehicles were fined again at some point. "
-      f"{pct(f['share_of_vehicles_with_2plus'])} of all fined vehicles have 2 or more fines, and they hold "
-      f"{pct(f['share_of_fines_to_vehicles_with_2plus'])} of all fines; the top 1% of vehicles "
-      f"({f['top_1pct_vehicles']:,} vehicles, {f['top_1pct_min_fines']}+ fines each) hold "
-      f"{pct(f['top_1pct_share_of_fines'])}. {hf['verdict']}")
+    para = (
+        f"Two questions, two numbers. **Of the vehicles fined by a bus camera, how many were fined again within a "
+        f"year?** Of the {ov['n_base']:,} vehicles whose first fine came at least a year before {r['cut']} (the end "
+        f"of the last complete month), **{pct(ov['share_repeat_12m'])}** were fined again on a later day within 365 "
+        f"days of that first fine. That is the count as SPEC.md specifies it: every record the file marks "
+        f"\"VIOLATION ISSUED\" is a fine, and that includes the warning notices of each route's 60-day warning "
+        f"period, which the file also records as issued ({pct(wsh['issued_records_in_warning_windows'])} of issued "
+        f"records up to the cut; for {pct(wsh['base_vehicles_whose_f1_is_a_warning'])} of these vehicles the first "
+        f"\"fine\" was a warning). Without warning-window notices the share is **{pct(ovn['share_repeat_12m'])}** "
+        f"of {ovn['n_base']:,} vehicles. ")
+    if "ABLE" in era and "ACE" in era and "ABLE" in era_n and "ACE" in era_n:
+        para += (f"By era of the first fine: ABLE era {pct(era['ABLE']['share_repeat_12m'])} "
+                 f"({pct(era_n['ABLE']['share_repeat_12m'])} without warnings), ACE era "
+                 f"{pct(era['ACE']['share_repeat_12m'])} ({pct(era_n['ACE']['share_repeat_12m'])}). ")
+    if 2022 in cy and 2023 in cy:
+        c22, c23 = cy[2022], cy[2023]
+        same = round(100 * c22["share_2"]) == round(100 * DOT_REPORTED[2022]["share_2"])
+        para += (
+            f"**Of the vehicles fined in one calendar year, how many were fined exactly twice that year?** That is "
+            f"NYC DOT's measure, and the 9% quoted in the brief is DOT's figure for 2022 (86% once, 9% twice, 5% "
+            f"three or more). This file gives {split3(c22)} for 2022 ({split3(c22, '_no_warnings')} without "
+            f"warnings) and {split3(c23)} for 2023 ({split3(c23, '_no_warnings')}; DOT 80% / 12% / 8%)"
+            + (". The file reproduces DOT's 9%. " if same else ". ")
+            + f"The {pct(ov['share_repeat_12m'])} answers the first question and is not comparable with the 9%: it "
+            f"follows each vehicle for 365 days from its own first fine and counts any second fine, where DOT counts "
+            f"within one calendar year and reports exactly two. ")
+    para += (
+        f"How the 12-month share is defined moves it by points; its binomial 95% interval "
+        f"({pct(ov['ci95_lo'])} to {pct(ov['ci95_hi'])}) only reflects sampling noise, and the base is a census. "
+        f"Counting a same-day second fine gives {pct(var['same_day_counted']['share'])}; ignoring next-day fines, "
+        f"{pct(var['next_day_dropped']['share'])}; F1 may be a warning but the repeat must be a fine, "
+        f"{pct(var['first_notice_then_fine']['share'])}; the repeat must be the same violation type, "
+        f"{pct(var['same_type']['share'])}, or on the same route, {pct(var['same_route']['share'])} (section 1b). "
+        f"With no time limit, {pct(ov['share_repeat_ever'])} of the base vehicles were fined again at some point. "
+        f"{pct(f['share_of_vehicles_with_2plus'])} of all fined vehicles have 2 or more fines, and they hold "
+        f"{pct(f['share_of_fines_to_vehicles_with_2plus'])} of all fines; the top 1% of vehicles "
+        f"({f['top_1pct_vehicles']:,} vehicles, {f['top_1pct_min_fines']}+ fines each) hold "
+        f"{pct(f['top_1pct_share_of_fines'])}. {hf['verdict']}")
+    w(para)
     w("")
     w("## Data used")
     w("")
@@ -1308,18 +1586,54 @@ def write_readme(S: dict) -> str:
           "(`tables/short_months_daily.csv`, `tables/records_by_month_and_status.csv`, "
           "`tables/repeat_12m_by_f1_month.csv`).")
     w("")
+    un = ww["undated"]
     w("## Definitions")
     w("")
-    w("- **Fine**: a record with status \"VIOLATION ISSUED\". Exempt (bus, emergency, commercial under 20 minutes, "
-      "other), technical-issue and driver/vehicle-info-missing records are not fines and are ignored.")
+    w("- **Fine (as specified, the headline)**: a record with status \"VIOLATION ISSUED\". Exempt (bus, emergency, "
+      "commercial under 20 minutes, other), technical-issue and driver/vehicle-info-missing records are not fines "
+      "and are ignored. The file has no warning status, so this count **includes warning notices**.")
+    w(f"- **Warning-window notice**: an issued record dated before the first-fine date of the programme that "
+      f"covers its violation type on its route. ABLE covers bus-lane records on ABLE routes; ACE covers "
+      f"double-parking and bus-stop records on ABLE routes (the 2024 ACE-on-ABLE switch) and all types on routes "
+      f"whose cameras were ACE only. First-fine date = the route-programme's implementation date in "
+      f"`data/treatment.csv` (ki2b-sg5y) + {ww['warning_days']} days, the exact day, not the month (SPEC.md section "
+      f"3; NYC DOF's ACE fine schedule is effective 2024-08-19 = 2024-06-20 + 60). A label naming two routes "
+      f"(`BX28-BX38`, `Q10/Q80`) takes the earlier date. Dates per route and type: `tables/first_fine_dates.csv`.")
+    w(f"- **Undated records**: {un['issued_records']:,} issued records up to the cut have no dated programme "
+      f"({', '.join(f'{k}: {v:,}' for k, v in un['by_label'].items())}; by year "
+      f"{', '.join(f'{k}: {v:,}' for k, v in un['by_year'].items())}). They are **kept as fines** in both versions. "
+      f"{un['on_days_no_route_was_in_a_warning_window_for_their_type']:,} of them fall on days when no route was "
+      f"in a warning window for their violation type, so they cannot be warnings whatever route they were on; "
+      f"the other {un['on_days_some_route_was_in_a_warning_window_for_their_type']:,} cannot be placed.")
+    w("- **Fine (warnings removed)**: an issued record that is not a warning-window notice.")
     w("- **F1**: a vehicle's first fine in the file. Its calendar date is the date part of first_occurrence, which "
-      "the file gives in New York local time.")
+      "the file gives in New York local time. Without warnings, F1 is the first fine dated on or after its "
+      "programme's first-fine date, and a vehicle whose only notices were warnings is not in the base.")
     w("- **Repeat within 12 months**: another fine on a later calendar date, 1 to 365 days after F1's date. A second "
-      "fine on F1's own date does not count; a fine on day 366 does not count.")
+      "fine on F1's own date does not count; a fine on day 366 does not count. This answers \"of the vehicles "
+      "fined, how many were fined again within a year of their first fine?\"")
     w(f"- **Base**: vehicles whose F1 date is at least 365 days before {r['cut']}, i.e. F1 on or before "
       f"{r['base_f1_through']}, so every base vehicle's full year lies inside complete months (the right-censoring "
       "rule). Fines after the cut are not used anywhere in sections 1-5.")
+    w("- **Calendar-year count (NYC DOT's definition)**: vehicles fined in a calendar year, by their number of "
+      "fines in that same year: once, exactly twice, three or more. This answers \"of the vehicles fined in a year, "
+      "how many were fined exactly twice that year?\" (section 1c).")
     w("- **ABLE era**: F1 before 2024-06-20 (bus-lane cameras on 21 routes); **ACE era**: F1 from 2024-06-20.")
+    w("")
+    w("### After-freeze changes (2026-12-15, breaker round 2)")
+    w("")
+    w("Made after SPEC v1 was frozen and after these results were first published; none changes the headline "
+      "speed verdict, and the as-specified repeat count is unchanged.")
+    w("")
+    w(f"1. **Warning notices (finding 4).** The as-specified count treats every issued record as a fine, warning "
+      f"notices included. A record-level warning-window flag is added and every repeat measure is also given "
+      f"without warning-window records (`repeat_12m_no_warnings`): {pct(ovn['share_repeat_12m'])} against "
+      f"{pct(ov['share_repeat_12m'])}.")
+    w("2. **The 9% (finding 1).** Earlier versions set the 12-month share \"against the MTA's 9%\". They are "
+      "different measures. DOT's calendar-year measure is now computed (`fines_by_calendar_year`, section 1c) and "
+      "reproduces DOT's 2022 split; the 12-month share is no longer compared with the 9%.")
+    w("3. **Intervals (finding 11).** The Wilson intervals stay in `summary.json` but are binomial noise on a "
+      "census; the definitional variants (`repeat_12m.variants`, section 1b) are the uncertainty that matters.")
     w("")
     w("### Change from SPEC wording")
     w("")
@@ -1333,15 +1647,29 @@ def write_readme(S: dict) -> str:
     w("")
     w("## 1. Fined again within 12 months")
     w("")
-    w("| group | base vehicles | fined again within 12 months | 95% interval | fined again ever (to the cut) |")
-    w("|---|---:|---:|---:|---:|")
+    halves = [(g["ci95_hi"] - g["ci95_lo"]) / 2 for k in ("by_first_fine_type", "by_f1_year", "by_era")
+              for g in r[k] if g["ci95_hi"] is not None]
+    w(f"As specified (warning notices counted as fines) and without warning-window notices. The Wilson 95% "
+      f"intervals are in `summary.json` and `tables/repeat_12m.csv`; on this census they are "
+      f"+-{100 * (ov['ci95_hi'] - ov['ci95_lo']) / 2:.2f} points overall and at most "
+      f"+-{100 * max(halves, default=0):.1f} for any group, less than the definitional choices in section 1b move "
+      "the share.")
+    w("")
+    w("| group | base vehicles | fined again within 12 months | without warnings: base | without warnings: fined "
+      "again | fined again ever (to the cut) |")
+    w("|---|---:|---:|---:|---:|---:|")
     for key in ("by_first_fine_type", "by_f1_year", "by_era"):
+        nw_rows = {g["group"]: g for g in rn[key]}
         for g in r[key]:
+            n = nw_rows.get(g["group"], {})
             w(f"| {key.replace('by_', '').replace('_', ' ')}: {g['group']} | {g['n_base']:,} | "
-              f"{pct(g['share_repeat_12m'])} | {pct(g['ci95_lo'])} to {pct(g['ci95_hi'])} | "
+              f"{pct(g['share_repeat_12m'])} | {n.get('n_base', 0):,} | {pct(n.get('share_repeat_12m'))} | "
               f"{pct(g['share_repeat_ever'])} |")
-    w(f"| **all** | **{ov['n_base']:,}** | **{pct(ov['share_repeat_12m'])}** | {pct(ov['ci95_lo'])} to "
-      f"{pct(ov['ci95_hi'])} | {pct(ov['share_repeat_ever'])} |")
+    w(f"| **all** | **{ov['n_base']:,}** | **{pct(ov['share_repeat_12m'])}** | {ovn['n_base']:,} | "
+      f"{pct(ovn['share_repeat_12m'])} | {pct(ov['share_repeat_ever'])} |")
+    w("")
+    w("Without warnings: `tables/repeat_12m_no_warnings.csv` (SPEC-literal base: "
+      "`tables/repeat_12m_no_warnings_spec_literal_last_record.csv`).")
     w("")
     w(f"F1 year 2019 covers 7 October to 31 December only; F1 year {r['base_f1_through'][:4]} covers F1 up to "
       f"{r['base_f1_through']} (the base rule); by F1 month: `tables/repeat_12m_by_f1_month.csv`. By the route of "
@@ -1357,6 +1685,76 @@ def write_readme(S: dict) -> str:
       f"days of F1 (F1 included) is {pct(ov['share_3plus_fines_within_12m'])}; with 3 or more distinct fine dates, "
       f"{pct(ov['share_3plus_fine_days_within_12m'])}. Among all vehicles fined up to the cut, "
       f"{pct(S['repeat_ever']['all_fined_vehicles']['share'])} were fined again on a later day.")
+    w("")
+    w("### 1a. Warning notices in the count")
+    w("")
+    w(f"Up to the cut, {wc['issued_in_warning_windows']:,} of {wc['issued_records_through_cut']:,} issued records "
+      f"({pct(wsh['issued_records_in_warning_windows'])}) fall in a warning window "
+      f"({wc['issued_in_warning_windows_dated_before_implementation_date']:,} of them dated before the "
+      f"implementation date itself). The 2024 ACE-on-ABLE switch alone gives "
+      f"{wc['ace_on_able_june_2024_batch_dp_bs_2024_06_20_to_08_18']:,} double-parking and bus-stop records on the "
+      f"June-batch ABLE routes dated 2024-06-20 to 2024-08-18, before DOF's fine schedule took effect "
+      f"({wc['ace_on_able_dp_bs_before_their_ace_first_fine']:,} with the September-batch ABLE routes). For "
+      f"{wc['base_vehicles_whose_f1_is_a_warning']:,} of the {wc['base_vehicles']:,} base vehicles "
+      f"({pct(wsh['base_vehicles_whose_f1_is_a_warning'])}) the first \"fine\" is a warning "
+      + ", ".join(f"{g['group']}: {pct(g['share'])}" for g in ww["f1_is_warning_by_era"]) + ".")
+    w("")
+    w("| year | issued records | in a warning window | share |")
+    w("|---|---:|---:|---:|")
+    for y in ww["by_year"]:
+        w(f"| {y['year']} | {y['issued']:,} | {y['in_warning_window']:,} | {pct(y['share_in_warning_window'])} |")
+    w("")
+    w("| programme covering the record | issued records | in a warning window |")
+    w("|---|---:|---:|")
+    for p in ww["by_programme"]:
+        w(f"| {p['programme']} | {p['issued']:,} | {p['in_warning_window']:,} |")
+    w("")
+    w("By route label and programme: `tables/warning_window_by_route_label.csv`; by year: "
+      "`tables/warning_window_by_year.csv`.")
+    w("")
+    w("### 1b. How much the definition moves the 12-month share")
+    w("")
+    w("| variant | fined again within 12 months | base vehicles | note |")
+    w("|---|---:|---:|---|")
+    for v in r["variants"]:
+        w(f"| {v['label']} (`{v['name']}`) | {pct(v['share'])} | {v['n_base']:,} | {v.get('note') or ''} |")
+    w("")
+    same_q = [v["share"] for v in r["variants"] if v["name"] not in NARROWER_VARIANTS]
+    w(f"The first {len(same_q)} answer the same question with different handling of warnings, the base and the "
+      f"day boundary: they span {pct(min(same_q))} to {pct(max(same_q))}. The last {len(NARROWER_VARIANTS)} ask a "
+      "narrower question (the same kind of offence, the same route). `tables/repeat_12m_variants.csv`.")
+    w("")
+    w("### 1c. Vehicles fined in a calendar year, by fines that year (NYC DOT's definition)")
+    w("")
+    w("| year | vehicles fined | once | exactly 2 | 3 or more | 2 or more | without warnings: vehicles | once | "
+      "exactly 2 | 3 or more | DOT reported (once / 2 / 3+) |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for c in S["fines_by_calendar_year"]:
+        dot = c.get("dot_reported")
+        dtxt = (f"{pct(dot['share_1'], 0)} / {pct(dot['share_2'], 0)} / {pct(dot['share_3plus'], 0)}"
+                if dot else "")
+        lab = str(c["year"]) + ("" if c["complete_year"] else f" ({c['period']})")
+        w(f"| {lab} | {c['n_vehicles']:,} | {pct(c['share_1'])} | {pct(c['share_2'])} | {pct(c['share_3plus'])} | "
+          f"{pct(c['share_2plus'])} | {int(c.get('n_vehicles_no_warnings') or 0):,} | "
+          f"{pct(c.get('share_1_no_warnings'))} | {pct(c.get('share_2_no_warnings'))} | "
+          f"{pct(c.get('share_3plus_no_warnings'))} | {dtxt} |")
+    w("")
+    dot_txt = []
+    for c in S["fines_by_calendar_year"]:
+        if c.get("dot_reported"):
+            a, b = dot_gap(c), dot_gap(c, "_no_warnings")
+            dot_txt.append(f"{c['year']}: largest gap to DOT's rounded split {a:.1f} points as specified, {b:.1f} "
+                           "without warnings")
+    full = [c for c in S["fines_by_calendar_year"] if c["complete_year"]]
+    s2 = [c["share_2"] for c in full]
+    s2p = [c["share_2plus"] for c in full]
+    w("Against DOT's published split (" + "; ".join(dot_txt) + "). DOT's report covers its bus-lane camera "
+      "tickets and, per `docs/PRIOR-ART.md` item 4, may include fixed cameras; this file has bus-mounted cameras "
+      "only. An MTA statement also gives 9% for vehicles with \"more than one\" violation, window not given; in "
+      f"whole calendar years the share with 2 or more fines here is {pct(min(s2p))} to {pct(max(s2p))}. "
+      f"Across whole years the share fined exactly twice runs from {pct(min(s2))} to {pct(max(s2))}, rising as "
+      "cameras spread to about 100 routes and add double parking and bus stops. Part-years are marked with their "
+      "dates. `tables/fines_by_calendar_year.csv`.")
     w("")
     w(f"## 2. Fines per vehicle (all vehicles fined up to {S['fines_per_vehicle']['through']})")
     w("")
@@ -1460,8 +1858,13 @@ def write_readme(S: dict) -> str:
     w(f"- **Right-censoring** is handled by the 365-day base rule, with the file cut at {r['cut']} because the "
       "newest months are not yet processed (see \"Change from SPEC wording\").")
     w("- **Left edge.** The file starts 2019-10-07, the first ABLE day, so F1 is the first camera fine on record.")
-    w("- **The MTA's 9%** is quoted in BRIEF.md from search summaries; its source, definition (window, base, "
-      "whether same-day fines count) and date were not seen by this project. It was not verified at source.")
+    w("- **The 9%.** NYC DOT's 2024 report (opened, `docs/PRIOR-ART.md`) defines its 9% as the share of vehicles "
+      "ticketed in calendar 2022 that got exactly two tickets that year; section 1c reproduces it. The MTA's own 9% "
+      "(\"more than one\") was not seen at source and its window is unknown. Neither is comparable with the "
+      "12-month share.")
+    w("- **Warning notices** cannot be read from the file; they are dated by the 60-day rule, which outside sources "
+      "confirm for 14 batches and which the other batches inherit (SPEC.md \"Changes after freeze\" item 3). A "
+      "warning period that ran longer or shorter on some route would move records between the two versions.")
     return "\n".join(L) + "\n"
 
 

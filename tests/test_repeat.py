@@ -350,16 +350,46 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     monkeypatch.setattr(R, "COMPACT", cache / "compact.parquet")
     monkeypatch.setattr(R, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(R, "ROOT", tmp_path)  # no speeds file here: item 6 is skipped and says so
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "treatment.csv").write_text(FIXTURE_TREATMENT)
     S = R.compute_all()
     assert S["data"]["cut"] == "2025-12-31"
     ov = S["repeat_12m"]["overall"]
     assert (ov["n_base"], ov["n_repeat_12m"]) == (10, 5)
     assert S["repeat_12m"]["spec_literal"]["overall"]["n_base"] == 10
     assert S["per_1000_bus_miles"]["computed"] is False
+    # Warning windows in the fixture: V07's double-parking (2024-07-01) and bus-stop (2024-07-20) fines on B44+
+    # and V12... no: V13's bus-stop fine on M15+ (2024-08-01) are ACE-on-ABLE notices before 2024-08-19. V07 and
+    # V13 have no other fine, so they leave the base; nobody else changes. Base 8, repeats 4 (V03, V09, V10, V12).
+    ww = S["warning_window"]
+    assert ww["counts"]["issued_in_warning_windows"] == 3
+    assert ww["counts"]["issued_records_through_cut"] == 25
+    assert ww["counts"]["base_vehicles_whose_f1_is_a_warning"] == 2
+    nw = S["repeat_12m_no_warnings"]["overall"]
+    assert (nw["n_base"], nw["n_repeat_12m"]) == (8, 4)
+    names = [v["name"] for v in S["repeat_12m"]["variants"]]
+    assert names[:5] == ["as_specified", "warnings_removed", "spec_literal_base", "same_day_counted",
+                         "next_day_dropped"]
+    var = {v["name"]: v for v in S["repeat_12m"]["variants"]}
+    assert (var["as_specified"]["share"], var["as_specified"]["n_base"]) == (pytest.approx(0.5), 10)
+    assert (var["warnings_removed"]["share"], var["warnings_removed"]["n_base"]) == (pytest.approx(0.5), 8)
+    assert var["same_day_counted"]["share"] == pytest.approx(0.6)  # + V02
+    assert var["next_day_dropped"]["share"] == pytest.approx(0.4)  # V09's only repeat is the next day
+    # V07: F1 a warning (2024-07-01), its only later notice a warning too: not a fine after notice
+    assert var["first_notice_then_fine"]["share"] == pytest.approx(0.4)
     saved = json.loads((tmp_path / "results" / "summary.json").read_text())
     assert saved["repeat_12m"]["overall"]["share_repeat_12m"] == pytest.approx(0.5)
+    # keys the page reads
+    assert saved["fines_per_vehicle"]["whole_file"]["share_of_vehicles_with_2plus"] == pytest.approx(8 / 12)
+    assert saved["repeat_12m"]["last_record_date"] == "2025-12-31"
+    for key in ("mta_figure", "definition", "base_f1_through", "by_era", "by_first_fine_type", "by_f1_year"):
+        assert key in saved["repeat_12m"] and key in saved["repeat_12m_no_warnings"]
+    cy = {c["year"]: c for c in saved["fines_by_calendar_year"]}
+    assert cy[2022]["dot_reported"] == {"share_1": 0.86, "share_2": 0.09, "share_3plus": 0.05}
+    assert cy[2024]["dot_reported"] is None
     readme = (tmp_path / "results" / "README.md").read_text()
     assert "**50.0%**" in readme and "Change from SPEC wording" in readme
+    assert "against the MTA" not in readme and "After-freeze changes" in readme
 
 
 def test_cut_off_transfer_is_retried(sandbox, monkeypatch):

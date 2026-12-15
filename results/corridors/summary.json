@@ -74,7 +74,7 @@
      "n_e": 9
     }
    },
-   "seconds": 0.7
+   "seconds": 0.6
   },
   "AB_R13a_no_fixed_camera_controls": {
    "n_events": 24,
@@ -126,7 +126,7 @@
      "n_e": 9
     }
    },
-   "seconds": 0.5
+   "seconds": 0.1
   },
   "AB_R13a_name_only": {
    "n_events": 24,
@@ -178,7 +178,59 @@
      "n_e": 9
     }
    },
-   "seconds": 0.5
+   "seconds": 0.1
+  },
+  "AB_R13a_hand_corrected": {
+   "n_events": 24,
+   "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
+   "summaries_logpoints": {
+    "post": {
+     "est": -6.728748578588935e-06,
+     "lo": -0.008751795507809936,
+     "hi": 0.011003076599194042,
+     "se": 0.005082135799042966,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.002654622626293371,
+     "lo": -0.012387914646757075,
+     "hi": 0.006454130576116445,
+     "se": 0.004781949868340342,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.002464631790692064,
+     "lo": -0.02099981258995692,
+     "hi": 0.013919257041715353,
+     "se": 0.00891051377515743,
+     "n_e": 9
+    }
+   },
+   "summaries_pct": {
+    "post": {
+     "est": -0.0,
+     "lo": -0.87,
+     "hi": 1.11,
+     "se": 0.005082135799042966,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.27,
+     "lo": -1.23,
+     "hi": 0.65,
+     "se": 0.004781949868340342,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.25,
+     "lo": -2.08,
+     "hi": 1.4,
+     "se": 0.00891051377515743,
+     "n_e": 9
+    }
+   },
+   "seconds": 0.1
   },
   "AB_R13b_no_new_lane_controls": {
    "n_events": 24,
@@ -230,7 +282,7 @@
      "n_e": 8
     }
    },
-   "seconds": 0.3
+   "seconds": 0.1
   },
   "AB_R13c_neither": {
    "n_events": 24,
@@ -282,7 +334,59 @@
      "n_e": 8
     }
    },
-   "seconds": 0.4
+   "seconds": 0.1
+  },
+  "AB_R13c_hand_corrected": {
+   "n_events": 24,
+   "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
+   "summaries_logpoints": {
+    "post": {
+     "est": 0.0014869776740836984,
+     "lo": -0.0077845801520831795,
+     "hi": 0.012944776152519164,
+     "se": 0.005391950992615024,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.0037250974413515583,
+     "lo": -0.014003415739057093,
+     "hi": 0.006141511452694694,
+     "se": 0.005158290242344527,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.006604089036187338,
+     "lo": -0.030775005101448993,
+     "hi": 0.013759236411708153,
+     "se": 0.011138361841879293,
+     "n_e": 8
+    }
+   },
+   "summaries_pct": {
+    "post": {
+     "est": 0.15,
+     "lo": -0.78,
+     "hi": 1.3,
+     "se": 0.005391950992615024,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.37,
+     "lo": -1.39,
+     "hi": 0.62,
+     "se": 0.005158290242344527,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.66,
+     "lo": -3.03,
+     "hi": 1.39,
+     "se": 0.011138361841879293,
+     "n_e": 8
+    }
+   },
+   "seconds": 0.1
   },
   "AB_R13d_lane_change_near_first_fine": {
    "n_events": 5,
@@ -1697,8 +1801,75 @@
    ]
   }
  ],
+ "flags": {
+  "local_routes": 280,
+  "waiting_routes": 79,
+  "waiting_fixed_camera_corridor": 42,
+  "waiting_fixed_camera_corridor_name_only": 29,
+  "waiting_lane_opened_or_changed_2018_on": 42,
+  "waiting_either": 53,
+  "local_fixed_camera_corridor": 107,
+  "local_with_dot_lanes": 149
+ },
+ "matching_errors": {
+  "hand_check": {
+   "random": {
+    "n": 15,
+    "verdicts": {
+     "correct": 15
+    },
+    "error_rate_wrong": 0.0,
+    "error_rate_if_unsure_wrong": 0.0,
+    "wrong": [],
+    "unsure": []
+   },
+   "waiting_flag_setting": {
+    "n": 85,
+    "verdicts": {
+     "correct": 78,
+     "unsure": 5,
+     "wrong": 2
+    },
+    "error_rate_wrong": 0.024,
+    "error_rate_if_unsure_wrong": 0.082,
+    "wrong": [
+     "B103 FULTON ST",
+     "B41 FULTON ST"
+    ],
+    "unsure": [
+     "B38 FULTON ST",
+     "B62 JAY ST",
+     "BX36 WHITE PLAINS RD",
+     "M86+ 5 AV",
+     "Q43 JAMAICA AV"
+    ]
+   }
+  },
+  "sbs_label_check_rules_N_G_only": {
+   "routes": 17,
+   "labelled_streets": 47,
+   "labelled_streets_found": 20,
+   "lane_recall_median": 0.571,
+   "share_matched_labelled_median": 0.9915
+  },
+  "dot_streets_without_a_timepoint_key": 16,
+  "dot_streets": 128
+ },
+ "parameters": {
+  "N_TOUCH_M": 150.0,
+  "G_PERP_M": 120.0,
+  "G_PERP_MAX_M": 600.0,
+  "G_ANGLE_DEG": 30.0,
+  "G_BIN_M": 25.0,
+  "G_MIN_SHARE": 0.2,
+  "G_MIN_M": 300.0,
+  "G_MIN_LONG_M": 500.0,
+  "G_MAX_SINUOSITY": 1.25,
+  "LANE_CHANGE_FROM": 2018
+ },
  "R13": {
-  "note": "R13 is new, added after the SPEC v1 freeze; reported robustness, not used to choose. Verdict set AB, primary outcome and estimator, controls not-yet-treated same-borough waiting routes.",
+  "note": "R13 is new, added after the SPEC v1 freeze; reported robustness, not used to choose. Verdict set AB, primary outcome and estimator; controls are not-yet-treated same-borough waiting routes. Percent = 100*(exp(x)-1); class from the SPEC section 9 interval rule only (pre-period and placebos not applied). All numbers seen on the data.",
+  "waiting_routes": 79,
   "waiting_routes_without_segments": [],
   "waiting_by_borough_primary": {
    "Manhattan": 17,
@@ -1789,6 +1960,55 @@
     "Queens": 7,
     "Staten Island": 2
    },
+   "waiting_kept": {
+    "Manhattan": [
+     "M100",
+     "M116",
+     "M31",
+     "M57",
+     "M7",
+     "M79+",
+     "M96"
+    ],
+    "Bronx": [
+     "BX11",
+     "BX15",
+     "BX17",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX28",
+     "BX3",
+     "BX35",
+     "BX38",
+     "BX5",
+     "BX7"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B11",
+     "B12",
+     "B15",
+     "B60",
+     "B63",
+     "B68",
+     "B8",
+     "B9"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q63",
+     "Q65",
+     "Q66",
+     "Q69",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
+   },
    "events_losing_post_cells": {},
    "boroughs_below_min_controls": {
     "Staten Island": 2
@@ -1847,6 +2067,189 @@
     "Brooklyn": 13,
     "Queens": 10,
     "Staten Island": 2
+   },
+   "waiting_kept": {
+    "Manhattan": [
+     "M116",
+     "M31",
+     "M57",
+     "M60+",
+     "M7",
+     "M79+",
+     "M86+",
+     "M96"
+    ],
+    "Bronx": [
+     "BX11",
+     "BX12+",
+     "BX15",
+     "BX17",
+     "BX19",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX28",
+     "BX3",
+     "BX35",
+     "BX36",
+     "BX38",
+     "BX41+",
+     "BX5",
+     "BX6+",
+     "BX7"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B11",
+     "B12",
+     "B15",
+     "B38",
+     "B41",
+     "B60",
+     "B62",
+     "B63",
+     "B68",
+     "B8",
+     "B82+",
+     "B9"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q25",
+     "Q53+",
+     "Q63",
+     "Q65",
+     "Q66",
+     "Q69",
+     "Q8",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
+   },
+   "events_losing_post_cells": {},
+   "boroughs_below_min_controls": {
+    "Staten Island": 2
+   }
+  },
+  "AB_R13a_hand_corrected": {
+   "post_pct": {
+    "est": -0.0,
+    "lo": -0.87,
+    "hi": 1.11
+   },
+   "pre_pct": {
+    "est": -0.27,
+    "lo": -1.23,
+    "hi": 0.65
+   },
+   "class": "no",
+   "n_events": 24,
+   "n_treated_routes_with_post_estimates": 23,
+   "rule": "R13a; hand-check corrections: ['B103 FULTON ST', 'B41 FULTON ST'] removed",
+   "n_waiting_dropped": 40,
+   "dropped": [
+    "B25",
+    "B26",
+    "B35",
+    "B38",
+    "B42",
+    "B44+",
+    "B46+",
+    "B6",
+    "B62",
+    "B82+",
+    "BX12+",
+    "BX19",
+    "BX22",
+    "BX36",
+    "BX41+",
+    "BX6+",
+    "BX9",
+    "M101",
+    "M14+",
+    "M15+",
+    "M2",
+    "M23+",
+    "M34+",
+    "M4",
+    "M42",
+    "M60+",
+    "M86+",
+    "Q17",
+    "Q25",
+    "Q27",
+    "Q43",
+    "Q44+",
+    "Q5",
+    "Q53+",
+    "Q54",
+    "Q58",
+    "Q6",
+    "Q60",
+    "Q8",
+    "S79+"
+   ],
+   "waiting_by_borough": {
+    "Manhattan": 7,
+    "Bronx": 12,
+    "Brooklyn": 11,
+    "Queens": 7,
+    "Staten Island": 2
+   },
+   "waiting_kept": {
+    "Manhattan": [
+     "M100",
+     "M116",
+     "M31",
+     "M57",
+     "M7",
+     "M79+",
+     "M96"
+    ],
+    "Bronx": [
+     "BX11",
+     "BX15",
+     "BX17",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX28",
+     "BX3",
+     "BX35",
+     "BX38",
+     "BX5",
+     "BX7"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B103",
+     "B11",
+     "B12",
+     "B15",
+     "B41",
+     "B60",
+     "B63",
+     "B68",
+     "B8",
+     "B9"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q63",
+     "Q65",
+     "Q66",
+     "Q69",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
    },
    "events_losing_post_cells": {},
    "boroughs_below_min_controls": {
@@ -1919,6 +2322,55 @@
     "Brooklyn": 12,
     "Queens": 4,
     "Staten Island": 2
+   },
+   "waiting_kept": {
+    "Manhattan": [
+     "M100",
+     "M116",
+     "M23+",
+     "M31",
+     "M34+",
+     "M57",
+     "M60+",
+     "M7",
+     "M79+",
+     "M86+"
+    ],
+    "Bronx": [
+     "BX15",
+     "BX17",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX22",
+     "BX6+",
+     "BX7",
+     "BX9"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B103",
+     "B11",
+     "B12",
+     "B15",
+     "B38",
+     "B42",
+     "B44+",
+     "B60",
+     "B63",
+     "B68",
+     "B8"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q65",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
    },
    "events_losing_post_cells": {
     "Q53+|ACE": [
@@ -2016,6 +2468,178 @@
     "Queens": 4,
     "Staten Island": 2
    },
+   "waiting_kept": {
+    "Manhattan": [
+     "M100",
+     "M116",
+     "M31",
+     "M57",
+     "M7",
+     "M79+"
+    ],
+    "Bronx": [
+     "BX15",
+     "BX17",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX7"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B11",
+     "B12",
+     "B15",
+     "B60",
+     "B63",
+     "B68",
+     "B8"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q65",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
+   },
+   "events_losing_post_cells": {
+    "Q53+|ACE": [
+     7,
+     2
+    ],
+    "Q5|ACE": [
+     7,
+     2
+    ],
+    "Q69|ACE": [
+     7,
+     2
+    ]
+   },
+   "boroughs_below_min_controls": {
+    "Staten Island": 2
+   }
+  },
+  "AB_R13c_hand_corrected": {
+   "post_pct": {
+    "est": 0.15,
+    "lo": -0.78,
+    "hi": 1.3
+   },
+   "pre_pct": {
+    "est": -0.37,
+    "lo": -1.39,
+    "hi": 0.62
+   },
+   "class": "no",
+   "n_events": 24,
+   "n_treated_routes_with_post_estimates": 23,
+   "rule": "R13c; hand-check corrections: ['B103 FULTON ST', 'B41 FULTON ST'] removed",
+   "n_waiting_dropped": 52,
+   "dropped": [
+    "B25",
+    "B26",
+    "B35",
+    "B38",
+    "B41",
+    "B42",
+    "B44+",
+    "B46+",
+    "B6",
+    "B62",
+    "B82+",
+    "B9",
+    "BX11",
+    "BX12+",
+    "BX19",
+    "BX22",
+    "BX28",
+    "BX3",
+    "BX35",
+    "BX36",
+    "BX38",
+    "BX41+",
+    "BX5",
+    "BX6+",
+    "BX9",
+    "M101",
+    "M14+",
+    "M15+",
+    "M2",
+    "M23+",
+    "M34+",
+    "M4",
+    "M42",
+    "M60+",
+    "M86+",
+    "M96",
+    "Q17",
+    "Q25",
+    "Q27",
+    "Q43",
+    "Q44+",
+    "Q5",
+    "Q53+",
+    "Q54",
+    "Q58",
+    "Q6",
+    "Q60",
+    "Q63",
+    "Q66",
+    "Q69",
+    "Q8",
+    "S79+"
+   ],
+   "waiting_by_borough": {
+    "Manhattan": 6,
+    "Bronx": 6,
+    "Brooklyn": 9,
+    "Queens": 4,
+    "Staten Island": 2
+   },
+   "waiting_kept": {
+    "Manhattan": [
+     "M100",
+     "M116",
+     "M31",
+     "M57",
+     "M7",
+     "M79+"
+    ],
+    "Bronx": [
+     "BX15",
+     "BX17",
+     "BX2",
+     "BX20",
+     "BX21",
+     "BX7"
+    ],
+    "Brooklyn": [
+     "B1",
+     "B103",
+     "B11",
+     "B12",
+     "B15",
+     "B60",
+     "B63",
+     "B68",
+     "B8"
+    ],
+    "Queens": [
+     "Q10",
+     "Q101",
+     "Q65",
+     "Q80"
+    ],
+    "Staten Island": [
+     "S46",
+     "S61"
+    ]
+   },
    "events_losing_post_cells": {
     "Q53+|ACE": [
      7,
@@ -2049,13 +2673,28 @@
    "n_events": 5,
    "n_treated_routes_with_post_estimates": 5,
    "rule": "treated routes whose matched lanes opened/changed in the first-fine year or the year before",
-   "routes": [
-    "B41",
-    "BX28",
-    "BX35",
-    "BX38",
-    "M101"
-   ]
+   "routes": {
+    "B41": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "1984;1988;2010;2011;2023;2024;2025"
+    },
+    "BX28": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2023"
+    },
+    "BX35": {
+     "first_fine_month": "2023-06-01",
+     "bus_lane_years": "2020;2023"
+    },
+    "BX38": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2023"
+    },
+    "M101": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "1982;1990;2001;2011;2014;2015;2019;2022;2023;2025"
+    }
+   }
   },
   "AB_R13d_rest": {
    "post_pct": {
@@ -2072,27 +2711,84 @@
    "n_events": 19,
    "n_treated_routes_with_post_estimates": 18,
    "rule": "the other verdict-set routes",
-   "routes": [
-    "B25",
-    "B26",
-    "B35",
-    "B42",
-    "B62",
-    "B82+",
-    "BX19",
-    "BX36",
-    "BX41+",
-    "BX6+",
-    "M60+",
-    "M79+",
-    "Q43",
-    "Q5",
-    "Q53+",
-    "Q54",
-    "Q58",
-    "Q69",
-    "S46"
-   ]
+   "routes": {
+    "B25": {
+     "first_fine_month": "2023-02-01",
+     "bus_lane_years": "1984;2004;2018"
+    },
+    "B26": {
+     "first_fine_month": "2023-11-01",
+     "bus_lane_years": "1984;2004;2018"
+    },
+    "B35": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2019"
+    },
+    "B42": {
+     "first_fine_month": "2023-02-01",
+     "bus_lane_years": "2010"
+    },
+    "B62": {
+     "first_fine_month": "2023-02-01",
+     "bus_lane_years": "2020"
+    },
+    "B82+": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2010;2018"
+    },
+    "BX19": {
+     "first_fine_month": "2023-01-01",
+     "bus_lane_years": "2020"
+    },
+    "BX36": {
+     "first_fine_month": "2023-08-01",
+     "bus_lane_years": "2011;2021"
+    },
+    "BX41+": {
+     "first_fine_month": "2023-01-01",
+     "bus_lane_years": "2013;2019"
+    },
+    "BX6+": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2017"
+    },
+    "M60+": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2014;2015"
+    },
+    "M79+": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2017"
+    },
+    "Q43": {
+     "first_fine_month": "2023-01-01",
+     "bus_lane_years": "1969;1993;2011;2021;2025"
+    },
+    "Q5": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2020"
+    },
+    "Q53+": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2015;2016;2017;2019"
+    },
+    "Q54": {
+     "first_fine_month": "2024-01-01",
+     "bus_lane_years": "1993;2011;2021"
+    },
+    "Q58": {
+     "first_fine_month": "2023-09-01",
+     "bus_lane_years": "2019"
+    },
+    "Q69": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "2022"
+    },
+    "S46": {
+     "first_fine_month": "2024-11-01",
+     "bus_lane_years": "1963"
+    }
+   }
   }
  }
 }

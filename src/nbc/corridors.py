@@ -67,6 +67,119 @@ G_MIN_LONG_M = 500.0  # ... or at least this many metres whatever the share (lon
 G_MAX_SINUOSITY = 1.25  # rule G is not applied when road distance / chord length exceeds this (chord says nothing)
 MILE = 1609.344
 LANE_CHANGE_FROM = 2018  # R13b: lanes opened or changed in this year or later
+
+# Hand check, 2026-12-15, made after the matching rule was fixed: (route, street) -> (verdict, note). Judged from the
+# timepoint names, the matched lanes' positions, DOT's own SBS labels and knowledge of the routes, not from route maps
+# (mta.info is off limits), so "correct" means "consistent with everything at hand". Two parts are checked: a random
+# draw of HAND_RANDOM_N route-street matches (seed HAND_RANDOM_SEED) and every match that sets a flag for a waiting
+# route. A match not listed here is written as "not checked".
+HAND_RANDOM_SEED = 20261215
+HAND_RANDOM_N = 15
+_C = "correct"
+HAND_CHECK = {
+    # random draw
+    ("Q52+", "WOODHAVEN BLVD"): (_C, "Woodhaven SBS corridor; DOT labels the lanes Q52"),
+    ("B2", "FLATBUSH AV"): (_C, "both timepoints on Flatbush Av (Av S to Av U, toward Kings Plaza)"),
+    ("Q2", "HILLSIDE AV"): (_C, "every timepoint pair on Hillside Av"),
+    ("Q53+", "WOODHAVEN BLVD"): (_C, "Woodhaven SBS corridor"),
+    ("Q114", "ARCHER AV"): (_C, "both timepoints on Archer Av (Guy R Brewer Blvd to 160 St)"),
+    ("BX36", "181 ST"): (_C, "Washington Bridge and W 181 St to the GWB terminal; DATES.md lists BX36 for the busway"),
+    ("Q20", "MAIN ST"): (_C, "every timepoint pair on Main St"),
+    ("S48", "VICTORY BLVD"): (_C, "Forest Av/Victory Blvd to St George runs down Victory Blvd; lanes near St George"),
+    ("M106", "5 AV"): (_C, "5 Av/E 106 St to 5 Av/98 St"),
+    ("M15+", "2 AV"): (_C, "southbound on 2nd Ave"),
+    ("Q17", "MAIN ST"): (_C, "a few blocks of Main St in Flushing; but the touched lanes run ~1.3 km further south "
+                             "than the Q17 does before it turns onto Kissena Blvd (extent overstated)"),
+    ("BX3", "UNIVERSITY AV"): (_C, "every timepoint pair on University Av"),
+    ("S79+", "HYLAN BLVD"): (_C, "Hylan SBS corridor"),
+    ("M5", "6 AV"): (_C, "northbound on 6th Ave in Midtown"),
+    ("Q77", "HILLSIDE AV"): (_C, "timepoints on Hillside Av"),
+    # every flag-setting match of a waiting route (those above are not repeated)
+    ("B103", "FULTON ST"): ("wrong", "G rule; B103 reaches Cadman Plaza by Livingston St/Boerum Pl, not the Fulton "
+                                     "Mall one block north (the only fixed-camera street of B103)"),
+    ("B25", "FULTON ST"): (_C, "Fulton St route"),
+    ("B26", "FULTON ST"): (_C, "Fulton St route"),
+    ("B35", "CHURCH AV"): (_C, "Church Av route"),
+    ("B38", "FULTON ST"): ("unsure", "G rule; downtown loop may use the Fulton Mall or Livingston St"),
+    ("B41", "FLATBUSH AV"): (_C, "Flatbush Av route"),
+    ("B41", "FULTON ST"): ("wrong", "G rule; B41 enters Downtown Brooklyn on Livingston St, not the Fulton Mall one "
+                                    "block north (B41's only fixed-camera street)"),
+    ("B41", "LIVINGSTON ST"): (_C, "Livingston St into Downtown Brooklyn"),
+    ("B42", "ROCKAWAY PKWY"): (_C, "Rockaway Pkwy shuttle"),
+    ("B44+", "BEDFORD AV"): (_C, "southbound on Bedford Av; DOT labels B44"),
+    ("B44+", "NOSTRAND AV"): (_C, "Nostrand Av SBS"),
+    ("B44+", "ROGERS AV"): (_C, "southbound on Rogers Av; DOT labels B44"),
+    ("B46+", "UTICA AV"): (_C, "Utica Av SBS"),
+    ("B6", "GLENWOOD RD"): (_C, "both timepoints on Glenwood Rd"),
+    ("B62", "JAY ST"): ("unsure", "G rule, York St to Smith/Livingston St; Jay St busway plausible, not confirmed"),
+    ("B82+", "KINGS HWY"): (_C, "Kings Hwy SBS; DOT labels B82"),
+    ("B82+", "PENNSYLVANIA AV"): (_C, "DOT labels B82"),
+    ("B82+", "ROCKAWAY PKWY"): (_C, "DOT labels B82"),
+    ("B9", "FLATBUSH AV"): (_C, "Flatbush Av/Av P to Kings Plaza"),
+    ("BX11", "WASHINGTON BR"): (_C, "crosses the Washington Bridge to the GWB terminal"),
+    ("BX12+", "207 ST"): (_C, "Inwood terminal on W 207 St; DOT labels BX12"),
+    ("BX12+", "FORDHAM RD"): (_C, "Fordham Rd SBS; DOT labels BX12"),
+    ("BX12+", "PELHAM PKWY"): (_C, "Bx12 SBS continues on Pelham Pkwy (2023 lanes, not labelled by DOT)"),
+    ("BX19", "149 ST"): (_C, "145 St Bridge to E 149 St"),
+    ("BX22", "FORDHAM RD"): (_C, "Pelham Pkwy to Fordham Rd at 3 Av"),
+    ("BX28", "GUN HILL RD"): (_C, "Gun Hill Rd route"),
+    ("BX3", "UNIVERSITY AV"): (_C, "University Av route"),
+    ("BX35", "EDWARD L GRANT HWY"): (_C, "167 St/Edward L Grant Hwy route"),
+    ("BX35", "WASHINGTON BR"): (_C, "crosses the Washington Bridge"),
+    ("BX36", "WHITE PLAINS RD"): ("unsure", "G rule near Westchester Av; plausible, not confirmed"),
+    ("BX38", "GUN HILL RD"): (_C, "Gun Hill Rd route"),
+    ("BX41+", "WEBSTER AV"): (_C, "Webster Av SBS"),
+    ("BX5", "STORY AV"): (_C, "Story Av route"),
+    ("BX6+", "161 ST"): (_C, "161 St SBS; DOT labels BX6"),
+    ("BX6+", "163 ST"): (_C, "DOT labels BX6"),
+    ("BX9", "FORDHAM RD"): (_C, "Southern Blvd to Fordham Rd"),
+    ("M101", "125 ST"): (_C, "125 St crosstown leg"),
+    ("M101", "3 AV"): (_C, "3rd Ave"),
+    ("M101", "LEXINGTON AV"): (_C, "Lexington Ave"),
+    ("M14+", "14 ST"): (_C, "14th St"),
+    ("M14+", "ALLEN ST"): (_C, "DOT labels these lanes M14 (not checked further)"),
+    ("M15+", "1 AV"): (_C, "northbound on 1st Ave"),
+    ("M15+", "ALLEN ST"): (_C, "Allen St south of Houston St"),
+    ("M2", "5 AV"): (_C, "southbound 5th Ave"),
+    ("M2", "MADISON AV"): (_C, "northbound Madison Ave"),
+    ("M23+", "23 ST"): (_C, "23rd St SBS"),
+    ("M34+", "34 ST"): (_C, "34th St SBS"),
+    ("M4", "5 AV"): (_C, "southbound 5th Ave"),
+    ("M4", "MADISON AV"): (_C, "northbound Madison Ave"),
+    ("M42", "42 ST"): (_C, "42nd St crosstown"),
+    ("M60+", "125 ST"): (_C, "125th St; DOT labels M60 (rule L)"),
+    ("M86+", "5 AV"): ("unsure", "DOT labels a 5th Ave lane M86, but the M86 crosses 5th Ave rather than running on it"),
+    ("M86+", "86 ST"): (_C, "86th St SBS"),
+    ("M96", "96 ST"): (_C, "96th St crosstown"),
+    ("Q17", "HILLSIDE AV"): (_C, "both timepoints on Hillside Av"),
+    ("Q25", "MAIN ST"): (_C, "Kissena Blvd into Main St in Flushing; extent overstated like Q17"),
+    ("Q27", "MAIN ST"): (_C, "both timepoints on Main St"),
+    ("Q43", "HILLSIDE AV"): (_C, "Hillside Av route"),
+    ("Q43", "JAMAICA AV"): ("unsure", "G rule near Jamaica Center; Archer Av or Jamaica Av"),
+    ("Q44+", "ARCHER AV"): (_C, "DOT labels Q44"),
+    ("Q44+", "HILLSIDE AV"): (_C, "DOT labels Q44"),
+    ("Q44+", "JAMAICA AV"): (_C, "DOT labels Q44"),
+    ("Q44+", "MAIN ST"): (_C, "Main St SBS and busway"),
+    ("Q44+", "SUTPHIN BLVD"): (_C, "DOT labels Q44"),
+    ("Q5", "MERRICK BLVD"): (_C, "Merrick Blvd route"),
+    ("Q53+", "BROADWAY"): (_C, "Broadway to Woodside"),
+    ("Q53+", "CONNECTOR"): (_C, "DOT labels Q53"),
+    ("Q53+", "CROSS BAY BLVD"): (_C, "Cross Bay Blvd to the Rockaways"),
+    ("Q53+", "HOFFMAN DR"): (_C, "DOT labels Q53"),
+    ("Q53+", "QUEENS BLVD"): (_C, "DOT labels Q53"),
+    ("Q53+", "ROCKAWAY BEACH BLVD"): (_C, "DOT labels Q53"),
+    ("Q53+", "WOODHAVEN BLVD"): (_C, "Woodhaven SBS corridor"),
+    ("Q54", "JAMAICA AV"): (_C, "Jamaica Av route"),
+    ("Q58", "FRESH POND RD"): (_C, "Fresh Pond Rd"),
+    ("Q6", "JAMAICA AV"): (_C, "Jamaica Center; DATES.md lists Q6 for the Jamaica Av busway"),
+    ("Q6", "SUTPHIN BLVD"): (_C, "Sutphin Blvd route"),
+    ("Q60", "QUEENS BLVD"): (_C, "Queens Blvd route"),
+    ("Q63", "NORTHERN BLVD"): (_C, "both timepoints on Northern Blvd"),
+    ("Q66", "NORTHERN BLVD"): (_C, "Northern Blvd route"),
+    ("Q69", "21 ST"): (_C, "21st St route (DATES.md: 21st St lanes for Q69)"),
+    ("Q8", "JAMAICA AV"): (_C, "Jamaica Center; DATES.md lists Q8 for the Jamaica Av busway"),
+}
+HAND_WRONG = {k for k, v in HAND_CHECK.items() if v[0] == "wrong"}
 FEET = 0.3048
 
 BOROUGHS = ("Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island")
@@ -647,7 +760,63 @@ def post_cells(res, post=(0, 11)) -> pd.DataFrame:
                                      median_controls_post=("n_controls", "median")).reset_index()
 
 
-def robustness(flags: pd.DataFrame) -> dict:
+def _true(series: pd.Series) -> pd.Series:
+    return series.map(lambda v: v is True or v == True or v == "True")  # noqa: E712 (bool, np.bool_ or CSV text)
+
+
+def route_street_pairs(matches: pd.DataFrame) -> pd.DataFrame:
+    """One row per (route, street) with DOT lanes touched: rules, segments, lane boroughs and years, fixed camera."""
+    m = matches[matches["n_lanes"] > 0]
+    return m.groupby(["route", "street"]).agg(
+        rules=("rule", lambda x: "".join(sorted(set(x)))), n_segments=("seg_id", "nunique"),
+        lane_boroughs=("lane_boroughs", lambda x: ";".join(sorted({b for c in x for b in str(c).split(";") if b}))),
+        lane_years=("lane_years", lambda x: ";".join(str(y) for y in _years(x))),
+        fixed_camera=("fixed_camera", "any"),
+        example=("from_stop", lambda x: f"{x.iloc[0]}")).reset_index()
+
+
+def hand_check_table(matches: pd.DataFrame, flags: pd.DataFrame) -> pd.DataFrame:
+    """The two hand-checked sets with their verdicts (see HAND_CHECK)."""
+    pairs = route_street_pairs(matches)
+    ex = matches[matches["n_lanes"] > 0].drop_duplicates(["route", "street"]).set_index(["route", "street"])
+    pairs["example"] = [f"{ex.loc[(r, s), 'from_stop']} -> {ex.loc[(r, s), 'to_stop']}"
+                        for r, s in zip(pairs["route"], pairs["street"])]
+    rnd = pairs.sample(min(HAND_RANDOM_N, len(pairs)), random_state=HAND_RANDOM_SEED).assign(part="random")
+    waiting = set(flags.loc[_true(flags["waiting_control"]), "route"])
+    sets_flag = pairs["fixed_camera"] | pairs["lane_years"].map(lambda y: any(int(v) >= LANE_CHANGE_FROM
+                                                                               for v in str(y).split(";") if v))
+    wt = pairs[pairs["route"].isin(waiting) & sets_flag].assign(part="waiting_flag_setting")
+    out = pd.concat([rnd, wt], ignore_index=True)
+    v = [HAND_CHECK.get((r, s), ("not checked", "")) for r, s in zip(out["route"], out["street"])]
+    out["verdict"] = [x[0] for x in v]
+    out["note"] = [x[1] for x in v]
+    return out[["part", "route", "street", "rules", "lane_boroughs", "lane_years", "fixed_camera", "n_segments",
+                "example", "verdict", "note"]]
+
+
+def hand_check_summary(hc: pd.DataFrame) -> dict:
+    out = {}
+    for part, g in hc.groupby("part"):
+        n = len(g)
+        k = g["verdict"].value_counts().to_dict()
+        wrong, unsure = k.get("wrong", 0), k.get("unsure", 0)
+        out[part] = {"n": n, "verdicts": {a: int(b) for a, b in k.items()},
+                     "error_rate_wrong": round(wrong / n, 3) if n else None,
+                     "error_rate_if_unsure_wrong": round((wrong + unsure) / n, 3) if n else None,
+                     "wrong": [f"{r} {s}" for r, s in zip(g.loc[g["verdict"] == "wrong", "route"],
+                                                           g.loc[g["verdict"] == "wrong", "street"])],
+                     "unsure": [f"{r} {s}" for r, s in zip(g.loc[g["verdict"] == "unsure", "route"],
+                                                            g.loc[g["verdict"] == "unsure", "street"])]}
+    return out
+
+
+def fixed_routes(matches: pd.DataFrame, exclude: set = frozenset()) -> set:
+    """Routes with a lane-confirmed fixed-camera match, leaving out the (route, street) pairs in `exclude`."""
+    m = matches[(matches["n_lanes"] > 0) & matches["fixed_camera"]]
+    return {r for r, s in zip(m["route"], m["street"]) if (r, s) not in exclude}
+
+
+def robustness(flags: pd.DataFrame, matches: pd.DataFrame) -> dict:
     from nbc.run import Runner
     from nbc.study import Config
 
@@ -657,9 +826,11 @@ def robustness(flags: pd.DataFrame) -> dict:
     base = r.run("AB_primary_rerun", ev)
     fl = flags.set_index("route")
     waiting = set(r.routes.loc[r.routes["eligible_control"] & r.routes["eventually_treated"], "route"])
-    fixed = {x for x in waiting if fl["fixed_camera_corridor"].get(x) is True}
-    fixed_name = {x for x in waiting if fl["fixed_camera_corridor_name_only"].get(x) is True}
-    lanes18 = {x for x in waiting if fl["bus_lane_change_2018_on"].get(x) is True}
+    fixed = waiting & set(fl.index[_true(fl["fixed_camera_corridor"])])
+    fixed_name = waiting & set(fl.index[_true(fl["fixed_camera_corridor_name_only"])])
+    lanes18 = waiting & set(fl.index[_true(fl["bus_lane_change_2018_on"])])
+    assert fixed == waiting & fixed_routes(matches)
+    fixed_hand = waiting & fixed_routes(matches, HAND_WRONG)
     no_seg = sorted(x for x in waiting if fl["n_segments"].get(x, 0) == 0)
 
     def drop(sset):
@@ -668,51 +839,60 @@ def robustness(flags: pd.DataFrame) -> dict:
         return rt
 
     out = {"note": "R13 is new, added after the SPEC v1 freeze; reported robustness, not used to choose. Verdict set "
-                   "AB, primary outcome and estimator, controls not-yet-treated same-borough waiting routes.",
+                   "AB, primary outcome and estimator; controls are not-yet-treated same-borough waiting routes. "
+                   "Percent = 100*(exp(x)-1); class from the SPEC section 9 interval rule only (pre-period and "
+                   "placebos not applied). All numbers seen on the data.",
+           "waiting_routes": len(waiting),
            "waiting_routes_without_segments": no_seg,
            "waiting_by_borough_primary": waiting_by_borough(r.routes)}
     out["AB_primary_rerun"] = run_summary(r, "AB_primary_rerun")
     cells0 = post_cells(base).rename(columns=lambda c: c if c == "event_id" else f"{c}_primary")
+    hand_note = f"; hand-check corrections: {sorted(f'{a} {b}' for a, b in HAND_WRONG)} removed"
     specs = [
         ("AB_R13a_no_fixed_camera_controls", fixed,
          "drop as controls waiting routes on a DOT fixed-camera corridor (lane-confirmed)"),
         ("AB_R13a_name_only", fixed_name,
          "variant: drop waiting routes on a fixed-camera street by names alone (route's borough, no lane needed)"),
+        ("AB_R13a_hand_corrected", fixed_hand, "R13a" + hand_note),
         ("AB_R13b_no_new_lane_controls", lanes18,
          f"drop as controls waiting routes whose matched DOT lanes opened or changed in {LANE_CHANGE_FROM} or later"),
         ("AB_R13c_neither", fixed | lanes18, "R13a and R13b together"),
+        ("AB_R13c_hand_corrected", fixed_hand | lanes18, "R13c" + hand_note),
     ]
     per_event = []
     for name, sset, what in specs:
         rt = drop(sset)
         res = r.run(name, ev, routes=rt)
         d = run_summary(r, name)
+        kept = sorted(waiting - sset)
         d.update(rule=what, n_waiting_dropped=len(sset), dropped=sorted(sset),
-                 waiting_by_borough=waiting_by_borough(rt))
+                 waiting_by_borough=waiting_by_borough(rt),
+                 waiting_kept={b: [x for x in kept if fl["borough"].get(x) == b] for b in BOROUGHS})
         c = post_cells(res).merge(cells0, on="event_id", how="outer")
         c["run"] = name
         per_event.append(c)
         lost = c[c["post_cells_used"].fillna(0) < c["post_cells_used_primary"].fillna(0)]
         d["events_losing_post_cells"] = {e: [int(a), int(b)] for e, a, b in zip(
             lost["event_id"], lost["post_cells_used_primary"].fillna(0), lost["post_cells_used"].fillna(0))}
-        thin = {b: n for b, n in d["waiting_by_borough"].items() if n < r.cfg.min_controls}
-        d["boroughs_below_min_controls"] = thin
+        d["boroughs_below_min_controls"] = {b: n for b, n in d["waiting_by_borough"].items()
+                                            if n < r.cfg.min_controls}
         out[name] = d
     # R13d: treated side, bundling
-    near = set(flags.loc[flags["lane_change_near_first_fine"] == True, "route"])  # noqa: E712
+    near = set(flags.loc[_true(flags["lane_change_near_first_fine"]), "route"])
     ev_near = ev[ev["route"].isin(near)]
     ev_rest = ev[~ev["route"].isin(near)]
     for name, e_sub, what in (("AB_R13d_lane_change_near_first_fine", ev_near,
-                               "treated routes whose matched lanes opened/changed in the first-fine year or the year before"),
+                               "treated routes whose matched lanes opened/changed in the first-fine year or the year "
+                               "before"),
                               ("AB_R13d_rest", ev_rest, "the other verdict-set routes")):
-        res = r.run(name, e_sub)
+        r.run(name, e_sub)
         d = run_summary(r, name)
-        d.update(rule=what, routes=sorted(e_sub["route"]))
+        d.update(rule=what, routes={x: {"first_fine_month": fl["first_fine_month"].get(x),
+                                        "bus_lane_years": fl["bus_lane_years"].get(x)} for x in sorted(e_sub["route"])})
         out[name] = d
     per = pd.concat(per_event, ignore_index=True)
     per.to_csv(OUT / "per_event_post_cells.csv", index=False)
-    r.save(extra={"R13": out})
-    return out
+    return out, r
 
 
 def main(argv=None):
@@ -735,15 +915,44 @@ def main(argv=None):
     ev = study.build_events(starts, "AB")
     flags = route_flags(routes, seg, matches, ev)
     flags.to_csv(FLAGS_CSV, index=False)
-    normalisation_check(seg, lanes, rb).to_csv(OUT / "normalisation_check.csv", index=False)
-    sbs_recall(match_segments(seg, lanes, rb, use_labels=False), lanes).to_csv(OUT / "sbs_lane_recall.csv",
-                                                                                index=False)
-    print(f"{len(flags)} local routes; fixed-camera corridor {int(flags['fixed_camera_corridor'].fillna(False).sum())}; "
-          f"bus lane {int(flags['bus_lane'].fillna(False).sum())}")
+    norm = normalisation_check(seg, lanes, rb)
+    norm.to_csv(OUT / "normalisation_check.csv", index=False)
+    rec = sbs_recall(match_segments(seg, lanes, rb, use_labels=False), lanes)
+    rec.to_csv(OUT / "sbs_lane_recall.csv", index=False)
+    hc = hand_check_table(matches, flags)
+    hc.to_csv(OUT / "hand_check.csv", index=False)
+    print(f"{len(flags)} local routes; fixed-camera corridor {int(_true(flags['fixed_camera_corridor']).sum())}; "
+          f"bus lane {int(_true(flags['bus_lane']).sum())}")
     if mode == "flags":
         return
-    out = robustness(flags)
-    print(json.dumps(study.to_jsonable(out), indent=1)[:6000])
+    out, r = robustness(flags, matches)
+    w = flags[_true(flags["waiting_control"])]
+    lab = rec[rec["route"].isin(set(flags["route"]))]
+    n_lab = sum(len([s for s in str(x).split(";") if s and s != "nan"]) for x in lab["labelled_streets"])
+    n_found = sum(len([s for s in str(x).split(";") if s and s != "nan"]) for x in lab["labelled_streets_found"])
+    extra = {
+        "flags": {"local_routes": len(flags), "waiting_routes": len(w),
+                  "waiting_fixed_camera_corridor": int(_true(w["fixed_camera_corridor"]).sum()),
+                  "waiting_fixed_camera_corridor_name_only": int(_true(w["fixed_camera_corridor_name_only"]).sum()),
+                  "waiting_lane_opened_or_changed_2018_on": int(_true(w["bus_lane_change_2018_on"]).sum()),
+                  "waiting_either": int((_true(w["fixed_camera_corridor"]) | _true(w["bus_lane_change_2018_on"])).sum()),
+                  "local_fixed_camera_corridor": int(_true(flags["fixed_camera_corridor"]).sum()),
+                  "local_with_dot_lanes": int(_true(flags["bus_lane"]).sum())},
+        "matching_errors": {
+            "hand_check": hand_check_summary(hc),
+            "sbs_label_check_rules_N_G_only": {
+                "routes": int(len(lab)), "labelled_streets": n_lab, "labelled_streets_found": n_found,
+                "lane_recall_median": float(lab["lane_recall"].median()),
+                "share_matched_labelled_median": float(lab["share_matched_labelled"].median())},
+            "dot_streets_without_a_timepoint_key": int((~norm["key_in_timepoint_names"]).sum()),
+            "dot_streets": int(len(norm))},
+        "parameters": {k: globals()[k] for k in ("N_TOUCH_M", "G_PERP_M", "G_PERP_MAX_M", "G_ANGLE_DEG", "G_BIN_M",
+                                                 "G_MIN_SHARE", "G_MIN_M", "G_MIN_LONG_M", "G_MAX_SINUOSITY",
+                                                 "LANE_CHANGE_FROM")},
+        "R13": out,
+    }
+    r.save(extra=extra)
+    print(json.dumps(study.to_jsonable(extra), indent=1)[:8000])
 
 
 if __name__ == "__main__":

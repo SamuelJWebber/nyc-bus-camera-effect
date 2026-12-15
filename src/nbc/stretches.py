@@ -40,6 +40,9 @@ OUT = ROOT / "results" / "stretches"
 
 BASE = "https://data.ny.gov"
 USER_AGENT = "nyc-bus-cameras research"
+# the warning-month violation pull (added after breaker round 2, finding 5) was run under this plain User-Agent, as
+# the coordinator asked; it is sent per request and recorded in each cache sidecar
+WARNING_PULL_USER_AGENT = "nyc-bus-cameras-study"
 SLEEP_S = 1.0
 TIMEOUT_S = 300
 PAGE = 50000
@@ -57,6 +60,23 @@ POST_E = (0, 11)
 PLACEBO_LATE = (-8, -4)
 PLACEBO_EARLY = (-12, -9)
 PATH_CHANGE_RATIO = 1.10  # check only: a stretch whose monthly road distance varies by more than 10% changed path
+# The stretch speeds change dataset at 2025-01 (58t6-89vi to kufs-yh3x). Checks only: same-dataset windows, and a
+# level link per stretch from the two months either side of the switch.
+STRETCH_DATASET_SWITCH = pd.Timestamp("2025-01-01")
+SWITCH_OLD_MONTHS = (pd.Timestamp("2024-11-01"), pd.Timestamp("2024-12-01"))
+SWITCH_NEW_MONTHS = (pd.Timestamp("2025-01-01"), pd.Timestamp("2025-02-01"))
+# How stretches are ranked "high"/"low" within a route: (violation window, normalisation).
+#  frozen            SPEC 13 as frozen: issued records in f..f+5 (inside the outcome window e = 0..11) per mile
+#  frozen_trip_mile  the same records per 1,000 bus trip-miles (exposure only)
+#  warning_mile      issued records in the warning months s..f-1 (e = -2, -1; in neither mean) per mile
+#  warning_trip_mile the warning-month records per 1,000 bus trip-miles: the selection added after breaker round 2
+SELECTIONS = {
+    "frozen": ("f_to_f5", "mile"),
+    "frozen_trip_mile": ("f_to_f5", "trip_mile"),
+    "warning_mile": ("warning", "mile"),
+    "warning_trip_mile": ("warning", "trip_mile"),
+}
+TRIP_MILES_UNIT = 1000.0
 N_BOOT = 1999
 SEED = 20261215
 EARTH_R = 6371008.8
@@ -114,8 +134,8 @@ def _record_stop(url: str, status: int, text: str) -> None:
     STOP_FILE.write_text(f"{now}\nHTTP {status} from data.ny.gov\nURL: {url}\nBody (first 500 chars):\n{text[:500]}\n")
 
 
-def http_get(url: str, params: dict | None = None, retries: int = 2) -> bytes:
-    """GET from data.ny.gov with the project User-Agent; ~1 s pacing; stop for good on 429/403."""
+def http_get(url: str, params: dict | None = None, retries: int = 2, user_agent: str | None = None) -> bytes:
+    """GET from data.ny.gov with the project User-Agent (or `user_agent`); ~1 s pacing; stop for good on 429/403."""
     global _session
     import requests
 
@@ -135,7 +155,10 @@ def http_get(url: str, params: dict | None = None, retries: int = 2) -> bytes:
         attempt += 1
         try:
             N_REQUESTS[0] += 1
-            r = _session.get(url, params=params, timeout=TIMEOUT_S)
+            if user_agent:
+                r = _session.get(url, params=params, timeout=TIMEOUT_S, headers={"User-Agent": user_agent})
+            else:
+                r = _session.get(url, params=params, timeout=TIMEOUT_S)
         except (requests.Timeout, requests.ConnectionError) as e:
             _last[0] = time.monotonic()
             if attempt > retries:
@@ -156,13 +179,13 @@ def http_get(url: str, params: dict | None = None, retries: int = 2) -> bytes:
         return r.content
 
 
-def soql(dataset: str, query: str) -> list[dict]:
+def soql(dataset: str, query: str, user_agent: str | None = None) -> list[dict]:
     """Run a SoQL $query (must contain ORDER BY, no LIMIT) against /resource/<id>.csv, paging if needed."""
     url = f"{BASE}/resource/{dataset}.csv"
     rows: list[dict] = []
     offset = 0
     while True:
-        content = http_get(url, {"$query": f"{query} LIMIT {PAGE} OFFSET {offset}"})
+        content = http_get(url, {"$query": f"{query} LIMIT {PAGE} OFFSET {offset}"}, user_agent=user_agent)
         chunk = list(csv.DictReader(io.StringIO(content.decode("utf-8"))))
         rows.extend(chunk)
         if len(chunk) < PAGE:
@@ -258,25 +281,26 @@ def assign_points(points: pd.DataFrame, segs: pd.DataFrame, max_m: float = MAX_A
     lon_ref = float(np.nanmean(np.r_[sg["lon0"].values, sg["lon1"].values])) if len(sg) else -73.9
     ax, ay = local_xy(sg["lat0"], sg["lon0"], lat_ref, lon_ref)
     bx, by = local_xy(sg["lat1"], sg["lon1"], lat_ref, lon_ref)
+    plat = pd.to_numeric(pts["lat"], errors="coerce").to_numpy(dtype=float) if len(pts) else np.array([])
+    plon = pd.to_numeric(pts["lon"], errors="coerce").to_numpy(dtype=float) if len(pts) else np.array([])
+    has = np.isfinite(plat) & np.isfinite(plon)
+    px, py = local_xy(plat, plon, lat_ref, lon_ref)
+    seg_keys = sg["key"].to_numpy(dtype=object)
     groups = [(None, np.arange(len(sg)))]
     if by_direction:
         groups = [(d, np.flatnonzero(sg["direction"].values == d)) for d in sorted(sg["direction"].unique())]
     out = []
     for d, idx in groups:
-        keys, dists = [], []
-        for _, p in pts.iterrows():
-            if pd.isna(p["lat"]) or pd.isna(p["lon"]) or len(idx) == 0:
-                keys.append(None)
-                dists.append(np.nan)
-                continue
-            px, py = local_xy(p["lat"], p["lon"], lat_ref, lon_ref)
-            dd = point_segment_distance(px, py, ax[idx], ay[idx], bx[idx], by[idx])
-            j = int(np.argmin(dd))
-            if dd[j] <= max_m:
-                keys.append(sg["key"].iloc[idx[j]])
-            else:
-                keys.append(None)
-            dists.append(float(dd[j]))
+        keys = np.full(len(pts), None, dtype=object)
+        dists = np.full(len(pts), np.nan)
+        if len(idx) and has.any():
+            # points (rows) x stretches (columns); argmin takes the first of equal distances, as a loop would
+            dd = point_segment_distance(px[has][:, None], py[has][:, None], ax[idx][None, :], ay[idx][None, :],
+                                        bx[idx][None, :], by[idx][None, :])
+            j = np.argmin(dd, axis=1)
+            dmin = dd[np.arange(len(j)), j]
+            keys[has] = np.where(dmin <= max_m, seg_keys[idx][j], None)
+            dists[has] = dmin
         o = pts.copy()
         o["key"] = keys
         o["dist_m"] = dists
@@ -367,11 +391,21 @@ def route_table(cfg: Config | None = None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def route_window(meta, use_censor: bool = True) -> dict[int, pd.Timestamp]:
+def stretch_dataset(m) -> str:
+    """Which stretch dataset holds month m."""
+    return "58t6-89vi" if pd.Timestamp(m) < STRETCH_DATASET_SWITCH else "kufs-yh3x"
+
+
+def route_window(meta, use_censor: bool = True, same_dataset: bool = False) -> dict[int, pd.Timestamp]:
+    """Usable event months. same_dataset (a check) keeps only months in the same stretch dataset as f."""
     end = STRETCH_DATA_END
     if use_censor and pd.notna(meta["censor_from"]):
         end = min(end, add_months(meta["censor_from"], -1))
-    return allowed_window(meta["f"], meta["breaks"], meta["cbd"], DATA_START, end)
+    al = allowed_window(meta["f"], meta["breaks"], meta["cbd"], DATA_START, end)
+    if same_dataset:
+        src = stretch_dataset(meta["f"])
+        al = {e: m for e, m in al.items() if stretch_dataset(m) == src}
+    return al
 
 
 def a_priori(meta, use_censor: bool = True) -> tuple[bool, str]:
@@ -404,18 +438,25 @@ def a_priori(meta, use_censor: bool = True) -> tuple[bool, str]:
 
 # ================================================================================================ pulls
 
-def _cached(path: Path, dataset: str, query: str) -> pd.DataFrame:
-    if path.exists():
+def _read_cache(path: Path) -> pd.DataFrame:
+    try:
         return pd.read_csv(path, dtype=str, keep_default_na=False)
-    rows = soql(dataset, query)
+    except pd.errors.EmptyDataError:  # a query that returned no rows
+        return pd.DataFrame()
+
+
+def _cached(path: Path, dataset: str, query: str, user_agent: str | None = None) -> pd.DataFrame:
+    if path.exists():
+        return _read_cache(path)
+    rows = soql(dataset, query, user_agent=user_agent)
     path.parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
     df.to_csv(path, index=False)
     path.with_suffix(".json").write_text(json.dumps({
         "dataset": dataset, "query": query, "rows": len(df),
         "pulled_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "user_agent": USER_AGENT}, indent=1))
-    return pd.read_csv(path, dtype=str, keep_default_na=False)
+        "user_agent": user_agent or USER_AGENT}, indent=1))
+    return _read_cache(path)
 
 
 def stretch_query(route: str, y0: int, y1: int) -> str:
@@ -470,30 +511,60 @@ def pull_violations(meta) -> pd.DataFrame:
     return _cached(path, VIOLATIONS, violation_query(labels, m0, m1))
 
 
+def warning_window(meta) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """[s, f): the warning months, camera start s to the month before the first-fine month f (e = -2, -1 for every
+    route here). The month before s is the reference month b, with no camera records by construction (SPEC 3)."""
+    return pd.Timestamp(meta["s"]), pd.Timestamp(meta["f"])
+
+
+def warning_violation_path(meta) -> Path:
+    s, f = warning_window(meta)
+    return CACHE / f"violwarn_{_safe(meta['route'])}_{s:%Y-%m}_{f:%Y-%m}.csv"
+
+
+def pull_warning_violations(meta) -> pd.DataFrame:
+    """Issued records in the warning months [s, f), per stop and type: the same query form as the f..f+5 pull."""
+    lab = violation_labels(meta["route"])
+    s, f = warning_window(meta)
+    return _cached(warning_violation_path(meta), VIOLATIONS, violation_query(lab["own"] + lab["borrowed"], s, f),
+                   user_agent=WARNING_PULL_USER_AGENT)
+
+
 def pull_all(routes: pd.DataFrame, log=print) -> dict:
-    """Pull stretch and violation aggregates for every route that can qualify (with or without the ACE censor)."""
-    status = {"pulled": [], "skipped": {}, "failed": {}}
+    """Pull stretch and violation aggregates (f..f+5 and the warning months s..f-1) for every route that can
+    qualify (with or without the ACE censor). One route at a time; cached files are not requested again. On the
+    first HTTP 429 or 403 every request stops (the stop file is written) and the routes not done are listed."""
+    status = {"pulled": [], "skipped": {}, "failed": {}, "warning_pulled": [], "warning_not_pulled": []}
+    todo = []
     for _, meta in routes.iterrows():
         ok, why = a_priori(meta, True)
         ok2, _ = a_priori(meta, False)
         if not (ok or ok2):
             status["skipped"][meta["route"]] = why
             continue
+        todo.append(meta)
+    for i, meta in enumerate(todo):
         t = time.time()
         try:
             sp = pull_stretches(meta)
             vi = pull_violations(meta)
+            vw = pull_warning_violations(meta)
         except SourceBlocked as e:
             status["failed"][meta["route"]] = str(e)
             log(f"STOP: {e}")
             status["blocked"] = str(e)
+            status["warning_not_pulled"] = [m["route"] for m in todo[i:] if not warning_violation_path(m).exists()]
             break
         except Exception as e:  # keep going with other routes; reported
             status["failed"][meta["route"]] = f"{e.__class__.__name__}: {e}"[:300]
             log(f"{meta['route']}: FAILED {e}")
+            if not warning_violation_path(meta).exists():
+                status["warning_not_pulled"].append(meta["route"])
             continue
         status["pulled"].append(meta["route"])
-        log(f"{meta['route']} ({meta['set']}): {len(sp)} stretch rows, {len(vi)} violation rows, {time.time() - t:.0f}s")
+        status["warning_pulled"].append(meta["route"])
+        log(f"{meta['route']} ({meta['set']}): {len(sp)} stretch rows, {len(vi)} violation rows (f..f+5), "
+            f"{len(vw)} warning-month violation rows, {time.time() - t:.0f}s")
     return status
 
 
