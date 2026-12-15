@@ -360,3 +360,13 @@ def test_compute_all_end_to_end(tmp_path, monkeypatch, built):
     assert saved["repeat_12m"]["overall"]["share_repeat_12m"] == pytest.approx(0.5)
     readme = (tmp_path / "results" / "README.md").read_text()
     assert "**50.0%**" in readme and "Change from SPEC wording" in readme
+
+
+def test_cut_off_transfer_is_retried(sandbox, monkeypatch):
+    import requests
+
+    cut = requests.exceptions.ChunkedEncodingError("Connection broken: IncompleteRead")
+    sess = FakeSession([cut, FakeResp(200, page(2))])
+    monkeypatch.setattr(R, "_session", [sess])
+    meta = R.pull_month("2024-03", 2)
+    assert meta["complete"] and len(sess.calls) == 2

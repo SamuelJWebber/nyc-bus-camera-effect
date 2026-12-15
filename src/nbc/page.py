@@ -33,6 +33,10 @@ PATHS: dict[str, Path] = {
     "att_ab": RESULTS / "confirm" / "att_AB_primary.csv",
     "att_h": RESULTS / "heldout" / "att_H_primary.csv",
     "per_event_ab": RESULTS / "confirm" / "per_event_AB_primary.csv",
+    "per_event_h": RESULTS / "heldout" / "per_event_H_primary.csv",
+    "stretches_per_route": RESULTS / "stretches" / "per_route.csv",
+    "stretches_readme": RESULTS / "stretches" / "README.md",
+    "breaker": ROOT / "docs" / "BREAKER-ROUND1.md",
     "confirm_summary": RESULTS / "confirm" / "summary.json",
     "heldout_summary": RESULTS / "heldout" / "summary.json",
     "design_summary": RESULTS / "design" / "summary.json",
@@ -79,9 +83,11 @@ def is_num(v) -> bool:
 
 
 def fmt_pct(v, dp: int = 1, signed: bool = True) -> str:
-    """-0.02 -> '−0.0%', 1.02 -> '+1.0%'. Typographic minus."""
+    """-0.02 -> '0.0%', -0.88 -> '−0.9%', 1.02 -> '+1.0%'. Typographic minus; zero carries no sign."""
     if not is_num(v):
         return "n/a"
+    if round(v, dp) == 0:  # never "−0.0%" or "+0.0%"
+        return f"{0:.{dp}f}%"
     s = f"{v:+.{dp}f}" if signed else f"{v:.{dp}f}"
     return s.replace("-", MINUS) + "%"
 
@@ -403,7 +409,39 @@ def chart_points(ab: dict, h: dict, ydom, kind: str) -> dict:
 
 # --------------------------------------------------------------------------------------------- page sections
 
-def headline(verdict: dict, set_counts: dict) -> tuple[str, str, str]:
+def post_weights(path: Path, window=(0, 11)) -> dict:
+    """Each route's implied weight in the first-year mean: cells e in window, weight 1/(12 * routes at e)."""
+    cells: dict[int, set[str]] = {}
+    try:
+        fh = open(path, newline="")
+    except OSError:
+        return {}
+    with fh:
+        for r in csv.DictReader(fh):
+            if str(r.get("used", "")).lower() != "true":
+                continue
+            try:
+                e = int(float(r["e"]))
+            except (KeyError, ValueError):
+                continue
+            if window[0] <= e <= window[1]:
+                cells.setdefault(e, set()).add(r.get("route") or r.get("event_id", "?"))
+    n_months = window[1] - window[0] + 1
+    w: dict[str, float] = {}
+    for e, routes in cells.items():
+        for rt in routes:
+            w[rt] = w.get(rt, 0.0) + 1.0 / (n_months * len(routes))
+    return {"weights": w, "routes_at": {e: sorted(r) for e, r in cells.items()}}
+
+
+def n_post(d: dict | None):
+    """Routes with any month after the first fine; older files only have n_events_with_estimates."""
+    d = d or {}
+    v = d.get("n_events_with_post_estimates")
+    return v if is_num(v) else d.get("n_events_with_estimates")
+
+
+def headline(verdict: dict, set_counts: dict, hw: dict | None = None) -> tuple[str, str, str]:
     v = verdict.get("verdict_set_A_plus_B", {}) or {}
     word = str(get(verdict, "headline", "verdict", default=v.get("verdict", "")) or "")
     post = v.get("post_e0_11_pct") or {}
@@ -440,19 +478,26 @@ def headline(verdict: dict, set_counts: dict) -> tuple[str, str, str]:
     caveat = ""
     if few:
         ns = sorted(set(few.values()))
-        nword = f"{ns[0]} route" + ("" if ns[0] == 1 else "s") if len(ns) == 1 else \
-            f"{ns[0]}{NDASH}{ns[-1]} routes"
+        nword = (f"{ns[0]} route" + ("" if ns[0] == 1 else "s")) if len(ns) == 1 else f"{ns[0]}{NDASH}{ns[-1]} routes"
+        names = sorted({rt for e in few for rt in (hw or {}).get("routes_at", {}).get(e, [])})
+        if names:
+            nword += f" ({', '.join(names)})"
         caveat = (f" Caution: their months {range_words(ranges(list(few)))} after the first fine rest on "
-                  f"{nword}, yet count for {len(few)} of the 12 months in that first-year average.")
-    held = (f'The held-out routes (cameras from 2025 and 2026, looked at only after the method was frozen) {verb}: '
+                  f"{esc(nword)}, yet count for {len(few)} of the 12 months in that average")
+        weights = (hw or {}).get("weights") or {}
+        if len(names) == 1 and names[0] in weights:
+            caveat += f", so {esc(names[0])} carries about {weights[names[0]] * 100:.0f}% of it"
+        caveat += " (other ways of averaging are below, with the separate sets)."
+    npost, nall = n_post(hv), hv.get("n_events")
+    held = (f'The held-out routes (cameras from 2025 and 2026, looked at only after the method was frozen) {verb}, '
+            f'on the {fmt_int(npost)} of {fmt_int(nall)} routes with up to 12 months after the first fine so far: '
             f'{fmt_pct(hpost.get("est"))} (95% interval {fmt_ci(hpost.get("lo"), hpost.get("hi"))}), '
-            f'verdict ‘{esc(hword)}’, from {fmt_int(hv.get("n_events_with_estimates"))} of '
-            f'{fmt_int(hv.get("n_events"))} routes with estimates.{caveat}')
+            f'verdict ‘{esc(hword)}’.{caveat}')
 
     a, b = set_counts.get("A"), set_counts.get("B")
     who = (f'The verdict set is {fmt_int(v.get("n_events"))} routes: {fmt_int(a)} that got bus-lane cameras (ABLE) '
            f'in 2022{NDASH}23 and {fmt_int(b)} that got their first cameras under ACE in 2024 '
-           f'({fmt_int(v.get("n_events_with_estimates"))} with estimates). Each is compared with routes of its own '
+           f'({fmt_int(n_post(v))} have months after the first fine). Each is compared with routes of its own '
            f'borough that had no bus cameras yet but got them later, from the last month before cameras.')
     return answer, held, who
 
@@ -471,7 +516,7 @@ def rule_verdicts(verdict: dict) -> dict[str, str]:
         if inside_band(lo, hi):
             want = "no, slower" if hi < 0 else "no"
         elif est >= BAND and lo > 0 and v.get("pre_flat") and v.get("placebo_12_months_early_pass") \
-                and v.get("placebo_overnight_pass") is not False:
+                and v.get("placebo_overnight_pass") is True:
             want = "yes"
         else:
             want = "cannot tell"
@@ -507,7 +552,7 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
 
     def nroutes_of(r):
         r = r or {}
-        a, b = r.get("n_events_with_estimates"), r.get("n_events")
+        a, b = n_post(r), r.get("n_events")
         return f"{fmt_int(a)} of {fmt_int(b)}" if is_num(a) and is_num(b) else "—"
 
     def nroutes(run):
@@ -534,7 +579,9 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
         row("Placebo: speeds 1–5 a.m., when few cars block anything (only routes with hourly data from 2023)",
             v.get("placebo_overnight_pct"), nroutes(find_run(confirm, "AB_overnight") or ""),
             pass_cell(v.get("placebo_overnight_pass")), "interval includes 0"),
-        row("Daytime, 7 a.m.–7 p.m., from the same hourly file (to set beside the 1–5 a.m. row)",
+        row("Daytime, 7 a.m.–7 p.m., from the same hourly file"
+            + (" and the same routes as the 1–5 a.m. row" if nroutes(find_run(confirm, "AB_daytime") or "")
+               == nroutes(find_run(confirm, "AB_overnight") or "") else " (to set beside the 1–5 a.m. row)"),
             v.get("daytime_same_file_pct"), nroutes(find_run(confirm, "AB_daytime") or ""), "<td>—</td>",
             "none (comparison)"),
     ]
@@ -584,13 +631,153 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
     return (
         '<section id="checks" aria-labelledby="h-checks"><h2 id="h-checks">Checks</h2>'
         '<p>All on the verdict set, first year of fines (months 0–11) unless stated; percent change in weekday '
-        'speed against waiting routes. “Routes” counts camera routes with an estimate.</p>'
+        'speed against waiting routes. “Routes” counts camera routes with at least one month after the (real or '
+        'fake) first fine.</p>'
         f'<div class="scroll"><table class="checks">{head_main}<tbody>{"".join(main)}</tbody></table></div>'
         '<h3>Other cuts of the same question</h3>'
         f'<p>These have no pass rule. The last column says whether the interval stays inside the brief’s '
         f'±{BAND:.0f}% band, that is, whether the cut on its own would also say ‘no’.</p>'
         f'<div class="scroll"><table class="checks">{head_other}<tbody>{"".join(other)}</tbody></table></div>'
         '</section>')
+
+
+def parse_power(path: Path) -> list[dict]:
+    """Rows '| 2.5% step | +2.48% [+1.60, +3.55] | yes |' of the breaker's power table (docs/BREAKER-ROUND1.md)."""
+    try:
+        text = path.read_text()
+    except OSError:
+        return []
+    num = r"([+\-−]?\d+(?:\.\d+)?)"
+    pat = re.compile(rf"^\s*\|\s*{num}% step\s*\|\s*{num}%\s*\[{num},\s*{num}\]\s*\|\s*([^|]+?)\s*\|", re.M)
+
+    def f(x):
+        return float(x.replace("−", "-"))
+
+    return [{"step": f(m.group(1)), "est": f(m.group(2)), "lo": f(m.group(3)), "hi": f(m.group(4)),
+             "reading": m.group(5).strip()} for m in pat.finditer(text)]
+
+
+def band_reading(d) -> str:
+    if not isinstance(d, dict) or not all(is_num(d.get(k)) for k in ("lo", "hi")):
+        return "—"
+    if inside_band(d["lo"], d["hi"]):
+        return "no, slower" if d["hi"] < 0 else "no"
+    return "cannot tell"
+
+
+def sureness_section(verdict: dict, robust: dict | None) -> str:
+    """'How sure is the no?': power, pre-trend sensitivity, route-first averaging, low-enforcement routes, R10."""
+    v = verdict.get("verdict_set_A_plus_B", {}) or {}
+    post = v.get("post_e0_11_pct") or {}
+    sens = get(robust, "sensitivity_after_breaker_round1", "AB", default={}) or {}
+    rows: list[str] = []
+
+    def tr(label, d, reading=None, extra=""):
+        if not isinstance(d, dict) or not is_num(d.get("est")):
+            return
+        ci = fmt_ci(d.get("lo"), d.get("hi")) if is_num(d.get("lo")) else ""
+        rows.append(f'<tr><th scope="row">{label}</th><td class="num">{fmt_pct(d["est"])}'
+                    f'{f"<br><span class=ci>{ci}</span>" if ci else ""}{extra}</td>'
+                    f'<td>{esc(reading or d.get("reading") or band_reading(d))}</td></tr>')
+
+    power = parse_power(PATHS["breaker"])
+    yes_steps = [p for p in power if p["reading"].lower() == "yes"]
+    smallest_yes = min(yes_steps, key=lambda p: p["step"]) if yes_steps else None
+    below = [p for p in power if smallest_yes and p["step"] < smallest_yes["step"]]
+    if smallest_yes:
+        tr(f"Power: a made-up +{smallest_yes['step']:g}% step added to each route’s speed from its first fine",
+           smallest_yes, f"{smallest_yes['reading']} (found)")
+    pt = sens.get("pretrend") or {}
+    pt_labels = [("none", "No adjustment (the headline)"),
+                 ("post_minus_pre_level", f"After minus before (before = months {MINUS}12 to {MINUS}4)"),
+                 ("linear_trend_fit_e-24_to_-4", f"Straight-line trend fitted on months {MINUS}24 to {MINUS}4, "
+                                                 f"carried forward"),
+                 ("linear_trend_fit_e-12_to_-4", f"Straight-line trend fitted on months {MINUS}12 to {MINUS}4, "
+                                                 f"carried forward")]
+    for k, lab in pt_labels:
+        tr(lab, pt.get(k))
+    rf = sens.get("route_first_mean")
+    if isinstance(rf, dict):
+        tr(f"Each route’s own first-year average first, then the mean of routes ({fmt_int(rf.get('n_events'))} "
+           f"routes; simpler interval)", rf)
+    wo = next((x for k, x in sens.items() if k.startswith("without_") and isinstance(x, dict)), None)
+    wo_key = next((k for k in sens if k.startswith("without_")), "")
+    if wo:
+        names = [t for t in wo_key.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
+        tr(f"Without {' and '.join(names) or 'the barely-enforced routes'}, which drew almost no fines "
+           f"({fmt_int(wo.get('n_events_post'))} routes)", wo)
+    r10 = get(robust, "R10_placebo_in_space")
+    if isinstance(r10, dict):
+        q = r10.get("fake_post_pct_quantiles") or {}
+        real, qlo, qhi = r10.get("real_post_pct"), q.get("0.025"), q.get("0.975")
+        if all(is_num(x) for x in (real, qlo, qhi)):
+            rows.append(f'<tr><th scope="row">Placebo in space: {fmt_int(r10.get("n_draws"))} sets of never-camera '
+                        f'routes given the camera routes’ dates</th><td class="num">real {fmt_pct(real)}'
+                        f'<br><span class="ci">fakes {fmt_ci(qlo, qhi)}</span></td>'
+                        f'<td>{"real result among the fakes" if qlo <= real <= qhi else "real result outside the fakes"}'
+                        f'</td></tr>')
+    if not rows:
+        return ""
+    paras = []
+    if smallest_yes:
+        txt = (f"The ‘no’ is not for want of power. Adding a made-up +{smallest_yes['step']:g}% step at each "
+               f"verdict-set route’s first fine and re-running the same method finds it "
+               f"({fmt_pct(smallest_yes['est'])}, interval {fmt_ci(smallest_yes['lo'], smallest_yes['hi'])}) and "
+               f"reads ‘yes’")
+        if below:
+            b = max(below, key=lambda p: p["step"])
+            txt += f"; a +{b['step']:g}% step is also found but reads ‘{esc(b['reading'])}’"
+        txt += ". "
+    else:
+        txt = ""
+    if is_num(post.get("hi")):
+        txt += (f"What the ‘no’ rules out is a first-year effect above about {fmt_pct(post['hi'])}, the top of the "
+                f"interval.")
+    paras.append(f"<p>{txt}</p>")
+    lt = pt.get("linear_trend_fit_e-12_to_-4")
+    if isinstance(lt, dict) and is_num(lt.get("lo")) and lt.get("reading") != pt.get("none", {}).get("reading"):
+        paras.append(
+            f"<p>It does depend on how the months before cameras are treated. Fitting a straight line to months "
+            f"{MINUS}12 to {MINUS}4 and carrying it forward widens the interval to about "
+            f"{fmt_ci(lt['lo'], lt['hi'])}, which would read ‘{esc(lt.get('reading'))}’. The other ways of "
+            f"allowing for the before-period, and the other checks below, keep the ‘no’.</p>")
+    src = "Sources: <code>results/robust/summary.json</code>"
+    if smallest_yes:
+        src += "; the power test is from <code>docs/BREAKER-ROUND1.md</code> (an outside check, seen on the data)"
+    return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
+            + "".join(paras)
+            + '<div class="scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
+              'First year of fines</th><th scope="col">Reading</th></tr></thead>'
+            + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings use the brief’s '
+              f'±{BAND:.0f}% rule on the interval.</p></section>')
+
+
+def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
+    sens = get(robust, "sensitivity_after_breaker_round1", "H", default={}) or {}
+    hv = verdict.get("held_out_ACE_2025_26", {}) or {}
+    rows = []
+
+    def tr(label, d, n):
+        if isinstance(d, dict) and is_num(d.get("est")):
+            rows.append(f'<tr><th scope="row">{label}</th><td class="num">{fmt_int(n)}</td>'
+                        f'<td class="num">{fmt_pct(d["est"])}<br><span class="ci">{fmt_ci(d.get("lo"), d.get("hi"))}'
+                        f'</span></td><td>{esc(band_reading(d))}</td></tr>')
+
+    tr("As in the headline (months 0–11)", hv.get("post_e0_11_pct"), n_post(hv))
+    rf = sens.get("route_first_mean")
+    tr("Each route’s own average first, then the mean of routes", rf, get(rf, "n_events"))
+    for k, x in sens.items():
+        if k.startswith("without_") and isinstance(x, dict):
+            names = [t for t in k.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
+            tr(f"Without {' and '.join(names) or k}", x, x.get("n_events_post"))
+    p06 = sens.get("post_e0_6")
+    tr("Months 0–6 only (more routes per month)", p06, get(p06, "n_events_post"))
+    if len(rows) < 2:
+        return ""
+    return ('<h3>The held-out set, averaged other ways</h3>'
+            '<div class="scroll"><table class="naive"><thead><tr><th scope="col">Held-out first year</th>'
+            '<th scope="col">Routes</th><th scope="col">Estimate</th><th scope="col">Reading</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
 SET_LABELS = [
@@ -603,7 +790,7 @@ SET_LABELS = [
 ]
 
 
-def sets_section(verdict: dict, confirm: dict) -> str:
+def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> str:
     rows = []
     rules = rule_verdicts(verdict)
     for key, label, note in SET_LABELS:
@@ -612,10 +799,10 @@ def sets_section(verdict: dict, confirm: dict) -> str:
             continue
         post, pre = v.get("post_e0_11_pct") or {}, v.get("pre_e-12_-4_pct") or {}
         p12, pon = v.get("placebo_12_months_early_pct"), v.get("placebo_overnight_pct")
-        n_est, n = v.get("n_events_with_estimates"), v.get("n_events")
+        n_est, n = n_post(v), v.get("n_events")
         if key.startswith("addon"):
             r = get(confirm, "runs", "addon_primary", default={}) or {}
-            n_est, n = r.get("n_events_with_estimates"), r.get("n_events")
+            n_est, n = n_post(r), r.get("n_events")
         routes = f"{fmt_int(n_est)} of {fmt_int(n)}" if is_num(n_est) and is_num(n) else "—"
 
         def cell(d):
@@ -644,17 +831,20 @@ def sets_section(verdict: dict, confirm: dict) -> str:
     notes = []
     if a:
         apre, apost = a.get("pre_e-12_-4_pct") or {}, a.get("post_e0_11_pct") or {}
-        flat_words = "is not flat" if a.get("pre_flat") is False else "is flat"
-        notes.append(
-            f"<li><strong>A</strong>: its before-period {flat_words}: a year before cameras these routes were already "
-            f"{fmt_pct(apre.get('est'))} against waiting routes (95% interval {fmt_ci(apre.get('lo'), apre.get('hi'))}), "
-            f"and in the first year of fines the gap was {fmt_pct(apost.get('est'))}."
-            + (" The gap was there before the cameras and did not close, so it is not a camera effect either way."
-               if a.get("pre_flat") is False and is_num(apre.get("est")) and is_num(apost.get("est"))
-               and abs(apre["est"] - apost["est"]) < 0.5 else
-               " With a before-period that is not flat, the first-year figure cannot be read as the cameras\u2019 doing."
-               if a.get("pre_flat") is False else "")
-            + "</li>")
+        diff = get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", "post_minus_pre_level", "est")
+        same = (is_num(apre.get("est")) and is_num(apost.get("est"))
+                and fmt_pct(apre["est"]) == fmt_pct(apost["est"]))
+        flat_words = "not flat" if a.get("pre_flat") is False else "flat"
+        if same and a.get("pre_flat") is False:
+            line = (f"‘{esc(a.get('verdict'))}’ by the rule, but its gap after fines ({fmt_pct(apost['est'])}) equals "
+                    f"its gap before fines ({fmt_pct(apre['est'])}; the before-period is {flat_words}), so it is a "
+                    f"drift that was already there, not a camera effect"
+                    + (f" (after minus before: {fmt_pct(diff, 2)})" if is_num(diff) else "") + ".")
+        else:
+            line = (f"‘{esc(a.get('verdict'))}’: {fmt_pct(apost.get('est'))} after fines against "
+                    f"{fmt_pct(apre.get('est'))} before (the before-period is {flat_words})"
+                    + (f"; after minus before: {fmt_pct(diff, 2)}" if is_num(diff) else "") + ".")
+        notes.append(f"<li><strong>A</strong>: {line}</li>")
     if b:
         bpost = b.get("post_e0_11_pct") or {}
         bon, bday = b.get("placebo_overnight_pct") or {}, b.get("daytime_same_file_pct") or {}
@@ -662,7 +852,8 @@ def sets_section(verdict: dict, confirm: dict) -> str:
             f"<li><strong>B</strong>: ‘{esc(b.get('verdict'))}’. {fmt_pct(bpost.get('est'))}, but the interval "
             f"({fmt_ci(bpost.get('lo'), bpost.get('hi'))}) reaches past the ±{BAND:.0f}% band, so on its own it "
             f"can say neither yes nor no."
-            + (f" Its speeds at 1–5 a.m., when few cars block anything, rose about as much "
+            + (f" Its speeds at 1–5 a.m., when few cars block anything, rose "
+               f"{'at least' if bon['est'] >= bday['est'] else 'about'} as much "
                f"({fmt_pct(bon['est'])}) as its daytime speeds ({fmt_pct(bday['est'])}), which points away from "
                f"the cameras as the cause." if is_num(bon.get("est")) and is_num(bday.get("est")) and bday["est"] > 0
                and bon["est"] >= 0.75 * bday["est"] else "")
@@ -678,10 +869,11 @@ def sets_section(verdict: dict, confirm: dict) -> str:
         '<p>First year of fines and before-period: percent change against waiting routes, 95% interval underneath. '
         'Verdicts use the brief’s rule.</p>'
         '<div class="scroll"><table class="sets"><thead><tr><th scope="col">Set</th><th scope="col">Routes with '
-        'estimates</th><th scope="col">First year (months 0–11)</th><th scope="col">Before (months '
+        'months after the first fine</th><th scope="col">First year (months 0–11)</th><th scope="col">Before (months '
         f'{MINUS}12 to {MINUS}4)</th><th scope="col">Placebo: 12 months early</th><th scope="col">Placebo: '
         '1–5 a.m.</th><th scope="col">Verdict</th></tr></thead>'
-        f'<tbody>{"".join(rows)}</tbody></table></div><ul class="notes">{"".join(notes)}</ul></section>')
+        f'<tbody>{"".join(rows)}</tbody></table></div><ul class="notes">{"".join(notes)}</ul>'
+        f'{heldout_alternatives(verdict, robust)}</section>')
 
 
 def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | None = None) -> str:
@@ -897,6 +1089,44 @@ def _direction(d) -> str:
     return "no clear difference"
 
 
+def stretch_path_change_note(d: dict) -> str:
+    """Which route the primary stretch result rests on (a path-changed stretch), and the figure without them."""
+    route, gap = None, None
+    try:
+        with open(PATHS["stretches_per_route"], newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("group") != "primary" or not r.get("D_w_pct"):
+                    continue
+                if float(r.get("n_stretches_path_change") or 0) > 0:
+                    g = float(r["D_w_pct"])
+                    if gap is None or abs(g) > abs(gap):
+                        route, gap = r.get("route"), g
+    except (OSError, ValueError, KeyError):
+        pass
+    dropped = _pct3(get(d, "checks_primary", "path_change_stretches_dropped", "headline_D_mile_weighted"))
+    readme = ""
+    try:
+        readme = PATHS["stretches_readme"].read_text()
+    except OSError:
+        pass
+    if dropped is None and readme:
+        m = re.search(r"path changed and the figure is \*\*([+\-−]?\d+(?:\.\d+)?)% \[([+\-−]?\d+(?:\.\d+)?)%, "
+                      r"([+\-−]?\d+(?:\.\d+)?)%\]\*\*", readme)
+        if m:
+            dropped = {k: float(m.group(i).replace("−", "-")) for i, k in ((1, "est"), (2, "lo"), (3, "hi"))}
+    if dropped is None:
+        return ""
+    what = "path changed"
+    if route and re.search(re.escape(route) + r"[’']s[^.]*terminal loop", readme):
+        what = "terminal loop changed path"
+    lead = ""
+    if route and gap is not None and abs(gap) >= 5:
+        lead = (f" That small plus rests on {esc(route)}, whose {what} inside the window (its busy stretches alone "
+                f"gained {fmt_pct(gap)} on its other stretches).")
+    return lead + (f" With the stretches whose path changed dropped, it is about {fmt_pct(dropped['est'])} "
+                   f"(95% interval {fmt_ci(dropped['lo'], dropped['hi'])}).")
+
+
 def stretches_section(path: Path) -> str:
     """SPEC section 13: high-fine stretches against low-fine stretches within camera routes."""
     d = load_json(path)
@@ -915,6 +1145,7 @@ def stretches_section(path: Path) -> str:
         f"(2023 on; {fmt_int(prim.get('n_routes'))} routes, {fmt_int(prim.get('n_stretches'))} stretches), the "
         f"stretches that drew the most fines in the first six months were set against the same route’s other "
         f"stretches, first year of fines against the year before. Result: {_est_ci(h)}, {_direction(h)}."
+        + stretch_path_change_note(d)
         + (f" The same split a year before the cameras (a placebo) gives {_est_ci(pl)}." if pl else "") + "</p>"]
     if hh:
         paras.append(f"<p>Held-out routes of 2025–26 ({fmt_int(get(held, 'n_routes'))} routes): {_est_ci(hh)}, "
@@ -939,7 +1170,7 @@ def stretches_section(path: Path) -> str:
               "path_change_stretches_dropped": "stretches whose path changed dropped",
               "cutoff_300m": "fines assigned to a stretch within 300 m instead of 150 m"}
     rows = []
-    for group, gl in (("checks_primary", "routes above"), ("checks_heldout", "held-out")):
+    for group, gl in (("checks_primary", "main routes"), ("checks_heldout", "held-out")):
         for k, v in (d.get(group) or {}).items():
             x = _pct3(get(v, "headline_D_mile_weighted"))
             if x:
@@ -948,7 +1179,7 @@ def stretches_section(path: Path) -> str:
                             f'<td class="num">{fmt_ci(x["lo"], x["hi"])}</td></tr>')
     if rows:
         paras.append('<div class="scroll"><table class="naive"><thead><tr><th scope="col">Check</th>'
-                     '<th scope="col">Routes</th><th scope="col">Number of routes</th><th scope="col">Busy minus other '
+                     '<th scope="col">Set</th><th scope="col">Routes</th><th scope="col">Busy minus other '
                      f'stretches</th><th scope="col">95% interval</th></tr></thead><tbody>{"".join(rows)}</tbody>'
                      '</table></div>')
     ch = d.get("changes_after_freeze")
@@ -1012,7 +1243,11 @@ def limits_section(confirm: dict, ref: dict) -> str:
     cbd_txt = f"{fmt_share(cbd, 0)} or more" if is_num(cbd) else "a share"
     none_txt = ""
     if ref.get("no_estimate"):
-        none_txt = f" ({esc(', '.join(ref['no_estimate']))} has no estimate for that reason)"
+        names = ", ".join(ref["no_estimate"])
+        none_txt = f". {esc(names)} {'has' if len(ref['no_estimate']) == 1 else 'have'} no month after the first fine"
+        if "S46" in ref["no_estimate"]:
+            none_txt += (" in any run (S46\u2019s last month before cameras falls inside the fare-free bus pilot, and no "
+                         "comparison crosses the pilot\u2019s end)")
     items = [
         "<strong>Cameras often came with new bus lanes.</strong> NYC DOT says it brings cameras “as soon as "
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
@@ -1027,9 +1262,10 @@ def limits_section(confirm: dict, ref: dict) -> str:
         "<strong>Queens redesign.</strong> For every Queens local route the months June to September 2025 are dropped "
         "and the series split there.",
         "<strong>Not the first study of its kind.</strong> González and Silva (2025, <em>Journal of Urban "
-        "Economics</em>) found no effect of cameras added to existing bus lanes in Santiago, Chile, with a similar "
-        "design. This is the first such evidence for New York, with routes still waiting for cameras as the "
-        "comparison and two placebos; the method is not new.",
+        "Economics</em>) found no effect of fixed cameras added to an existing kerbside bus lane in Santiago, Chile "
+        "(12 routes against matched routes around one start date). This is the first such evidence for New York, "
+        "with bus-mounted cameras, staggered starts, routes still waiting for cameras as the comparison and "
+        "placebos; the idea is not new.",
     ]
     return ('<section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">What this can’t tell you</h2>'
             "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul></section>")
@@ -1045,7 +1281,10 @@ def footer(manifest, spec_text: str) -> str:
     changes = ""
     cm = re.search(r"## Changes after freeze\s*\n(.*)", spec_text or "", re.S)
     if cm and "(none yet)" not in cm.group(1):
-        changes = " The spec lists changes made after the freeze (see its last section)."
+        n_changes = len(re.findall(r"^\d+\.\s", cm.group(1), re.M))
+        changes = (f" The spec lists {n_changes or 'some'} change{'' if n_changes == 1 else 's'} made after the "
+                   f"freeze (its last section)" + ("; it says none changes the headline verdict" if
+                   "none changes the headline verdict" in cm.group(1) else "") + ".")
     ds = "".join(f'<li><a href="https://data.ny.gov/d/{i}">{i}</a>: {esc(t)}</li>' for i, t in DATASETS)
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return (
@@ -1175,7 +1414,7 @@ JS = r"""
       tip.hidden=false;tip.style.left='';tip.style.top='';}
     else tip.hidden=true;
   }
-  function f(v){return (v<0?'−':'+')+Math.abs(v).toFixed(1)+'%';}
+  function f(v){var a=Math.abs(v).toFixed(1);return a==='0.0'?'0.0%':(v<0?'−':'+')+a+'%';}
   function mw(e){return e===0?'0':(e>0?'+'+e:'−'+(-e));}
   function node(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   function seriesRow(r,key,name){
@@ -1291,7 +1530,7 @@ def table_view(ab: dict, h: dict, ref: dict) -> str:
         f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div></details>')
 
 
-_TABLE = re.compile(r'<table class="(checks|sets|naive|repeat)">(.*?)</table>', re.S)
+_TABLE = re.compile(r'<table class="(checks|sets|naive|repeat|sure)">(.*?)</table>', re.S)
 _CELL = re.compile(r"<(th|td)([^>]*)>(.*?)</\1>", re.S)
 
 
@@ -1343,7 +1582,8 @@ def build_html() -> tuple[str, list[str]]:
 
     set_counts = {"A": get(verdict, "set_A_ABLE_2022_23", "n_events"),
                   "B": get(verdict, "set_B_ACE_2024_new_routes", "n_events")}
-    answer, held, who = headline(verdict, set_counts)
+    hw = post_weights(PATHS["per_event_h"])
+    answer, held, who = headline(verdict, set_counts, hw)
 
     ydom = y_domain(ab, h)
     desc = chart_desc(ab, verdict)
@@ -1414,10 +1654,10 @@ def build_html() -> tuple[str, list[str]]:
 <figcaption><p class="fig-title" id="fig-title">Weekday speed on camera routes against routes still waiting for
 cameras, month by month</p></figcaption>
 <div class="legend">
-<span class="item"><span class="key-line k1"></span>gap, verdict set ({fmt_int(get(verdict, 'verdict_set_A_plus_B', 'n_events_with_estimates'))} routes)</span>
+<span class="item"><span class="key-line k1"></span>gap, verdict set ({fmt_int(n_post(verdict.get('verdict_set_A_plus_B')))} routes)</span>
 <span class="item"><span class="key-band kb"></span>95% interval</span>
 <span class="item"><input type="checkbox" id="show-h"><label for="show-h">show held-out routes of 2025–26
-({fmt_int(hv.get('n_events_with_estimates'))})</label><span class="key-line k2 h-key" hidden></span></span>
+({fmt_int(n_post(hv))} routes)</label><span class="key-line k2 h-key" hidden></span></span>
 </div>
 <div class="chart-wrap">
 <div class="tip" id="tip" role="status" aria-live="polite" hidden></div>
@@ -1430,8 +1670,9 @@ alike. Hover, tap, or focus the chart and use the arrow keys to read each month.
 {table_view(ab, h, ref)}
 </figure>
 
+{sureness_section(verdict, robust)}
 {checks_section(verdict, confirm, robust)}
-{sets_section(verdict, confirm)}
+{sets_section(verdict, confirm, robust)}
 {naive_section(verdict, confirm, design, robust)}
 {repeat_section(PATHS["repeat_summary"])}
 {stretches_section(PATHS["stretches_summary"])}

@@ -16,7 +16,9 @@ MINUS = "−"
 
 
 def pct_str(v: float) -> str:
-    """Independent of page.fmt_pct: one decimal, explicit sign, typographic minus."""
+    """Independent of page.fmt_pct: one decimal, explicit sign, typographic minus; zero unsigned."""
+    if round(v, 1) == 0:
+        return "0.0%"
     return f"{v:+.1f}%".replace("-", MINUS)
 
 
@@ -104,8 +106,12 @@ def test_headline_verdict_word_and_numbers_match_verdict_json(built, verdict):
 
 def test_held_out_line_matches_verdict_json(built, verdict):
     held = paragraph(built, "held-out")
-    h = verdict["held_out_ACE_2025_26"]["post_e0_11_pct"]
-    assert ("agree:" in held) == bool(verdict["headline"]["held_out_agrees"])
+    hv = verdict["held_out_ACE_2025_26"]
+    h = hv["post_e0_11_pct"]
+    n_post = hv.get("n_events_with_post_estimates", hv.get("n_events_with_estimates"))
+    assert f"{n_post} of {hv['n_events']} routes" in held
+    agrees = bool(verdict["headline"]["held_out_agrees"])
+    assert ("do not agree" in held) == (not agrees) and ("agree" in held)
     assert pct_str(h["est"]) in held and pct_str(h["lo"]) in held and pct_str(h["hi"]) in held
     few = sorted(int(e) for e, n in verdict["events_by_e"]["H"].items() if 0 <= int(e) <= 11 and 0 < n < page.FEW_ROUTES)
     if few:
@@ -115,7 +121,9 @@ def test_held_out_line_matches_verdict_json(built, verdict):
 
 
 def test_fmt_pct():
-    assert page.fmt_pct(-0.02) == f"{MINUS}0.0%"
+    assert page.fmt_pct(-0.02) == "0.0%"
+    assert page.fmt_pct(0.04) == "0.0%"
+    assert page.fmt_pct(0.05, 2) == "+0.05%"
     assert page.fmt_pct(1.02) == "+1.0%"
     assert page.fmt_pct(-0.88) == f"{MINUS}0.9%"
     assert page.fmt_pct(None) == "n/a"
@@ -224,3 +232,54 @@ def test_stack_tables_labels_cells():
          '<tbody><tr><th scope="row">a</th><td class="num">+1.0%</td></tr></tbody></table>')
     out = page.stack_tables(t)
     assert 'class="checks stack"' in out and 'data-label="Estimate"' in out and '<span class="cv">+1.0%</span>' in out
+
+
+# --------------------------------------------------------------------------------------------- after breaker round 1
+
+def test_no_signed_zero_anywhere(built):
+    text = re.sub(r"<script.*?</script>", "", built, flags=re.S)
+    assert f"{MINUS}0.0%" not in text and "+0.0%" not in text and "-0.0%" not in text
+
+
+def test_route_counts_use_post_estimates(built):
+    summ = json.loads(page.PATHS["confirm_summary"].read_text())
+    r1 = next(v for k, v in summ["runs"].items() if k.startswith("AB_R1_"))
+    if "n_events_with_post_estimates" not in r1:
+        pytest.skip("results predate n_events_with_post_estimates")
+    sec = re.search(r'<section id="checks".*?</section>', built, re.S).group(0)
+    row = re.search(r"R1:.*?</tr>", sec, re.S).group(0)
+    assert f"{r1['n_events_with_post_estimates']} of {r1['n_events']}" in row
+
+
+def test_sureness_block(built, verdict):
+    robust = json.loads(page.PATHS["robust_summary"].read_text()) if page.PATHS["robust_summary"].exists() else {}
+    pt = (robust.get("sensitivity_after_breaker_round1") or {}).get("AB", {}).get("pretrend")
+    if not pt:
+        pytest.skip("no pre-trend sensitivity in results/robust/summary.json")
+    sec = re.search(r'<section id="sure".*?</section>', built, re.S)
+    assert sec, "no 'How sure' section"
+    text = re.sub(r"<[^>]+>", " ", sec.group(0))
+    lt = pt["linear_trend_fit_e-12_to_-4"]
+    assert f"{pct_str(lt['lo'])} to {pct_str(lt['hi'])}" in text
+    assert pct_str(verdict["verdict_set_A_plus_B"]["post_e0_11_pct"]["hi"]) in text
+    assert built.index('id="sure"') < built.index('id="checks"')
+    if page.parse_power(page.PATHS["breaker"]):
+        assert "Power:" in text
+
+
+def test_parse_power_reads_indented_markdown(tmp_path):
+    doc = tmp_path / "b.md"
+    doc.write_text("   | Injected effect | Estimate | Verdict |\n   |---|---|---|\n"
+                   "   | 2.0% step | +1.98% [+1.11, +3.04] | cannot tell |\n   | 2.5% step | +2.48% [+1.60, +3.55] | yes |\n")
+    rows = page.parse_power(doc)
+    assert [(r["step"], r["reading"]) for r in rows] == [(2.0, "cannot tell"), (2.5, "yes")]
+    assert rows[1]["lo"] == 1.60
+
+
+def test_set_a_note_explains_drift(built, verdict):
+    a = verdict.get("set_A_ABLE_2022_23") or {}
+    if a.get("pre_flat") is not False:
+        pytest.skip("set A pre-period is flat in these results")
+    note = re.sub(r"<[^>]+>", "", re.search(r"<li><strong>A</strong>.*?</li>", built, re.S).group(0))
+    assert pct_str(a["post_e0_11_pct"]["est"]) in note and pct_str(a["pre_e-12_-4_pct"]["est"]) in note
+    assert "not flat" in note

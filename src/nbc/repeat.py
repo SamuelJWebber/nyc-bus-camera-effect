@@ -124,15 +124,20 @@ def http_get(params: dict, timeout: float = TIMEOUT_S) -> str:
     return r.content.decode("utf-8")
 
 
-def get_with_retries(params: dict, retries: int = 2, pause_s: float | None = None) -> str:
-    """Retry a timed-out or dropped request at most `retries` times, with a pause; 429/403 are never retried."""
+def transient_errors() -> tuple:
+    """Timeouts, dropped connections and transfers cut off mid-body (not HTTP errors, never 429/403)."""
     import requests
 
+    return (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError)
+
+
+def get_with_retries(params: dict, retries: int = 2, pause_s: float | None = None) -> str:
+    """Retry a timed-out or dropped request at most `retries` times, with a pause; 429/403 are never retried."""
     pause_s = RETRY_PAUSE_S if pause_s is None else pause_s
     for attempt in range(retries + 1):
         try:
             return http_get(params)
-        except (requests.Timeout, requests.ConnectionError) as e:
+        except transient_errors() as e:
             if attempt == retries:
                 raise
             print(f"    {e.__class__.__name__}; retry {attempt + 1} of {retries} in {pause_s * (attempt + 1):.0f} s",
@@ -211,9 +216,7 @@ def pull_month(month: str, expected: int) -> dict:
             try:
                 text = get_with_retries(params)
             except Exception as e:  # noqa: BLE001  - timeouts after two retries: drop to a smaller page
-                import requests
-
-                if isinstance(e, (requests.Timeout, requests.ConnectionError)):
+                if isinstance(e, transient_errors()):
                     smaller = [p for p in SMALLER_PAGES if p < limit]
                     if not smaller:
                         raise
