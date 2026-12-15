@@ -27,7 +27,7 @@
   "data/speeds_route_month.csv.gz": {
     "merged_keys": 340,
     "months": "2019-01-01..2026-11-01 (95)",
-    "pulled_utc": "2026-12-15T16:01:44Z",
+    "pulled_utc": "2026-12-15T16:14:12Z",
     "query": "SELECT month, borough, day_type, trip_type, route_id, period, total_operating_time, total_mileage, average_speed WHERE month = '<YYYY-MM-01T00:00:00>' ORDER BY route_id, day_type, period, trip_type, borough (one request per month)",
     "rows": 114520,
     "source": "cudb-vcni",

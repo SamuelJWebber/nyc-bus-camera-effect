@@ -1,0 +1,79 @@
+{
+ "spec_note": "R10 and R11 were pre-listed in SPEC v1 section 12 but first run after the freeze.",
+ "R11": {
+  "rule": ">= 30% of a route's timepoint stops are timepoints of another camera route",
+  "waiting_routes_before": 79,
+  "waiting_routes_after": 65,
+  "result": {
+   "n_events": 24,
+   "n_events_with_estimates": 23,
+   "summaries_logpoints": {
+    "post": {
+     "est": -0.0010404280565175633,
+     "lo": -0.009738746292289012,
+     "hi": 0.008963038381867813,
+     "se": 0.004757037141497048,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.0037493054922095644,
+     "lo": -0.012952058101743024,
+     "hi": 0.004087794190879715,
+     "se": 0.004239754532522263,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.0011807595236708625,
+     "lo": -0.01961243775690928,
+     "hi": 0.015157687007205179,
+     "se": 0.008829726814669328,
+     "n_e": 9
+    }
+   },
+   "summaries_pct": {
+    "post": {
+     "est": -0.1,
+     "lo": -0.97,
+     "hi": 0.9,
+     "se": 0.004757037141497048,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.37,
+     "lo": -1.29,
+     "hi": 0.41,
+     "se": 0.004239754532522263,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.12,
+     "lo": -1.94,
+     "hi": 1.53,
+     "se": 0.008829726814669328,
+     "n_e": 9
+    }
+   },
+   "seconds": 0.6
+  }
+ },
+ "R10_placebo_in_space": {
+  "n_draws": 500,
+  "fake_post_pct_quantiles": {
+   "0.025": -0.81,
+   "0.5": -0.01,
+   "0.975": 0.82
+  },
+  "fake_post_sd_logpoints": 0.004171135278418355,
+  "bootstrap_se_logpoints_of_real": 0.004890517030793477,
+  "real_post_pct": -0.02,
+  "permutation_p_two_sided": 0.96,
+  "share_fake_outside_pm2pct": 0.0,
+  "note": "Never-camera local routes of the same borough get the camera routes' dates; same estimator, same controls."
+ },
+ "citywide_trend_AB": {
+  "citywide_trend_pct": -0.42,
+  "n_events": 24,
+  "note": "Same-borough never-camera local routes, same calendar months as each event's before/after."
+ },
+ "mta_style_before_after_AB_pct": -0.11
+}

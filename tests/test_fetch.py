@@ -269,3 +269,11 @@ def test_write_read_csv_gz_roundtrip(tmp_path):
     fetch.write_csv(p, rows)
     back = fetch.read_csv(p)
     assert back == [{"a": "1", "b": "x"}, {"a": "2", "b": "y"}]
+
+
+def test_csv_gz_is_byte_stable(tmp_path):
+    rows = [{"a": 1, "b": "x"}]
+    p1, p2 = tmp_path / "a.csv.gz", tmp_path / "b.csv.gz"
+    fetch.write_csv(p1, rows)
+    fetch.write_csv(p2, rows)
+    assert p1.read_bytes() == p2.read_bytes()

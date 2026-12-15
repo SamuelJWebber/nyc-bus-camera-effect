@@ -174,13 +174,20 @@ def write_csv(path: Path, rows: list[dict], fieldnames: list[str] | None = None)
     path.parent.mkdir(parents=True, exist_ok=True)
     if fieldnames is None:
         fieldnames = list(rows[0].keys()) if rows else []
-    opener = gzip.open if path.suffix == ".gz" else open
     tmp = path.with_name(path.name + ".tmp")
-    with opener(tmp, "wt", newline="") as f:
+    if path.suffix == ".gz":  # mtime=0: same rows give the same bytes (no spurious git diffs)
+        raw = open(tmp, "wb")
+        f = io.TextIOWrapper(gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0),
+                             newline="", encoding="utf-8")
+    else:
+        raw, f = None, open(tmp, "w", newline="", encoding="utf-8")
+    with f:
         w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         w.writeheader()
         for r in rows:
             w.writerow(r)
+    if raw is not None:
+        raw.close()
     tmp.replace(path)
 
 
