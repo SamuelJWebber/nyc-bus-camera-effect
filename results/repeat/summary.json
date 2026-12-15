@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-15T16:18:31Z",
+ "generated_utc": "2026-12-15T16:50:52Z",
  "spec": "SPEC.md section 14 (v0, committed before these numbers)",
  "data": {
   "dataset": "kh8p-hcbm",
@@ -72,9 +72,7 @@
    "2024-06",
    "2024-07",
    "2024-08",
-   "2024-09"
-  ],
-  "months_missing": [
+   "2024-09",
    "2024-10",
    "2024-11",
    "2024-12",
@@ -103,71 +101,101 @@
    "2026-11",
    "2026-12"
   ],
+  "months_missing": [],
   "rows_in_file_by_aggregate_query": 7597185,
-  "rows_used": 1269595,
+  "rows_used": 7597185,
   "first_record": "2019-10-07 07:06:54",
-  "last_record": "2024-09-30 23:58:47",
+  "last_record": "2026-12-08 07:17:07",
   "status_counts": {
-   "VIOLATION ISSUED": 813022,
-   "EXEMPT - EMERGENCY VEHICLE": 105222,
-   "TECHNICAL ISSUE/OTHER": 105087,
-   "EXEMPT - BUS/PARATRANSIT": 84176,
-   "DRIVER/VEHICLE INFO MISSING": 79832,
-   "EXEMPT - OTHER": 49004,
-   "EXEMPT - COMMERCIAL UNDER 20": 33252
+   "VIOLATION ISSUED": 4143278,
+   "TECHNICAL ISSUE/OTHER": 1000979,
+   "DRIVER/VEHICLE INFO MISSING": 631474,
+   "EXEMPT - COMMERCIAL UNDER 20": 618504,
+   "EXEMPT - EMERGENCY VEHICLE": 500320,
+   "EXEMPT - BUS/PARATRANSIT": 387215,
+   "EXEMPT - OTHER": 315231,
+   "": 184
   },
-  "fines": 813022,
+  "fines": 4143278,
   "fines_without_vehicle_hash": 0,
-  "fines_after_cut": 0,
-  "vehicles_fined": 460784,
-  "vehicles_fined_through_cut": 460784,
-  "vehicles_any_record": 567284,
+  "fines_after_cut": 6405,
+  "vehicles_fined": 1612470,
+  "vehicles_fined_through_cut": 1610803,
+  "vehicles_any_record": 2046348,
   "hash_not_64_hex_rows": 0,
-  "last_complete_month": "2024-09",
-  "cut": "2024-09-30",
+  "last_complete_month": "2026-09",
+  "cut": "2026-09-30",
   "last_complete_month_by_all_records": "2026-09",
   "last_complete_month_rule": "walking back from the newest month, the first month whose issued fines are at least 60% of the median of the 6 months before it (records enter the file only once processed, so the newest months are short)",
   "short_months_inside_cut": [
    {
     "month": "2021-06",
     "fines": 1799,
-    "rolling_median": 4307.0
+    "rolling_median": 4307.0,
+    "records": 3526,
+    "technical_issue_share": 0.17725467952353943,
+    "days_below_25pct_of_usual": 12,
+    "first_low_day": "2021-06-04",
+    "last_low_day": "2021-06-27",
+    "usual_daily_fines_90_days_before": 173.0
    },
    {
     "month": "2022-09",
     "fines": 2691,
-    "rolling_median": 6265.0
+    "rolling_median": 6265.0,
+    "records": 5786,
+    "technical_issue_share": 0.13982025578983753,
+    "days_below_25pct_of_usual": 9,
+    "first_low_day": "2022-09-03",
+    "last_low_day": "2022-09-25",
+    "usual_daily_fines_90_days_before": 122.0
+   },
+   {
+    "month": "2026-04",
+    "fines": 29941,
+    "rolling_median": 136188.0,
+    "records": 280521,
+    "technical_issue_share": 0.5839135038018544,
+    "days_below_25pct_of_usual": 21,
+    "first_low_day": "2026-04-04",
+    "last_low_day": "2026-04-24",
+    "usual_daily_fines_90_days_before": 4488.5
    }
-  ]
+  ],
+  "technical_issue_share_median_month": 0.09960809928151534
  },
  "hash_stability": {
-  "through": "2024-09-30",
+  "through": "2026-09-30",
   "fined_vehicles": {
-   "vehicles": 460784,
-   "share_seen_in_more_than_one_year": 0.11437463106357859,
+   "vehicles": 1610803,
+   "share_seen_in_more_than_one_year": 0.25730520740276747,
    "by_years_seen": {
-    "1": 408082,
-    "2": 45882,
-    "3": 5511,
-    "4": 966,
-    "5": 285,
-    "6": 58
+    "1": 1196335,
+    "2": 312155,
+    "3": 84352,
+    "4": 14834,
+    "5": 2401,
+    "6": 510,
+    "7": 176,
+    "8": 40
    }
   },
   "all_records_with_hash": {
-   "vehicles": 567284,
-   "share_seen_in_more_than_one_year": 0.13458514606440514,
+   "vehicles": 2022787,
+   "share_seen_in_more_than_one_year": 0.27547586572387506,
    "by_years_seen": {
-    "1": 490936,
-    "2": 63646,
-    "3": 10006,
-    "4": 2053,
-    "5": 512,
-    "6": 131
+    "1": 1465558,
+    "2": 399250,
+    "3": 125198,
+    "4": 25710,
+    "5": 5415,
+    "6": 1262,
+    "7": 320,
+    "8": 74
    }
   },
   "finding": {
-   "months_checked": "2020-10..2024-09",
+   "months_checked": "2020-10..2026-09",
    "max_share_new": 0.8521897810218978,
    "max_share_new_month": "2022-12",
    "min_share_seen_prev12m": 0.11489051094890511,
@@ -178,43 +206,71 @@
    "largest_monthly_fall_month": "2022-10",
    "resalt_suspected": false,
    "verdict": "The hash looks stable over the whole file (no re-salt found).",
-   "text": "No sign of a re-salted hash. A re-salt would make nearly every fined vehicle look new in one month and cut the share fined in the previous 12 months to about zero. Over 2020-10..2024-09 the share \"new\" peaks at 85.2% (2022-12) and the share fined in the previous 12 months never falls below 11.5% (2022-12). The largest one-month rise in the share new is 10.4 points (2022-10); the largest one-month fall in the share seen before is 8.0 points (2022-10). Compare these months with the camera expansions, which bring in drivers who had never driven a camera route. The repeat measures therefore use one window, the whole file up to the cut."
+   "text": "No sign of a re-salted hash. A re-salt would make nearly every fined vehicle look new in one month and cut the share fined in the previous 12 months to about zero. Over 2020-10..2026-09 the share \"new\" peaks at 85.2% (2022-12) and the share fined in the previous 12 months never falls below 11.5% (2022-12). The largest one-month rise in the share new is 10.4 points (2022-10); the largest one-month fall in the share seen before is 8.0 points (2022-10). Compare these months with the camera expansions, which bring in drivers who had never driven a camera route. The repeat measures therefore use one window, the whole file up to the cut."
   },
   "breaks_used": []
  },
  "repeat_12m": {
-  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2024-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used.",
+  "definition": "Among vehicles whose first fine (F1) is at least 365 days before 2026-09-30, the end of the last complete month (the base), the share with another fine on a later New York calendar date within 365 days of F1's date. Fines after the cut are not used.",
   "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. The file's last months are not yet processed (issued fines fall from about 160,000 a month to a few thousand), so a base set by the last record would give its last cohorts follow-up years that end in near-empty months. The base is set by the end of the last complete month instead (manager's instruction, 2026-12-15); the literal version is reported as 'spec_literal'.",
-  "cut": "2024-09-30",
-  "base_f1_through": "2023-10-01",
+  "cut": "2026-09-30",
+  "base_f1_through": "2025-09-30",
   "overall": {
    "dimension": "overall",
    "group": "all",
-   "n_base": 214999,
-   "n_repeat_12m": 51030,
-   "share_repeat_12m": 0.23734994116251704,
-   "ci95_lo": 0.2355562405703494,
-   "ci95_hi": 0.23915302729949278,
-   "n_repeat_ever": 69650,
-   "share_repeat_ever": 0.32395499513951226,
-   "share_12m_if_same_day_counted": 0.2396290215303327,
-   "share_3plus_fines_within_12m": 0.09928418271712891,
-   "share_3plus_fine_days_within_12m": 0.09733998762784943
+   "n_base": 1108752,
+   "n_repeat_12m": 440839,
+   "share_repeat_12m": 0.3975992827972351,
+   "ci95_lo": 0.39668868514109296,
+   "ci95_hi": 0.3985105900201365,
+   "n_repeat_ever": 547010,
+   "share_repeat_ever": 0.4933564945091418,
+   "share_12m_if_same_day_counted": 0.4128452530412572,
+   "share_3plus_fines_within_12m": 0.22235269925104983,
+   "share_3plus_fine_days_within_12m": 0.20863908249996393
   },
   "by_first_fine_type": [
    {
     "dimension": "first_fine_type",
     "group": "bus_lane",
-    "n_base": 214999,
-    "n_repeat_12m": 51030,
-    "share_repeat_12m": 0.23734994116251704,
-    "ci95_lo": 0.2355562405703494,
-    "ci95_hi": 0.23915302729949278,
-    "n_repeat_ever": 69650,
-    "share_repeat_ever": 0.32395499513951226,
-    "share_12m_if_same_day_counted": 0.2396290215303327,
-    "share_3plus_fines_within_12m": 0.09928418271712891,
-    "share_3plus_fine_days_within_12m": 0.09733998762784943
+    "n_base": 427140,
+    "n_repeat_12m": 142663,
+    "share_repeat_12m": 0.33399587957110083,
+    "ci95_lo": 0.3325829789326478,
+    "ci95_hi": 0.33541176607960904,
+    "n_repeat_ever": 210931,
+    "share_repeat_ever": 0.4938216978039987,
+    "share_12m_if_same_day_counted": 0.34035679168422533,
+    "share_3plus_fines_within_12m": 0.17243526712553262,
+    "share_3plus_fine_days_within_12m": 0.16602284965116823
+   },
+   {
+    "dimension": "first_fine_type",
+    "group": "bus_stop",
+    "n_base": 372487,
+    "n_repeat_12m": 150554,
+    "share_repeat_12m": 0.40418591789780584,
+    "ci95_lo": 0.40261097809314034,
+    "ci95_hi": 0.40576283394357954,
+    "n_repeat_ever": 170973,
+    "share_repeat_ever": 0.4590039383924808,
+    "share_12m_if_same_day_counted": 0.43586219116371844,
+    "share_3plus_fines_within_12m": 0.23769151675092018,
+    "share_3plus_fine_days_within_12m": 0.21138992770217485
+   },
+   {
+    "dimension": "first_fine_type",
+    "group": "double_parked",
+    "n_base": 309125,
+    "n_repeat_12m": 147622,
+    "share_repeat_12m": 0.47754791750909825,
+    "ci95_lo": 0.4757873964448145,
+    "ci95_hi": 0.4793089965850593,
+    "n_repeat_ever": 165106,
+    "share_repeat_ever": 0.5341075616659927,
+    "share_12m_if_same_day_counted": 0.48527294783663566,
+    "share_3plus_fines_within_12m": 0.2728443186413263,
+    "share_3plus_fine_days_within_12m": 0.2642102709260008
    }
   ],
   "by_f1_year": [
@@ -226,8 +282,8 @@
     "share_repeat_12m": 0.2874806800618238,
     "ci95_lo": 0.27599919326393124,
     "ci95_hi": 0.2992423818732138,
-    "n_repeat_ever": 2367,
-    "share_repeat_ever": 0.40649149922720246,
+    "n_repeat_ever": 2761,
+    "share_repeat_ever": 0.474154216039842,
     "share_12m_if_same_day_counted": 0.2936630602782071,
     "share_3plus_fines_within_12m": 0.15421603984200583,
     "share_3plus_fine_days_within_12m": 0.14872059076077623
@@ -240,8 +296,8 @@
     "share_repeat_12m": 0.21900731050404001,
     "ci95_lo": 0.2149297365902284,
     "ci95_hi": 0.22314025522766562,
-    "n_repeat_ever": 12414,
-    "share_repeat_ever": 0.3184301654482493,
+    "n_repeat_ever": 15635,
+    "share_repeat_ever": 0.40105168654610746,
     "share_12m_if_same_day_counted": 0.22493266641015774,
     "share_3plus_fines_within_12m": 0.09896113889957676,
     "share_3plus_fine_days_within_12m": 0.09513915608567397
@@ -254,8 +310,8 @@
     "share_repeat_12m": 0.1575687944852323,
     "ci95_lo": 0.15382559132546433,
     "ci95_hi": 0.16138571248047653,
-    "n_repeat_ever": 9420,
-    "share_repeat_ever": 0.26396906349829063,
+    "n_repeat_ever": 13531,
+    "share_repeat_ever": 0.37916830129462537,
     "share_12m_if_same_day_counted": 0.15784901642100543,
     "share_3plus_fines_within_12m": 0.049094883147452785,
     "share_3plus_fine_days_within_12m": 0.04881466121167965
@@ -268,8 +324,8 @@
     "share_repeat_12m": 0.22990770048031164,
     "ci95_lo": 0.22605079464535272,
     "ci95_hi": 0.2338105329736771,
-    "n_repeat_ever": 14493,
-    "share_repeat_ever": 0.3207906328161314,
+    "n_repeat_ever": 21021,
+    "share_repeat_ever": 0.4652825427742978,
     "share_12m_if_same_day_counted": 0.2301511764315279,
     "share_3plus_fines_within_12m": 0.09789946656632506,
     "share_3plus_fine_days_within_12m": 0.0975453197281923
@@ -277,53 +333,95 @@
    {
     "dimension": "f1_year",
     "group": "2023",
-    "n_base": 89326,
-    "n_repeat_12m": 24808,
-    "share_repeat_12m": 0.27772429079999106,
-    "ci95_lo": 0.27479680467917544,
-    "ci95_hi": 0.2806708940038164,
-    "n_repeat_ever": 30956,
-    "share_repeat_ever": 0.3465508362626783,
-    "share_12m_if_same_day_counted": 0.27998567046548595,
-    "share_3plus_fines_within_12m": 0.11659539215905783,
-    "share_3plus_fine_days_within_12m": 0.11423325795401115
+    "n_base": 119997,
+    "n_repeat_12m": 36228,
+    "share_repeat_12m": 0.3019075476886922,
+    "ci95_lo": 0.2993164180587345,
+    "ci95_hi": 0.3045113599632214,
+    "n_repeat_ever": 63087,
+    "share_repeat_ever": 0.5257381434535864,
+    "share_12m_if_same_day_counted": 0.3048076201905048,
+    "share_3plus_fines_within_12m": 0.13657008091868963,
+    "share_3plus_fine_days_within_12m": 0.1330616598748302
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2024",
+    "n_base": 434642,
+    "n_repeat_12m": 212468,
+    "share_repeat_12m": 0.4888344890737665,
+    "ci95_lo": 0.4873485083270195,
+    "ci95_hi": 0.49032066718511247,
+    "n_repeat_ever": 246948,
+    "share_repeat_ever": 0.5681641442842615,
+    "share_12m_if_same_day_counted": 0.5052779068750834,
+    "share_3plus_fines_within_12m": 0.29938662163343627,
+    "share_3plus_fine_days_within_12m": 0.2828419710934516
+   },
+   {
+    "dimension": "f1_year",
+    "group": "2025",
+    "n_base": 428440,
+    "n_repeat_12m": 165921,
+    "share_repeat_12m": 0.3872677621137149,
+    "ci95_lo": 0.38581015247434464,
+    "ci95_hi": 0.3887273932840983,
+    "n_repeat_ever": 184027,
+    "share_repeat_ever": 0.42952805527028287,
+    "share_12m_if_same_day_counted": 0.4085566240313696,
+    "share_3plus_fines_within_12m": 0.2079381010176454,
+    "share_3plus_fine_days_within_12m": 0.19069881430305294
    }
   ],
   "by_era": [
    {
     "dimension": "era",
     "group": "ABLE era (F1 before 2024-06-20)",
-    "n_base": 214999,
-    "n_repeat_12m": 51030,
-    "share_repeat_12m": 0.23734994116251704,
-    "ci95_lo": 0.2355562405703494,
-    "ci95_hi": 0.23915302729949278,
-    "n_repeat_ever": 69650,
-    "share_repeat_ever": 0.32395499513951226,
-    "share_12m_if_same_day_counted": 0.2396290215303327,
-    "share_3plus_fines_within_12m": 0.09928418271712891,
-    "share_3plus_fine_days_within_12m": 0.09733998762784943
+    "n_base": 304409,
+    "n_repeat_12m": 87984,
+    "share_repeat_12m": 0.28903219024404664,
+    "ci95_lo": 0.28742452103093435,
+    "ci95_hi": 0.2906451839642498,
+    "n_repeat_ever": 148668,
+    "share_repeat_ever": 0.4883824065648519,
+    "share_12m_if_same_day_counted": 0.2922745385320408,
+    "share_3plus_fines_within_12m": 0.1381365202737107,
+    "share_3plus_fine_days_within_12m": 0.13478248015006128
+   },
+   {
+    "dimension": "era",
+    "group": "ACE era (F1 from 2024-06-20)",
+    "n_base": 804343,
+    "n_repeat_12m": 352855,
+    "share_repeat_12m": 0.4386872267179549,
+    "ci95_lo": 0.43760307739565585,
+    "ci95_hi": 0.43977196168437005,
+    "n_repeat_ever": 398342,
+    "share_repeat_ever": 0.4952389714338286,
+    "share_12m_if_same_day_counted": 0.4584760481535862,
+    "share_3plus_fines_within_12m": 0.25422487670061156,
+    "share_3plus_fine_days_within_12m": 0.23659060873284157
    }
   ],
-  "vehicles_with_tied_f1_time": 174,
+  "vehicles_with_tied_f1_time": 775,
   "mta_figure": 0.09,
   "mta_figure_note": "9% quoted in BRIEF.md; its source and definition were not opened in this project. The dataset's own overview defines a recidivist as a vehicle with more than 2 violations within a given period, which is a different measure.",
   "spec_literal": {
-   "last_record_date": "2024-09-30",
-   "base_f1_through": "2023-10-01",
+   "last_record_date": "2026-12-08",
+   "base_f1_through": "2025-12-08",
    "overall": {
     "dimension": "overall",
     "group": "all",
-    "n_base": 214999,
-    "n_repeat_12m": 51030,
-    "share_repeat_12m": 0.23734994116251704,
-    "ci95_lo": 0.2355562405703494,
-    "ci95_hi": 0.23915302729949278,
-    "n_repeat_ever": 69650,
-    "share_repeat_ever": 0.32395499513951226,
-    "share_12m_if_same_day_counted": 0.2396290215303327,
-    "share_3plus_fines_within_12m": 0.09928418271712891,
-    "share_3plus_fine_days_within_12m": 0.09733998762784943
+    "n_base": 1202494,
+    "n_repeat_12m": 476067,
+    "share_repeat_12m": 0.3958996884807741,
+    "ci95_lo": 0.39502593721242113,
+    "ci95_hi": 0.39677410485978665,
+    "n_repeat_ever": 582492,
+    "share_repeat_ever": 0.4844032485816977,
+    "share_12m_if_same_day_counted": 0.41151806162858195,
+    "share_3plus_fines_within_12m": 0.22069132985278928,
+    "share_3plus_fine_days_within_12m": 0.20677941012595488
    },
    "by_f1_year": [
     {
@@ -334,8 +432,8 @@
      "share_repeat_12m": 0.2874806800618238,
      "ci95_lo": 0.27599919326393124,
      "ci95_hi": 0.2992423818732138,
-     "n_repeat_ever": 2367,
-     "share_repeat_ever": 0.40649149922720246,
+     "n_repeat_ever": 2762,
+     "share_repeat_ever": 0.47432594882363044,
      "share_12m_if_same_day_counted": 0.2936630602782071,
      "share_3plus_fines_within_12m": 0.15421603984200583,
      "share_3plus_fine_days_within_12m": 0.14872059076077623
@@ -348,8 +446,8 @@
      "share_repeat_12m": 0.21900731050404001,
      "ci95_lo": 0.2149297365902284,
      "ci95_hi": 0.22314025522766562,
-     "n_repeat_ever": 12414,
-     "share_repeat_ever": 0.3184301654482493,
+     "n_repeat_ever": 15641,
+     "share_repeat_ever": 0.4012055918943183,
      "share_12m_if_same_day_counted": 0.22493266641015774,
      "share_3plus_fines_within_12m": 0.09896113889957676,
      "share_3plus_fine_days_within_12m": 0.09513915608567397
@@ -362,8 +460,8 @@
      "share_repeat_12m": 0.1575687944852323,
      "ci95_lo": 0.15382559132546433,
      "ci95_hi": 0.16138571248047653,
-     "n_repeat_ever": 9420,
-     "share_repeat_ever": 0.26396906349829063,
+     "n_repeat_ever": 13533,
+     "share_repeat_ever": 0.37922434568178,
      "share_12m_if_same_day_counted": 0.15784901642100543,
      "share_3plus_fines_within_12m": 0.049094883147452785,
      "share_3plus_fine_days_within_12m": 0.04881466121167965
@@ -376,8 +474,8 @@
      "share_repeat_12m": 0.22990770048031164,
      "ci95_lo": 0.22605079464535272,
      "ci95_hi": 0.2338105329736771,
-     "n_repeat_ever": 14493,
-     "share_repeat_ever": 0.3207906328161314,
+     "n_repeat_ever": 21027,
+     "share_repeat_ever": 0.46541534783859756,
      "share_12m_if_same_day_counted": 0.2301511764315279,
      "share_3plus_fines_within_12m": 0.09789946656632506,
      "share_3plus_fine_days_within_12m": 0.0975453197281923
@@ -385,32 +483,74 @@
     {
      "dimension": "f1_year",
      "group": "2023",
-     "n_base": 89326,
-     "n_repeat_12m": 24808,
-     "share_repeat_12m": 0.27772429079999106,
-     "ci95_lo": 0.27479680467917544,
-     "ci95_hi": 0.2806708940038164,
-     "n_repeat_ever": 30956,
-     "share_repeat_ever": 0.3465508362626783,
-     "share_12m_if_same_day_counted": 0.27998567046548595,
-     "share_3plus_fines_within_12m": 0.11659539215905783,
-     "share_3plus_fine_days_within_12m": 0.11423325795401115
+     "n_base": 119997,
+     "n_repeat_12m": 36228,
+     "share_repeat_12m": 0.3019075476886922,
+     "ci95_lo": 0.2993164180587345,
+     "ci95_hi": 0.3045113599632214,
+     "n_repeat_ever": 63098,
+     "share_repeat_ever": 0.525829812411977,
+     "share_12m_if_same_day_counted": 0.3048076201905048,
+     "share_3plus_fines_within_12m": 0.13657008091868963,
+     "share_3plus_fine_days_within_12m": 0.1330616598748302
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2024",
+     "n_base": 434642,
+     "n_repeat_12m": 212468,
+     "share_repeat_12m": 0.4888344890737665,
+     "ci95_lo": 0.4873485083270195,
+     "ci95_hi": 0.49032066718511247,
+     "n_repeat_ever": 247023,
+     "share_repeat_ever": 0.5683367000888088,
+     "share_12m_if_same_day_counted": 0.5052779068750834,
+     "share_3plus_fines_within_12m": 0.29938662163343627,
+     "share_3plus_fine_days_within_12m": 0.2828419710934516
+    },
+    {
+     "dimension": "f1_year",
+     "group": "2025",
+     "n_base": 522182,
+     "n_repeat_12m": 201149,
+     "share_repeat_12m": 0.38520860542875857,
+     "ci95_lo": 0.3838895301711799,
+     "ci95_hi": 0.3865293696115709,
+     "n_repeat_ever": 219408,
+     "share_repeat_ever": 0.4201753411645748,
+     "share_12m_if_same_day_counted": 0.40627022762178705,
+     "share_3plus_fines_within_12m": 0.20669996284820236,
+     "share_3plus_fine_days_within_12m": 0.18963694650524146
     }
    ],
    "by_era": [
     {
      "dimension": "era",
      "group": "ABLE era (F1 before 2024-06-20)",
-     "n_base": 214999,
-     "n_repeat_12m": 51030,
-     "share_repeat_12m": 0.23734994116251704,
-     "ci95_lo": 0.2355562405703494,
-     "ci95_hi": 0.23915302729949278,
-     "n_repeat_ever": 69650,
-     "share_repeat_ever": 0.32395499513951226,
-     "share_12m_if_same_day_counted": 0.2396290215303327,
-     "share_3plus_fines_within_12m": 0.09928418271712891,
-     "share_3plus_fine_days_within_12m": 0.09733998762784943
+     "n_base": 304409,
+     "n_repeat_12m": 87984,
+     "share_repeat_12m": 0.28903219024404664,
+     "ci95_lo": 0.28742452103093435,
+     "ci95_hi": 0.2906451839642498,
+     "n_repeat_ever": 148701,
+     "share_repeat_ever": 0.48849081334651734,
+     "share_12m_if_same_day_counted": 0.2922745385320408,
+     "share_3plus_fines_within_12m": 0.1381365202737107,
+     "share_3plus_fine_days_within_12m": 0.13478248015006128
+    },
+    {
+     "dimension": "era",
+     "group": "ACE era (F1 from 2024-06-20)",
+     "n_base": 898085,
+     "n_repeat_12m": 388083,
+     "share_repeat_12m": 0.4321227946129821,
+     "ci95_lo": 0.4310985677158504,
+     "ci95_hi": 0.4331476021820506,
+     "n_repeat_ever": 433791,
+     "share_repeat_ever": 0.48301775444417844,
+     "share_12m_if_same_day_counted": 0.4519360639583113,
+     "share_3plus_fines_within_12m": 0.2486735665332346,
+     "share_3plus_fine_days_within_12m": 0.231183017197704
     }
    ]
   }
@@ -418,126 +558,162 @@
  "repeat_ever": {
   "definition": "Share fined again on any later calendar date up to the cut, no time limit (context only; longer follow-up for earlier F1).",
   "base_vehicles": {
-   "n": 214999,
-   "k": 69650,
-   "share": 0.32395499513951226,
-   "ci95_lo": 0.321980002071716,
-   "ci95_hi": 0.32593627900461003
+   "n": 1108752,
+   "k": 547010,
+   "share": 0.4933564945091418,
+   "ci95_lo": 0.49242592020361486,
+   "ci95_hi": 0.49428711484960686
   },
   "all_fined_vehicles": {
-   "n": 460784,
-   "k": 129124,
-   "share": 0.28022674398416614,
-   "ci95_lo": 0.27893184286594586,
-   "ci95_hi": 0.28152530947826715
+   "n": 1610803,
+   "k": 690014,
+   "share": 0.4283664731193076,
+   "ci95_lo": 0.42760246872323404,
+   "ci95_hi": 0.4291308191792491
   }
  },
  "fines_per_vehicle": {
-  "through": "2024-09-30",
-  "whole_file": {
-   "vehicles_fined": 460784,
-   "fines": 813022,
-   "mean_fines_per_vehicle": 1.7644319247196083,
+  "through": "2026-09-30",
+  "to_cut": {
+   "vehicles_fined": 1610803,
+   "fines": 4136873,
+   "mean_fines_per_vehicle": 2.5682054230095175,
    "median_fines_per_vehicle": 1.0,
-   "max_fines_one_vehicle": 352,
-   "share_of_fines_to_vehicles_with_2plus": 0.5984339907161184,
-   "share_of_fines_to_vehicles_with_5plus": 0.2585206796372054,
-   "share_of_vehicles_with_2plus": 0.2914641133372687,
-   "share_of_vehicles_with_5plus": 0.04797909649640612,
-   "top_1pct_vehicles": 4608,
-   "top_1pct_share_of_fines": 0.12123903166211984,
-   "top_1pct_min_fines": 10,
-   "top_10pct_share_of_fines": 0.3624047073756922
+   "max_fines_one_vehicle": 724,
+   "share_of_fines_to_vehicles_with_2plus": 0.7841002128902677,
+   "share_of_fines_to_vehicles_with_5plus": 0.45485104328801007,
+   "share_of_vehicles_with_2plus": 0.4455249959181849,
+   "share_of_vehicles_with_5plus": 0.11950437142220371,
+   "top_1pct_vehicles": 16109,
+   "top_1pct_share_of_fines": 0.13167312605438938,
+   "top_1pct_min_fines": 17,
+   "top_10pct_share_of_fines": 0.4168791258518209
   },
   "bins": [
    {
     "fines_per_vehicle": "1",
-    "vehicles": 326482,
-    "share_of_vehicles": 0.7085358866627314,
-    "fines": 326482,
-    "share_of_fines": 0.40156600928388164
+    "vehicles": 893150,
+    "share_of_vehicles": 0.554475004081815,
+    "fines": 893150,
+    "share_of_fines": 0.2158997871097324
    },
    {
     "fines_per_vehicle": "2",
-    "vehicles": 72772,
-    "share_of_vehicles": 0.15793083093162957,
-    "fines": 145544,
-    "share_of_fines": 0.17901606598591427
+    "vehicles": 296237,
+    "share_of_vehicles": 0.1839064118951852,
+    "fines": 592474,
+    "share_of_fines": 0.14321783627391993
    },
    {
     "fines_per_vehicle": "3-4",
-    "vehicles": 39422,
-    "share_of_vehicles": 0.08555418590923296,
-    "fines": 130813,
-    "share_of_fines": 0.16089724509299871
+    "vehicles": 228918,
+    "share_of_vehicles": 0.142114212600796,
+    "fines": 769588,
+    "share_of_fines": 0.1860313333283376
    },
    {
     "fines_per_vehicle": "5-9",
-    "vehicles": 16580,
-    "share_of_vehicles": 0.03598215215806105,
-    "fines": 102413,
-    "share_of_fines": 0.12596584102275216
+    "vehicles": 139098,
+    "share_of_vehicles": 0.08635320396100578,
+    "fines": 878048,
+    "share_of_fines": 0.21224920368597247
    },
    {
     "fines_per_vehicle": "10+",
-    "vehicles": 5528,
-    "share_of_vehicles": 0.011996944338345082,
-    "fines": 107770,
-    "share_of_fines": 0.13255483861445325
+    "vehicles": 53400,
+    "share_of_vehicles": 0.03315116746119792,
+    "fines": 1003613,
+    "share_of_fines": 0.24260183960203757
    }
   ]
  },
  "time_to_second_fine": {
   "among": "base vehicles with a repeat within 12 months",
-  "p10": 4.0,
-  "p25": 13.0,
-  "p50": 54.0,
-  "p75": 170.0,
-  "p90": 282.0,
-  "n": 51030,
-  "mean": 100.51144424848128,
-  "share_within_7_days": 0.1861845972957084,
-  "share_within_30_days": 0.40023515579071134
+  "p10": 5.0,
+  "p25": 15.0,
+  "p50": 61.0,
+  "p75": 163.0,
+  "p90": 268.0,
+  "n": 440839,
+  "mean": 99.87933236396961,
+  "share_within_7_days": 0.15508609719194535,
+  "share_within_30_days": 0.3660633473898634
  },
  "hazard_second_fine": {
   "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the whole month on or before the cut; all fined vehicles (cohorts weighted toward recent years).",
-  "cumulative_repeat_by_day_360": 0.28567067212419794,
-  "cumulative_repeat_by_day_360_base_only": 0.23561504937232247,
-  "cumulative_repeat_by_day_360_spec_literal": 0.28567067212419794,
+  "cumulative_repeat_by_day_360": 0.3963276178302738,
+  "cumulative_repeat_by_day_360_base_only": 0.3956258928957964,
+  "cumulative_repeat_by_day_360_spec_literal": 0.384425453830485,
   "table": "tables/hazard_second_fine.csv"
  },
  "same_day": {
-  "vehicles_fined": 460784,
-  "vehicles_with_2plus_fines_on_some_day": 16586,
-  "share_of_fined_vehicles": 0.03599517344352234,
-  "vehicle_days_with_a_fine": 774199,
-  "vehicle_days_with_2plus_fines": 28145,
-  "share_of_vehicle_days": 0.03635370234267934,
-  "fines_that_are_2nd_or_later_on_their_day": 38823,
-  "share_of_all_fines": 0.04775147535983036,
-  "base_vehicles_with_2plus_fines_on_f1_day": 1144,
-  "share_of_base_vehicles_with_2plus_fines_on_f1_day": 0.005320954981185959
+  "vehicles_fined": 1610803,
+  "vehicles_with_2plus_fines_on_some_day": 119856,
+  "share_of_fined_vehicles": 0.07440760912414492,
+  "vehicle_days_with_a_fine": 3884823,
+  "vehicle_days_with_2plus_fines": 199893,
+  "share_of_vehicle_days": 0.051454853927707905,
+  "fines_that_are_2nd_or_later_on_their_day": 252050,
+  "share_of_all_fines": 0.06092766202878357,
+  "base_vehicles_with_2plus_fines_on_f1_day": 33381,
+  "share_of_base_vehicles_with_2plus_fines_on_f1_day": 0.030106822806182085
  },
  "per_1000_bus_miles": {
   "computed": true,
   "camera_routes": 82,
   "camera_routes_with_mileage": 82,
   "camera_routes_without_mileage": [],
-  "fines_total": 807823.0,
-  "fines_in_route_months_with_mileage": 807823.0,
+  "fines_total": 4138079.0,
+  "fines_in_route_months_with_mileage": 4138078.5,
   "fines_on_route_labels_without_mileage": 0.0,
   "route_labels_without_mileage": [],
-  "fines_on_routes_not_in_treatment_list": 0.0,
+  "fines_on_routes_not_in_treatment_list": 0.5,
   "fines_without_route_label": 5199,
   "label_actions": [
+   {
+    "label": "Q10/Q80",
+    "fines": 12644,
+    "credited_to": "Q10+Q80",
+    "action": "two routes: half to each"
+   },
    {
     "label": "",
     "fines": 5199,
     "credited_to": "",
     "action": "no route label: left out of the per-mile rates"
+   },
+   {
+    "label": "BX28-BX38",
+    "fines": 4867,
+    "credited_to": "BX28+BX38",
+    "action": "two routes: half to each"
+   },
+   {
+    "label": "BX6",
+    "fines": 247,
+    "credited_to": "BX6+",
+    "action": "credited to camera route BX6+"
+   },
+   {
+    "label": "B82",
+    "fines": 17,
+    "credited_to": "B82+",
+    "action": "credited to camera route B82+"
+   },
+   {
+    "label": "Q44?+",
+    "fines": 3,
+    "credited_to": "Q44+",
+    "action": "credited to camera route Q44+"
+   },
+   {
+    "label": "BX12/BX22",
+    "fines": 1,
+    "credited_to": "BX12+BX22",
+    "action": "two routes: half to each (a half on a non-camera route is left out)"
    }
   ],
-  "last_complete_month": "2024-09",
+  "last_complete_month": "2026-09",
   "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"
  },
  "hazard_rows": [
@@ -545,226 +721,226 @@
    "month_since_f1": 0,
    "days_from": 1,
    "days_to": 30,
-   "at_risk": 405300,
-   "second_fines": 47965,
-   "hazard": 0.11834443622008389,
-   "cumulative_repeat": 0.11834443622008384
+   "at_risk": 1562780,
+   "second_fines": 225394,
+   "hazard": 0.1442263146444157,
+   "cumulative_repeat": 0.1442263146444157
   },
   {
    "month_since_f1": 1,
    "days_from": 31,
    "days_to": 60,
-   "at_risk": 320472,
-   "second_fines": 13372,
-   "hazard": 0.04172595421752914,
-   "cumulative_repeat": 0.1551323559099944
+   "at_risk": 1295284,
+   "second_fines": 82346,
+   "hazard": 0.0635737027555347,
+   "cumulative_repeat": 0.19863101654322013
   },
   {
    "month_since_f1": 2,
    "days_from": 61,
    "days_to": 90,
-   "at_risk": 278745,
-   "second_fines": 7532,
-   "hazard": 0.027021112486322624,
-   "cumulative_repeat": 0.17796161955700485
+   "at_risk": 1174973,
+   "second_fines": 54962,
+   "hazard": 0.04677724509414259,
+   "cumulative_repeat": 0.2361168498932218
   },
   {
    "month_since_f1": 3,
    "days_from": 91,
    "days_to": 120,
-   "at_risk": 255260,
-   "second_fines": 5559,
-   "hazard": 0.021777795189218834,
-   "cumulative_repeat": 0.19586380304396955
+   "at_risk": 1082712,
+   "second_fines": 41638,
+   "hazard": 0.038457133568298864,
+   "cumulative_repeat": 0.265493606227451
   },
   {
    "month_since_f1": 4,
    "days_from": 121,
    "days_to": 150,
-   "at_risk": 242911,
-   "second_fines": 4580,
-   "hazard": 0.018854642235221954,
-   "cumulative_repeat": 0.21102550334596748
+   "at_risk": 1009140,
+   "second_fines": 32568,
+   "hazard": 0.03227302455556216,
+   "cumulative_repeat": 0.28919834910988984
   },
   {
    "month_since_f1": 5,
    "days_from": 151,
    "days_to": 180,
-   "at_risk": 230036,
-   "second_fines": 4007,
-   "hazard": 0.017419012676276758,
-   "cumulative_repeat": 0.22476866010444319
+   "at_risk": 968655,
+   "second_fines": 28178,
+   "hazard": 0.02908982042109936,
+   "cumulative_repeat": 0.309875441489304
   },
   {
    "month_since_f1": 6,
    "days_from": 181,
    "days_to": 210,
-   "at_risk": 218186,
-   "second_fines": 3640,
-   "hazard": 0.016683013575573134,
-   "cumulative_repeat": 0.23770185507213049
+   "at_risk": 913188,
+   "second_fines": 24607,
+   "hazard": 0.026946258601733705,
+   "cumulative_repeat": 0.32847171631034056
   },
   {
    "month_since_f1": 7,
    "days_from": 211,
    "days_to": 240,
-   "at_risk": 207098,
-   "second_fines": 3175,
-   "hazard": 0.015330906141053993,
-   "cumulative_repeat": 0.2493885763835193
+   "at_risk": 857518,
+   "second_fines": 20930,
+   "hazard": 0.024407650918114837,
+   "cumulative_repeat": 0.3448621442402785
   },
   {
    "month_since_f1": 8,
    "days_from": 241,
    "days_to": 270,
-   "at_risk": 195650,
-   "second_fines": 2675,
-   "hazard": 0.013672374137490416,
-   "cumulative_repeat": 0.2596512165990782
+   "at_risk": 812148,
+   "second_fines": 18045,
+   "hazard": 0.0222188566615937,
+   "cumulative_repeat": 0.35941855835098757
   },
   {
    "month_since_f1": 9,
    "days_from": 271,
    "days_to": 300,
-   "at_risk": 183952,
-   "second_fines": 2286,
-   "hazard": 0.012427154909976515,
-   "cumulative_repeat": 0.26885164561781405
+   "at_risk": 768407,
+   "second_fines": 15936,
+   "hazard": 0.020739009405172,
+   "cumulative_repeat": 0.3727035828941251
   },
   {
    "month_since_f1": 10,
    "days_from": 301,
    "days_to": 330,
-   "at_risk": 174886,
-   "second_fines": 2101,
-   "hazard": 0.012013540249076542,
-   "cumulative_repeat": 0.2776353258012305
+   "at_risk": 727273,
+   "second_fines": 14298,
+   "hazard": 0.019659742627596514,
+   "cumulative_repeat": 0.38503606900564
   },
   {
    "month_since_f1": 11,
    "days_from": 331,
    "days_to": 360,
-   "at_risk": 167211,
-   "second_fines": 1860,
-   "hazard": 0.011123670093474711,
-   "cumulative_repeat": 0.28567067212419794
+   "at_risk": 687260,
+   "second_fines": 12619,
+   "hazard": 0.018361318860402178,
+   "cumulative_repeat": 0.3963276178302738
   },
   {
    "month_since_f1": 12,
    "days_from": 361,
    "days_to": 390,
-   "at_risk": 158726,
-   "second_fines": 1678,
-   "hazard": 0.010571676977936822,
-   "cumulative_repeat": 0.2932223310343677
+   "at_risk": 648034,
+   "second_fines": 11091,
+   "hazard": 0.01711484273973279,
+   "cumulative_repeat": 0.4066593757174285
   },
   {
    "month_since_f1": 13,
    "days_from": 391,
    "days_to": 420,
-   "at_risk": 150406,
-   "second_fines": 1448,
-   "hazard": 0.009627275507626026,
-   "cumulative_repeat": 0.3000266743761375
+   "at_risk": 611686,
+   "second_fines": 9778,
+   "hazard": 0.01598532580441599,
+   "cumulative_repeat": 0.41614411890958103
   },
   {
    "month_since_f1": 14,
    "days_from": 421,
    "days_to": 450,
-   "at_risk": 142984,
-   "second_fines": 1258,
-   "hazard": 0.008798187209757734,
-   "cumulative_repeat": 0.30618517073681295
+   "at_risk": 575562,
+   "second_fines": 8695,
+   "hazard": 0.01510697370569982,
+   "cumulative_repeat": 0.42496441435313215
   },
   {
    "month_since_f1": 15,
    "days_from": 451,
    "days_to": 480,
-   "at_risk": 135986,
-   "second_fines": 1205,
-   "hazard": 0.008861206300648596,
-   "cumulative_repeat": 0.3123332070733633
+   "at_risk": 538338,
+   "second_fines": 7799,
+   "hazard": 0.014487180916078746,
+   "cumulative_repeat": 0.4332950589155816
   },
   {
    "month_since_f1": 16,
    "days_from": 481,
    "days_to": 510,
-   "at_risk": 129631,
-   "second_fines": 1181,
-   "hazard": 0.00911047511783447,
-   "cumulative_repeat": 0.3185981782796825
+   "at_risk": 501033,
+   "second_fines": 6867,
+   "hazard": 0.013705684056738778,
+   "cumulative_repeat": 0.4410621377914774
   },
   {
    "month_since_f1": 17,
    "days_from": 511,
    "days_to": 540,
-   "at_risk": 123249,
-   "second_fines": 1185,
-   "hazard": 0.00961468247206874,
-   "cumulative_repeat": 0.3251496404314126
+   "at_risk": 466424,
+   "second_fines": 6254,
+   "hazard": 0.013408400939917329,
+   "cumulative_repeat": 0.4485566007484696
   },
   {
    "month_since_f1": 18,
    "days_from": 541,
    "days_to": 570,
-   "at_risk": 115422,
-   "second_fines": 996,
-   "hazard": 0.008629204137859333,
-   "cumulative_repeat": 0.33097306194663767
+   "at_risk": 431847,
+   "second_fines": 5552,
+   "hazard": 0.012856405162013399,
+   "cumulative_repeat": 0.4556461805131652
   },
   {
    "month_since_f1": 19,
    "days_from": 571,
    "days_to": 600,
-   "at_risk": 106267,
-   "second_fines": 850,
-   "hazard": 0.007998720204767237,
-   "cumulative_repeat": 0.33632442123357864
+   "at_risk": 401599,
+   "second_fines": 5116,
+   "hazard": 0.012739075545506837,
+   "cumulative_repeat": 0.4625807449430931
   },
   {
    "month_since_f1": 20,
    "days_from": 601,
    "days_to": 630,
-   "at_risk": 97428,
-   "second_fines": 650,
-   "hazard": 0.006671593381779365,
-   "cumulative_repeat": 0.3407521948325253
+   "at_risk": 370222,
+   "second_fines": 4535,
+   "hazard": 0.012249407112489263,
+   "cumulative_repeat": 0.4691638121883759
   },
   {
    "month_since_f1": 21,
    "days_from": 631,
    "days_to": 660,
-   "at_risk": 89014,
-   "second_fines": 521,
-   "hazard": 0.005853011885770778,
-   "cumulative_repeat": 0.3446107800718389
+   "at_risk": 334901,
+   "second_fines": 4015,
+   "hazard": 0.011988617531748189,
+   "cumulative_repeat": 0.47552780421606067
   },
   {
    "month_since_f1": 22,
    "days_from": 661,
    "days_to": 690,
-   "at_risk": 84159,
-   "second_fines": 430,
-   "hazard": 0.005109376299623332,
-   "cumulative_repeat": 0.34795941021916843
+   "at_risk": 299829,
+   "second_fines": 3388,
+   "hazard": 0.011299774204629973,
+   "cumulative_repeat": 0.4814542216050257
   },
   {
    "month_since_f1": 23,
    "days_from": 691,
    "days_to": 720,
-   "at_risk": 80114,
-   "second_fines": 365,
-   "hazard": 0.004556007689043113,
-   "cumulative_repeat": 0.3509301121597781
+   "at_risk": 262032,
+   "second_fines": 2770,
+   "hazard": 0.01057122794162545,
+   "cumulative_repeat": 0.48693588722660663
   },
   {
    "month_since_f1": 24,
    "days_from": 721,
    "days_to": 750,
-   "at_risk": 77994,
-   "second_fines": 371,
-   "hazard": 0.004756776162268893,
-   "cumulative_repeat": 0.35401759232990304
+   "at_risk": 231574,
+   "second_fines": 2352,
+   "hazard": 0.010156580617858655,
+   "cumulative_repeat": 0.49214686425011966
   }
  ],
  "per_mile_rows": [
@@ -772,258 +948,258 @@
    "k": 0,
    "ABLE": "2.2 (0.2-20.0)",
    "ABLE_n": 21,
-   "ACE": "18.3 (4.8-78.7)",
-   "ACE_n": 13
+   "ACE": "17.4 (6.4-46.7)",
+   "ACE_n": 54
   },
   {
    "k": 1,
    "ABLE": "17.0 (1.9-23.4)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "60.1 (22.9-122.8)",
+   "ACE_n": 51
   },
   {
    "k": 2,
    "ABLE": "11.7 (1.0-19.4)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "69.4 (24.6-111.7)",
+   "ACE_n": 47
   },
   {
    "k": 3,
    "ABLE": "10.7 (0.8-19.1)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "65.0 (29.4-131.4)",
+   "ACE_n": 43
   },
   {
    "k": 4,
    "ABLE": "6.9 (1.4-22.2)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "55.3 (27.1-101.4)",
+   "ACE_n": 42
   },
   {
    "k": 5,
    "ABLE": "6.9 (0.9-19.3)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "63.6 (18.9-109.4)",
+   "ACE_n": 39
   },
   {
    "k": 6,
    "ABLE": "6.5 (3.8-18.7)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "49.6 (21.6-87.2)",
+   "ACE_n": 37
   },
   {
    "k": 7,
    "ABLE": "9.0 (2.8-20.0)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "42.6 (19.2-85.4)",
+   "ACE_n": 35
   },
   {
    "k": 8,
    "ABLE": "8.4 (1.6-15.9)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "45.6 (21.1-99.7)",
+   "ACE_n": 33
   },
   {
    "k": 9,
    "ABLE": "9.4 (2.4-16.3)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "52.7 (23.4-88.8)",
+   "ACE_n": 33
   },
   {
    "k": 10,
    "ABLE": "12.9 (1.8-31.9)",
    "ABLE_n": 21,
-   "ACE": "",
-   "ACE_n": 0
+   "ACE": "51.4 (26.0-85.2)",
+   "ACE_n": 30
   },
   {
    "k": 11,
-   "ABLE": "13.5 (2.9-24.7)",
-   "ABLE_n": 20,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "14.1 (3.3-33.0)",
+   "ABLE_n": 21,
+   "ACE": "40.0 (13.8-78.0)",
+   "ACE_n": 26
   },
   {
    "k": 12,
-   "ABLE": "12.6 (4.5-34.6)",
-   "ABLE_n": 20,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "14.0 (5.4-37.9)",
+   "ABLE_n": 21,
+   "ACE": "46.9 (20.2-116.8)",
+   "ACE_n": 22
   },
   {
    "k": 13,
-   "ABLE": "16.0 (6.9-35.5)",
-   "ABLE_n": 19,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "16.4 (9.5-53.0)",
+   "ABLE_n": 21,
+   "ACE": "37.9 (20.1-105.6)",
+   "ACE_n": 18
   },
   {
    "k": 14,
-   "ABLE": "11.8 (6.1-28.6)",
-   "ABLE_n": 19,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "14.3 (8.6-44.7)",
+   "ABLE_n": 21,
+   "ACE": "37.3 (19.9-108.1)",
+   "ACE_n": 18
   },
   {
    "k": 15,
-   "ABLE": "10.2 (3.8-25.3)",
-   "ABLE_n": 18,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "13.9 (7.8-41.2)",
+   "ABLE_n": 21,
+   "ACE": "45.2 (22.0-98.4)",
+   "ACE_n": 18
   },
   {
    "k": 16,
-   "ABLE": "9.3 (4.5-25.4)",
-   "ABLE_n": 17,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "16.2 (6.3-49.4)",
+   "ABLE_n": 21,
+   "ACE": "52.9 (27.7-121.1)",
+   "ACE_n": 18
   },
   {
    "k": 17,
-   "ABLE": "10.4 (2.1-19.1)",
-   "ABLE_n": 16,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "14.1 (5.9-46.3)",
+   "ABLE_n": 21,
+   "ACE": "70.5 (34.9-145.7)",
+   "ACE_n": 13
   },
   {
    "k": 18,
-   "ABLE": "10.8 (5.3-28.8)",
-   "ABLE_n": 16,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "28.2 (7.7-36.2)",
+   "ABLE_n": 21,
+   "ACE": "42.2 (21.5-100.9)",
+   "ACE_n": 13
   },
   {
    "k": 19,
-   "ABLE": "9.1 (2.7-37.6)",
-   "ABLE_n": 16,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "26.3 (7.6-49.1)",
+   "ABLE_n": 21,
+   "ACE": "8.5 (5.6-18.9)",
+   "ACE_n": 13
   },
   {
    "k": 20,
-   "ABLE": "11.0 (4.0-27.4)",
-   "ABLE_n": 16,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "18.7 (7.9-46.9)",
+   "ABLE_n": 21,
+   "ACE": "43.8 (28.5-105.8)",
+   "ACE_n": 13
   },
   {
    "k": 21,
-   "ABLE": "19.5 (6.9-50.1)",
-   "ABLE_n": 16,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "26.8 (9.4-58.0)",
+   "ABLE_n": 21,
+   "ACE": "50.8 (27.0-104.7)",
+   "ACE_n": 13
   },
   {
    "k": 22,
-   "ABLE": "27.3 (5.4-63.0)",
-   "ABLE_n": 13,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "34.3 (11.1-97.0)",
+   "ABLE_n": 21,
+   "ACE": "43.9 (30.1-107.4)",
+   "ACE_n": 13
   },
   {
    "k": 23,
-   "ABLE": "10.4 (4.1-14.9)",
-   "ABLE_n": 9,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "35.9 (12.7-86.9)",
+   "ABLE_n": 21,
+   "ACE": "47.8 (25.3-98.6)",
+   "ACE_n": 13
   },
   {
    "k": 24,
-   "ABLE": "9.9 (2.4-15.9)",
-   "ABLE_n": 7,
-   "ACE": "",
-   "ACE_n": 0
+   "ABLE": "39.9 (15.2-82.2)",
+   "ABLE_n": 21,
+   "ACE": "51.6 (28.7-87.0)",
+   "ACE_n": 13
   },
   {
    "k": 25,
-   "ABLE": "7.7 (1.5-13.5)",
-   "ABLE_n": 7,
+   "ABLE": "41.2 (11.8-85.4)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 26,
-   "ABLE": "6.6 (2.1-9.7)",
-   "ABLE_n": 7,
+   "ABLE": "37.0 (8.6-71.3)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 27,
-   "ABLE": "2.8 (2.2-7.4)",
-   "ABLE_n": 7,
+   "ABLE": "32.3 (9.3-72.8)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 28,
-   "ABLE": "5.9 (2.0-17.4)",
-   "ABLE_n": 7,
+   "ABLE": "35.7 (11.5-67.6)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 29,
-   "ABLE": "3.5 (2.5-13.7)",
-   "ABLE_n": 7,
+   "ABLE": "34.5 (10.2-76.6)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 30,
-   "ABLE": "4.6 (1.5-6.8)",
-   "ABLE_n": 7,
+   "ABLE": "31.8 (8.9-71.7)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 31,
-   "ABLE": "2.5 (0.9-7.6)",
-   "ABLE_n": 7,
+   "ABLE": "30.1 (5.3-58.5)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 32,
-   "ABLE": "9.5 (2.1-13.2)",
-   "ABLE_n": 7,
+   "ABLE": "36.6 (13.1-65.4)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 33,
-   "ABLE": "5.9 (1.5-16.8)",
-   "ABLE_n": 7,
+   "ABLE": "27.0 (7.8-65.0)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 34,
-   "ABLE": "4.1 (1.3-14.7)",
-   "ABLE_n": 7,
+   "ABLE": "25.2 (9.4-50.1)",
+   "ABLE_n": 21,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 35,
-   "ABLE": "7.1 (1.4-12.7)",
-   "ABLE_n": 7,
+   "ABLE": "20.9 (9.5-44.0)",
+   "ABLE_n": 20,
    "ACE": "",
    "ACE_n": 0
   },
   {
    "k": 36,
-   "ABLE": "7.9 (1.5-15.1)",
-   "ABLE_n": 7,
+   "ABLE": "31.3 (11.1-51.1)",
+   "ABLE_n": 20,
    "ACE": "",
    "ACE_n": 0
   }

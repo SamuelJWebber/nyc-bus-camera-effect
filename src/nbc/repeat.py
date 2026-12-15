@@ -868,6 +868,25 @@ def compute_all(breaks: list[str] | None = None) -> dict:
                                                           short["records"])],
         "technical_issue_share_median_month": tech_med,
     }
+    day = df["ts"].dt.normalize()
+    daily = pd.DataFrame({"day": day, "issued": df["issued"]}).groupby("day").agg(
+        records=("issued", "size"), fines=("issued", "sum"))
+    daily_rows = []
+    for m in S["data"]["short_months_inside_cut"]:
+        start = pd.Period(m["month"], "M").start_time
+        before = daily.loc[(daily.index >= start - pd.Timedelta(days=90)) & (daily.index < start), "fines"]
+        ref = float(before.median()) if len(before) else np.nan
+        sub = daily.loc[(daily.index >= start) & (daily.index <= pd.Period(m["month"], "M").end_time)].copy()
+        sub["reference_daily_fines"] = ref
+        sub["low"] = sub["fines"] < 0.25 * ref
+        daily_rows.append(sub.reset_index().assign(month=m["month"]))
+        low = sub.index[sub["low"]]
+        m["days_below_25pct_of_usual"] = int(len(low))
+        m["first_low_day"] = str(low.min().date()) if len(low) else None
+        m["last_low_day"] = str(low.max().date()) if len(low) else None
+        m["usual_daily_fines_90_days_before"] = ref
+    if daily_rows:
+        pd.concat(daily_rows, ignore_index=True).to_csv(tables / "short_months_daily.csv", index=False)
     rec.to_csv(tables / "records_by_month.csv", index=False)
     tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=200)]
     tail.groupby(tail["ts"].dt.to_period("W-SUN").astype(str)).agg(
@@ -952,7 +971,7 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     fpv.to_csv(tables / "fines_per_vehicle.csv", index=False)
     fpy = fines_per_vehicle_by_year(fines)
     fpy.to_csv(tables / "fines_per_vehicle_by_year.csv", index=False)
-    S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "whole_file": conc, "bins": fpv.to_dict("records")}
+    S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "to_cut": conc, "bins": fpv.to_dict("records")}
 
     # 4. time to second fine and hazard
     tts, q = time_to_second(vs)
@@ -1081,7 +1100,7 @@ def pct(x, digits: int = 1) -> str:
 
 
 def write_readme(S: dict) -> str:
-    d, r, f = S["data"], S["repeat_12m"], S["fines_per_vehicle"]["whole_file"]
+    d, r, f = S["data"], S["repeat_12m"], S["fines_per_vehicle"]["to_cut"]
     ov = r["overall"]
     lit = r["spec_literal"]
     lo = lit["overall"]
@@ -1134,9 +1153,13 @@ def write_readme(S: dict) -> str:
     for m in d["short_months_inside_cut"]:
         w(f"- **Short month inside the cut: {m['month']}** has {m['fines']:,} fines against a running median of "
           f"{m['rolling_median']:,.0f} ({m['records']:,} records, {pct(m['technical_issue_share'])} of them "
-          f"\"TECHNICAL ISSUE/OTHER\" against {pct(d['technical_issue_share_median_month'])} in the median month). "
-          "It is kept; vehicles whose 12 months include it had less chance of a recorded repeat "
-          "(`tables/records_by_month_and_status.csv`, `tables/repeat_12m_by_f1_month.csv`).")
+          f"\"TECHNICAL ISSUE/OTHER\" against {pct(d['technical_issue_share_median_month'])} in the median month)"
+          + (f"; {m['days_below_25pct_of_usual']} days between {m['first_low_day']} and {m['last_low_day']} have "
+             f"under a quarter of the usual {m['usual_daily_fines_90_days_before']:,.0f} fines a day"
+             if m.get("days_below_25pct_of_usual") else "")
+          + ". It is kept; vehicles whose 12 months include it had less chance of a recorded repeat "
+          "(`tables/short_months_daily.csv`, `tables/records_by_month_and_status.csv`, "
+          "`tables/repeat_12m_by_f1_month.csv`).")
     w("")
     w("## Definitions")
     w("")
@@ -1172,6 +1195,10 @@ def write_readme(S: dict) -> str:
               f"{pct(g['share_repeat_ever'])} |")
     w(f"| **all** | **{ov['n_base']:,}** | **{pct(ov['share_repeat_12m'])}** | {pct(ov['ci95_lo'])} to "
       f"{pct(ov['ci95_hi'])} | {pct(ov['share_repeat_ever'])} |")
+    w("")
+    w(f"F1 year 2019 covers 7 October to 31 December only; F1 year {r['base_f1_through'][:4]} covers F1 up to "
+      f"{r['base_f1_through']} (the base rule); by F1 month: `tables/repeat_12m_by_f1_month.csv`. By the route of "
+      "the first fine (routes with 500+ base vehicles): `tables/repeat_12m_by_first_route.csv`.")
     w("")
     w(f"Counting a second fine on the same day as a repeat would give {pct(ov['share_12m_if_same_day_counted'])}. "
       f"The hazard table (section 4), which uses every fined vehicle, gives a cumulative "
@@ -1250,6 +1277,12 @@ def write_readme(S: dict) -> str:
         for a in pm["label_actions"]:
             w(f"| `{a['label'] or '(empty)'}` | {a['fines']:,} | {a['action']} |")
         w("")
+        shorts = [m["month"] for m in d["short_months_inside_cut"]]
+        if shorts:
+            w(f"Calendar months with few fines ({', '.join(shorts)}; see \"Data used\") pull down every route that "
+              "is running in them, so a dip at one month-since-start shared by routes that started together (for "
+              "example the ACE routes of September 2024 in April 2026) comes from the file, not from drivers.")
+            w("")
         w(f"Route-months after {pm['last_complete_month']} are short (processing lag); the curve is given with them "
           "(`months_complete_only = False`) and without them (`True`, the one to read and the one below).")
         w("")
