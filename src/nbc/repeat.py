@@ -66,6 +66,9 @@ FINE_BINS = [(1, 1, "1"), (2, 2, "2"), (3, 4, "3-4"), (5, 9, "5-9"), (10, None, 
 MTA_FIGURE = 0.09
 # cudb-vcni splits the M14 SBS into its two branches; the violation file and ki2b-sg5y call it M14+.
 SPEEDS_ROUTE_ALIASES = {"M14A+": "M14+", "M14D+": "M14+"}
+# Violation-file labels mapped to the camera route they stand for (fines-per-mile only; listed in the README):
+# local-route labels on an SBS camera corridor, and one typo.
+FINE_ROUTE_ALIASES = {"B82": "B82+", "BX6": "BX6+", "Q44?+": "Q44+"}
 
 
 class PullStopped(RuntimeError):
@@ -639,7 +642,6 @@ def split_route_label(label: str) -> list[str]:
         return []
     parts = [p.strip() for p in label.replace("/", "-").split("-")]
     if len(parts) > 1 and all(len(p) >= 2 and p[0].isalpha() and any(ch.isdigit() for ch in p) for p in parts):
-        # 'BX28-38' style: second part without a borough prefix
         return parts
     if len(parts) == 2 and parts[1].isdigit():
         prefix = "".join(ch for ch in parts[0] if ch.isalpha())
@@ -655,7 +657,7 @@ def route_month_fines(fines_all: pd.DataFrame) -> pd.DataFrame:
     g = f.groupby(["route", "month", "vtype"], observed=True).size().rename("fines").reset_index()
     rows = []
     for label, sub in g.groupby("route", observed=True):
-        parts = split_route_label(str(label))
+        parts = [FINE_ROUTE_ALIASES.get(p, p) for p in split_route_label(str(label))]
         for p in parts:
             s = sub.copy()
             s["route_id"] = p
@@ -775,25 +777,62 @@ def records_table(df: pd.DataFrame) -> pd.DataFrame:
     return out.fillna(0)
 
 
+def route_label_table(df: pd.DataFrame, camera_routes: set[str]) -> pd.DataFrame:
+    """Every route label carried by a fine, with the camera route(s) it is credited to for the per-mile rates."""
+    g = df.loc[df["issued"], "route"].astype(str).str.strip().value_counts().rename_axis("label").reset_index(
+        name="fines")
+    rows = []
+    for label, n in zip(g["label"], g["fines"]):
+        parts = split_route_label(label)
+        mapped = [FINE_ROUTE_ALIASES.get(x, x) for x in parts]
+        if not parts:
+            action = "no route label: left out of the per-mile rates"
+        elif len(parts) > 1:
+            action = "two routes: half to each" + (
+                "" if all(m in camera_routes for m in mapped) else " (a half on a non-camera route is left out)")
+        elif mapped[0] != parts[0]:
+            action = f"credited to camera route {mapped[0]}"
+        elif mapped[0] in camera_routes:
+            action = "camera route"
+        else:
+            action = "not a camera route in data/treatment.csv: left out"
+        rows.append({"label": label, "fines": int(n), "credited_to": "+".join(mapped), "action": action})
+    return pd.DataFrame(rows)
+
+
 def compute_all(breaks: list[str] | None = None) -> dict:
-    """Everything in SPEC.md section 14 (and the manager's items 1-6), written to results/repeat/."""
+    """Everything in SPEC.md section 14 (and the manager's items 1-6), written to results/repeat/.
+
+    Primary cut: records enter the file only once processed, so the newest months are short. All vehicle measures
+    use fines up to the end of the last complete month (by issued fines per month), and the base is F1 at least 365
+    days before that day. SPEC.md says "at least 365 days before the file's last record"; that literal version is
+    computed too and reported beside it (see README "Change from SPEC wording").
+    """
     df, qa = load_compact()
     tables = RESULTS / "tables"
     tables.mkdir(parents=True, exist_ok=True)
     counts = month_counts()
     last_ts = df["ts"].max()
     last_day = int(day_number([last_ts])[0])
-    lcm = last_complete_month_from_counts(counts)
+    rec = records_table(df)
+    rec = pd.DataFrame({"month": sorted(counts)}).merge(rec, on="month", how="left").fillna(0)
+    fines_by_month = dict(zip(rec["month"], rec["fines"].astype(int)))
+    lcm = last_complete_month_from_counts(fines_by_month)
+    lcm_records = last_complete_month_from_counts(counts)
     contiguous_last = None  # the last month of the unbroken run of pulled months from the file's start
     for m in sorted(counts):
         if m not in set(qa["months_included"]):
             break
         contiguous_last = m
     lcm = min(lcm, contiguous_last)
-    lcm_last_day = int(day_number([pd.Period(lcm, "M").end_time.normalize()])[0])
-    fines = fines_of(df)
+    cut_ts = pd.Period(lcm, "M").end_time
+    cut_day = int(day_number([cut_ts.normalize()])[0])
+    fines_all = fines_of(df)
+    fines = fines_all[fines_all["ts"] <= cut_ts].reset_index(drop=True)
     S: dict = {"generated_utc": utc_now(), "spec": "SPEC.md section 14 (v0, committed before these numbers)"}
     status_counts = df["status"].value_counts().to_dict()
+    med = rec["fines"].rolling(7, center=True, min_periods=4).median()
+    short = rec[(rec["fines"] < 0.5 * med) & (rec["month"] <= lcm)]
     S["data"] = {
         "dataset": DATASET, "columns_pulled": COLUMNS,
         "fifth_column_note": "bus_route_id was pulled in addition to the four columns named in SPEC.md section 2, "
@@ -803,32 +842,41 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         "first_record": str(df["ts"].min()), "last_record": str(last_ts),
         "status_counts": {str(k): int(v) for k, v in status_counts.items()},
         "fines": int(df["issued"].sum()), "fines_without_vehicle_hash": int((df["issued"] & (df["veh"] < 0)).sum()),
-        "vehicles_fined": int(fines["veh"].nunique()),
+        "fines_after_cut": int((df["issued"] & (df["ts"] > cut_ts)).sum()),
+        "vehicles_fined": int(fines_all["veh"].nunique()),
+        "vehicles_fined_through_cut": int(fines["veh"].nunique()),
         "vehicles_any_record": int(df.loc[df["veh"] >= 0, "veh"].nunique()),
         "hash_not_64_hex_rows": int(sum(q["vehicle_not_64hex"] for q in qa["per_month"])),
         "last_complete_month": lcm,
-        "last_complete_month_rule": "walking back from the newest month, the first month that has at least 60% of "
-                                    "the median rows of the 6 months before it (records enter the file only once "
-                                    "processed, so the newest months are short)",
+        "cut": str(cut_ts.date()),
+        "last_complete_month_by_all_records": lcm_records,
+        "last_complete_month_rule": "walking back from the newest month, the first month whose issued fines are at "
+                                    "least 60% of the median of the 6 months before it (records enter the file "
+                                    "only once processed, so the newest months are short)",
+        "short_months_inside_cut": [{"month": m, "fines": int(f), "rolling_median": float(x)}
+                                    for m, f, x in zip(short["month"], short["fines"], med[short.index])],
     }
-    records_table(df).to_csv(tables / "records_by_month.csv", index=False)
-    tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=150)]
+    rec.to_csv(tables / "records_by_month.csv", index=False)
+    tail = df.loc[df["ts"] >= last_ts - pd.Timedelta(days=200)]
     tail.groupby(tail["ts"].dt.to_period("W-SUN").astype(str)).agg(
-        records=("issued", "size"), fines=("issued", "sum")).to_csv(tables / "records_by_week_last_150_days.csv")
+        records=("issued", "size"), fines=("issued", "sum")).to_csv(tables / "records_by_week_last_200_days.csv")
+    st = df.groupby([df["ts"].dt.to_period("M").astype(str).rename("month"), "status"], observed=True).size()
+    st.unstack(fill_value=0).to_csv(tables / "records_by_month_and_status.csv")
 
     # 3. hash stability (computed first: it decides whether the repeat measures need stable windows)
     yo_f, yo_f_sum = year_overlap(fines["veh"].to_numpy(), fines["ts"].dt.year.to_numpy())
-    anyrec = df[df["veh"] >= 0]
+    anyrec = df[(df["veh"] >= 0) & (df["ts"] <= cut_ts)]
     yo_a, yo_a_sum = year_overlap(anyrec["veh"].to_numpy(), anyrec["ts"].dt.year.to_numpy())
     yo_f.to_csv(tables / "hash_year_pairs_fines.csv", index=False)
     yo_a.to_csv(tables / "hash_year_pairs_all_records.csv", index=False)
     mh = monthly_hash_check(fines["veh"].to_numpy(), fines["ts"], "fined").merge(
         monthly_hash_check(anyrec["veh"].to_numpy(), anyrec["ts"], "any"), on="month", how="outer")
     mh.to_csv(tables / "hash_monthly.csv", index=False)
-    S["hash_stability"] = {"fined_vehicles": yo_f_sum, "all_records_with_hash": yo_a_sum,
-                           "finding": hash_finding(mh), "breaks_used": breaks or []}
+    S["hash_stability"] = {"through": str(cut_ts.date()), "fined_vehicles": yo_f_sum,
+                           "all_records_with_hash": yo_a_sum, "finding": hash_finding(mh),
+                           "breaks_used": breaks or []}
 
-    # 1. repeat within 12 months, per stable window (one window = the whole file unless breaks are given)
+    # 1. repeat within 12 months, per stable window (one window = everything up to the cut unless breaks are given)
     edges = [None] + [pd.Timestamp(b) for b in (breaks or [])] + [None]
     windows = []
     for a, b in zip(edges[:-1], edges[1:]):
@@ -837,23 +885,29 @@ def compute_all(breaks: list[str] | None = None) -> dict:
             sel = sel[sel["ts"] >= a]
         if b is not None:
             sel = sel[sel["ts"] < b]
-        win_last = last_day if b is None else int(day_number([b - pd.Timedelta(seconds=1)])[0])
+        win_last = cut_day if b is None else int(day_number([b - pd.Timedelta(seconds=1)])[0])
         windows.append((a, b, sel.reset_index(drop=True), win_last))
     vs_parts = []
     for a, b, sel, win_last in windows:
         v = vehicle_summary(sel, win_last)
-        v["window"] = f"{a.date() if a is not None else 'start'}..{b.date() if b is not None else 'end'}"
+        v["window"] = f"{a.date() if a is not None else 'start'}..{b.date() if b is not None else str(cut_ts.date())}"
         vs_parts.append(v)
     vs = pd.concat(vs_parts, ignore_index=True)
     rt = repeat_tables(vs)
     rt.to_csv(tables / "repeat_12m.csv", index=False)
     ov = rt[rt["dimension"] == "overall"].iloc[0].to_dict()
     S["repeat_12m"] = {
-        "definition": "Among vehicles whose first fine (F1) is at least 365 days before the file's last record "
-                      "(the base), the share with another fine on a later New York calendar date within 365 days "
-                      "of F1's date.",
-        "last_record_date": day_to_date(last_day),
-        "base_f1_through": day_to_date(last_day - WINDOW_DAYS),
+        "definition": f"Among vehicles whose first fine (F1) is at least 365 days before {cut_ts.date()}, the end of "
+                      "the last complete month (the base), the share with another fine on a later New York "
+                      "calendar date within 365 days of F1's date. Fines after the cut are not used.",
+        "change_from_spec_wording": "SPEC.md section 14 says 'at least 365 days before the file's last record'. "
+                                    "The file's last months are not yet processed (issued fines fall from about "
+                                    "160,000 a month to a few thousand), so a base set by the last record would "
+                                    "give its last cohorts follow-up years that end in near-empty months. The base "
+                                    "is set by the end of the last complete month instead (manager's instruction, "
+                                    "2026-12-15); the literal version is reported as 'spec_literal'.",
+        "cut": str(cut_ts.date()),
+        "base_f1_through": day_to_date(cut_day - WINDOW_DAYS),
         "overall": ov,
         "by_first_fine_type": rt[rt["dimension"] == "first_fine_type"].to_dict("records"),
         "by_f1_year": rt[rt["dimension"] == "f1_year"].to_dict("records"),
@@ -864,31 +918,27 @@ def compute_all(breaks: list[str] | None = None) -> dict:
                            "The dataset's own overview defines a recidivist as a vehicle with more than 2 "
                            "violations within a given period, which is a different measure.",
     }
-    # sensitivity: base and follow-up cut at the last complete month (processing lag at the end of the file)
-    sens_rows = []
-    sel = fines[fines["ts"] <= pd.Period(lcm, "M").end_time]
-    v_l = vehicle_summary(sel.reset_index(drop=True), lcm_last_day)
-    rt_l = repeat_tables(v_l)
-    for _, r in rt_l.iterrows():
-        sens_rows.append({"variant": f"file cut at end of {lcm} (last complete month)", **r.to_dict()})
-    pd.DataFrame(sens_rows).to_csv(tables / "repeat_12m_sensitivity_cut_at_last_complete_month.csv", index=False)
-    S["repeat_12m"]["sensitivity_cut_at_last_complete_month"] = {
-        "cut": lcm, "base_f1_through": day_to_date(lcm_last_day - WINDOW_DAYS),
-        "overall": rt_l[rt_l["dimension"] == "overall"].iloc[0].to_dict(),
-        "by_f1_year": rt_l[rt_l["dimension"] == "f1_year"].to_dict("records"),
-        "by_era": rt_l[rt_l["dimension"] == "era"].to_dict("records")}
+    # SPEC wording taken literally: all fines, base set by the date of the file's last record
+    v_lit = vehicle_summary(fines_all, last_day)
+    rt_lit = repeat_tables(v_lit)
+    rt_lit.to_csv(tables / "repeat_12m_spec_literal_last_record.csv", index=False)
+    S["repeat_12m"]["spec_literal"] = {
+        "last_record_date": day_to_date(last_day), "base_f1_through": day_to_date(last_day - WINDOW_DAYS),
+        "overall": rt_lit[rt_lit["dimension"] == "overall"].iloc[0].to_dict(),
+        "by_f1_year": rt_lit[rt_lit["dimension"] == "f1_year"].to_dict("records"),
+        "by_era": rt_lit[rt_lit["dimension"] == "era"].to_dict("records")}
     S["repeat_ever"] = {
-        "definition": "Share fined again on any later calendar date, no time limit (context only; longer "
-                      "follow-up for earlier F1).",
+        "definition": "Share fined again on any later calendar date up to the cut, no time limit (context only; "
+                      "longer follow-up for earlier F1).",
         "base_vehicles": share_row(vs[vs["in_base"]], "rep_ever"),
         "all_fined_vehicles": share_row(vs, "rep_ever")}
 
-    # 2. fines per vehicle
+    # 2. fines per vehicle (fines up to the cut)
     fpv, conc = fines_per_vehicle(vs)
     fpv.to_csv(tables / "fines_per_vehicle.csv", index=False)
     fpy = fines_per_vehicle_by_year(fines)
     fpy.to_csv(tables / "fines_per_vehicle_by_year.csv", index=False)
-    S["fines_per_vehicle"] = {"whole_file": conc, "bins": fpv.to_dict("records")}
+    S["fines_per_vehicle"] = {"through": str(cut_ts.date()), "whole_file": conc, "bins": fpv.to_dict("records")}
 
     # 4. time to second fine and hazard
     tts, q = time_to_second(vs)
@@ -900,16 +950,18 @@ def compute_all(breaks: list[str] | None = None) -> dict:
         hz_parts.append(h)
     hz = pd.concat(hz_parts, ignore_index=True)
     hz.to_csv(tables / "hazard_second_fine.csv", index=False)
-    hz_l = hazard_table(v_l, lcm_last_day)
-    hz_l.to_csv(tables / "hazard_second_fine_cut_at_last_complete_month.csv", index=False)
+    hz_lit = hazard_table(v_lit, last_day)
+    hz_lit.to_csv(tables / "hazard_second_fine_spec_literal_last_record.csv", index=False)
+    base_mask = vs["in_base"].to_numpy()
     S["time_to_second_fine"] = {"among": "base vehicles with a repeat within 12 months", **q}
     S["hazard_second_fine"] = {
         "definition": "30-day months since F1's date (k=0: days 1-30); at risk = no later-date fine yet and the "
-                      "whole month inside the file; all fined vehicles.",
+                      "whole month on or before the cut; all fined vehicles (cohorts weighted toward recent years).",
         "cumulative_repeat_by_day_360": float(hz_parts[-1].loc[hz_parts[-1]["month_since_f1"] == 11,
                                                               "cumulative_repeat"].iloc[0]),
-        "cumulative_repeat_by_day_360_cut_at_last_complete_month": float(
-            hz_l.loc[hz_l["month_since_f1"] == 11, "cumulative_repeat"].iloc[0]),
+        "cumulative_repeat_by_day_360_base_only": float(hazard_table(vs[base_mask], cut_day).loc[
+            11, "cumulative_repeat"]),
+        "cumulative_repeat_by_day_360_spec_literal": float(hz_lit.loc[11, "cumulative_repeat"]),
         "table": "tables/hazard_second_fine.csv"}
 
     # 5. same-day duplicates
@@ -930,10 +982,13 @@ def compute_all(breaks: list[str] | None = None) -> dict:
     if speeds_path.exists() and treat_path.exists():
         speeds = pd.read_csv(speeds_path, dtype=str)
         treat = pd.read_csv(treat_path, dtype=str)
+        labels = route_label_table(df, set(treat["route"].astype(str).str.strip().str.upper()))
+        labels.to_csv(tables / "route_labels.csv", index=False)
         rm, curve, info = per_mile_curves(rmf, speeds, treat, last_complete_month=lcm)
         rm.to_csv(tables / "fines_per_1000_miles_route_month.csv", index=False)
         curve.to_csv(tables / "fines_per_1000_miles_by_months_since_start.csv", index=False)
         info["fines_without_route_label"] = int((df["issued"] & (df["route"].astype(str).str.strip() == "")).sum())
+        info["label_actions"] = labels[labels["action"] != "camera route"].to_dict("records")
         S["per_1000_bus_miles"] = {"computed": True, **info, "last_complete_month": lcm,
                                    "curve_table": "tables/fines_per_1000_miles_by_months_since_start.csv"}
     else:
