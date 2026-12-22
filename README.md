@@ -2,23 +2,24 @@
 
 [![tests](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml/badge.svg?branch=claude/run-2026-12-22)](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml)
 
-**The question.** When a New York bus route got bus-mounted enforcement cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?
+**The question.** New York fits buses with cameras that fine vehicles blocking a bus lane or a bus stop, or double parked. When a route got these cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?
 
-**The answer.** No, by the rule fixed in advance: in the first year of fines, weekday bus speed on camera routes moved 0.0% (95% interval -0.9% to +1.0%) against same-borough routes still waiting for cameras. That rules out a gain of about +1% or more; it does not show the gain was zero. Proof level: seen on the data, with the method and the thresholds frozen before the result was computed, and the result files reproduced by an outside red team (its report: `docs/REDTEAM-2026-12-15.md`, verdict 3, which counts 99 CSV files; the two folders hold 112).
+**The answer.** No, by the rule fixed in advance: in the first year of fines, weekday bus speed on camera routes moved 0.0% (95% interval -0.9% to +1.0%) against same-borough routes still waiting for cameras. That rules out a gain of about +1% or more; it does not show the gain was zero. Proof level: seen on the data; method and thresholds frozen before the result; result files reproduced by an outside reviewer.
 
 ![Line chart titled "Camera routes moved with waiting routes in the first year of fines (0.0%, -0.9% to +1.0%)". Horizontal axis: months since the route's first fine, from -24 to +20. Vertical axis: weekday bus speed against same-borough routes still waiting for cameras, percent change, from -4% to +4%. The monthly estimate stays within about 1.2 points of zero in every month and its shaded 95% interval includes zero in every month from the first fine on, and in all but two of the months before it. The first year is shaded and labelled: average 0.0%, 95% interval -0.9% to +1.0%. Dashed lines mark +2% and -2%. Notes: 23 routes at month 0, 13 at month 11, falling to 3 in the second year.](docs/img/event-study.png)
 
-*Each point is one month, counted from the month a route's first fine went out. Zero means camera routes and waiting routes moved together. The shaded band is the 95% interval. Made by `tools/readme_chart.py` from `results/confirm/att_AB_primary.csv`.*
+*Each point is one month, counted from the month a route's first fine went out. Zero means camera routes and waiting routes moved together. The shaded band is the 95% interval: the range of changes the data are consistent with. Made by `tools/readme_chart.py` from `results/confirm/att_AB_primary.csv`.*
 
 ## How it was done
 
 - **Data.** Public MTA files on data.ny.gov, pulled on 2026-12-15 and committed under `data/`: the list of camera routes with their start dates, monthly weekday speed for every route, hourly speeds, and the violation records. One city file (NYC DOT bus lanes, from NYC Open Data) is used only in the checks added later.
-- **Who is compared.** 24 routes whose first cameras came in 2022-24 (11 under the ABLE programme in 2022-23, 13 under ACE in 2024); 23 of them have estimates (the 24th has too few waiting routes in its borough). Each is compared with routes in the same borough that got cameras later and did not have them yet.
-- **Method.** A difference-in-differences event study (Callaway and Sant'Anna style), month by month from 24 months before the first fine to 24 after, with at least 3 waiting routes per comparison. Intervals come from 1,999 bootstrap draws that resample whole routes.
+- **Who is compared.** 24 routes whose first cameras came in 2022-24. 11 got them in 2022-23 under ABLE (Automated Bus Lane Enforcement, which fines for blocked bus lanes only) and 13 in 2024 under ACE (Automated Camera Enforcement, which also fines for double parking and blocked bus stops). 23 of the 24 have estimates; the 24th has too few waiting routes in its borough. Each is compared with routes in the same borough that got cameras later and did not have them yet.
+- **Method.** For each camera route and each month, take the change in its speed since the last month before cameras and subtract the same change on the waiting routes; then average over routes. This is a difference-in-differences event study in the style of Callaway and Sant'Anna. It runs month by month from 24 months before the first fine to 24 after, with at least 3 waiting routes per comparison. The intervals come from repeating the estimate 1,999 times on reweighted sets of whole routes (a bootstrap).
 - **The clock starts at the first fine.** Cameras send warning notices for 60 days before fines begin, so month 0 is the month of the camera start date plus 60 days.
-- **Fixed in advance (`SPEC.md`, sections 1 to 16, frozen at commit `c3b8e5c` before the confirmation run).** The headline is the average over months 0 to 11. "Yes" needs a gain of at least +2% with an interval that excludes zero, a flat before-period and two placebos that pass. "No" needs the whole interval inside -2% to +2%. Anything else is "cannot tell".
+- **Fixed in advance (`SPEC.md`, sections 1 to 16, frozen at commit `c3b8e5c` before the confirmation run).** The headline is the average over months 0 to 11. "Yes" needs a gain of at least +2% with an interval that excludes zero, a flat before-period (over months -12 to -4 the interval includes zero) and two placebos that pass (a placebo is a test in which no effect should appear). "No" needs the whole interval inside -2% to +2%. Anything else is "cannot tell".
 - **Held out.** Routes that got cameras in 2025-26 were set aside and scored once, after the freeze.
-- **After the freeze.** Twelve later changes and added checks are logged at the end of `SPEC.md` under "Changes after freeze". None changes the headline. Everything in "Other checks" below that is marked post hoc was added after the result was known.
+- **After the freeze.** Twelve later changes and added checks are logged at the end of `SPEC.md` under "Changes after freeze". None changes the headline. "Post hoc" below marks a check that was added after the result was known.
+- **Outside review.** A separate reviewer who built none of this (the "red team" in the file names) tried to break the result and reran it; its seven verdicts are in `docs/REDTEAM-2026-12-15.md`.
 
 ## Reproduce it
 
@@ -27,25 +28,30 @@ python -m pip install -e ".[dev]"
 python -m nbc.run confirm && python -m nbc.run heldout && python -m nbc.verdict
 ```
 
-Needs Python 3.10 or later with numpy, pandas, pyarrow and requests (the first line installs them, and pytest). It uses only the committed files in `data/`, makes no network request, and took 19 s, 12 s and 3 s (measured 2026-12-22 on one laptop; not a committed figure). It rewrites `results/confirm/`, `results/heldout/` and `results/verdict.json` in place. Seen on 2026-12-22 (Windows, Python 3.12, pandas 3.1.2; a rerun on one laptop recorded in `RUN-2026-12-22.md`, its output not committed): `results/verdict.json` came back byte-identical, and the 112 CSV files in the two folders matched the committed ones to within 9e-15, so `git diff` afterwards shows only last-digit noise and the `seconds` fields. The chart: `python tools/readme_chart.py` (needs matplotlib). The page: `python -m nbc.page` writes `dist/index.html`.
+- **What it needs.** Python 3.10 or later with numpy, pandas, pyarrow and requests; the first line installs them, and pytest. It uses only the committed files in `data/` and makes no network request.
+- **How long it takes.** 19 s, 12 s and 3 s for the three steps (measured 2026-12-22 on one laptop; not a committed figure).
+- **What it writes.** `results/confirm/`, `results/heldout/` and `results/verdict.json`, in place.
+- **What came back on 2026-12-22** (Windows, Python 3.12, pandas 3.1.2; recorded in `RUN-2026-12-22.md`, output not committed): `results/verdict.json` byte-identical, and the 112 CSV files in the two folders equal to the committed ones to within 9e-15. So `git diff` afterwards shows only last-digit noise and the `seconds` fields.
+- **The outside reviewer's rerun** (`docs/REDTEAM-2026-12-15.md`, verdict 3) reports the same: `verdict.json` byte-identical and CSV files within 9e-15. That report counts 99 CSV files; the two folders hold 112.
+- **The chart and the page.** `python tools/readme_chart.py` (needs matplotlib) draws the chart; `python -m nbc.page` writes `dist/index.html`.
 
 ## The result in full
 
-All figures are percent changes in weekday bus speed against same-borough routes still waiting for cameras, averaged over the first year of fines, with 95% intervals. From `results/verdict.json`; proof level "seen on the data". That file's frozen field `held_out_agrees` is `true`, and `SPEC.md` section 9 says the headline reports whether the held-out set "agrees"; the outside review judged that word too strong, and this README words it as "show no gain over their first six months or so either".
+All figures are percent changes in weekday bus speed against same-borough routes still waiting for cameras, averaged over the first year of fines, with 95% intervals. From `results/verdict.json`; proof level "seen on the data".
 
 | Set | Routes (with first-year estimates) | Change | 95% interval | Reading by the frozen rule |
 |---|---|---|---|---|
-| Verdict set: both groups below | 24 (23) | -0.02% | -0.88% to +1.02% | no |
-| ABLE routes of 2022-23 | 11 (11) | -0.87% | -1.67% to -0.05% | no, slower; but its before-period is not flat (-0.92%, -1.63% to -0.33%) |
-| ACE routes of 2024, first cameras | 13 (12) | +1.08% | -0.53% to +2.65% | cannot tell |
+| Both groups below together: the set the verdict is read on | 24 (23) | -0.02% | -0.88% to +1.02% | no |
+| Bus-lane cameras (ABLE), routes of 2022-23 | 11 (11) | -0.87% | -1.67% to -0.05% | no, slower; but its before-period is not flat (-0.92%, -1.63% to -0.33%) |
+| First cameras under ACE, routes of 2024 | 13 (12) | +1.08% | -0.53% to +2.65% | cannot tell |
 | ACE added in 2024 to routes that already had ABLE (secondary) | | +0.76% | -0.07% to +1.64% | no verdict defined |
-| Held out: ACE routes of 2025-26, scored once | 45 (19) | -0.14% | -0.92% to +0.66% | no |
+| Held out: first cameras in 2025-26 (ACE), scored once | 45 (19) | -0.14% | -0.92% to +0.66% | no |
 
 The 0.0% pools two groups that point in different directions, and neither is a clean reading on its own: the 2022-23 group's before-period is not flat (it sat 0.9% below its reference month and was rising towards it), and the 2024 group's interval is too wide to call. For the 2022-23 group the two usual ways of allowing for that disagree: subtracting the before-period level gives +0.05% (-0.68% to +0.82%), and carrying forward a straight line fitted on months -12 to -4 gives -2.80% (-5.33% to -0.44%) (both post hoc, `results/robust/summary.json`). That group alone does not settle it.
 
-**The held-out routes.** Routes that got cameras in 2025-26 show no gain over their first six months or so either. This is a thin check and not an independent one. Of the 19 routes, 8 are still in the estimate at month 6, 4 at month 7, and months 8 to 11 rest on one route (BX5), which therefore carries about 40% of the twelve-month average. Over months 0 to 6 alone the estimate is -0.41% (-1.45% to +0.47%) (post hoc). And these routes' months before their own cameras are part of the comparison pool for the 2024 group, so the two results share data.
+**The held-out routes.** Routes that got cameras in 2025-26 show no gain over their first six months or so either. This is a thin check and not an independent one. Of the 19 routes, 8 are still in the estimate at month 6, 4 at month 7, and months 8 to 11 rest on one route (BX5), which therefore carries about 40% of the twelve-month average. Over months 0 to 6 alone the estimate is -0.41% (-1.45% to +0.47%) (post hoc). And these routes' months before their own cameras are part of the comparison pool for the 2024 group, so the two results share data. The frozen field `held_out_agrees` in `results/verdict.json` is `true`, and `SPEC.md` section 9 says the headline reports whether the held-out set "agrees"; the outside reviewer judged that word too strong, which is why it is not used here.
 
-**Checks fixed in advance, on the verdict set** (`results/verdict.json`):
+**Checks fixed in advance, on both groups together** (`results/verdict.json`). The two placebos are tests in which no camera effect should appear: the first moves every date a year early, the second uses speeds from 1 to 5 a.m.
 
 | Check | Change | 95% interval | Result |
 |---|---|---|---|
@@ -56,7 +62,8 @@ The 0.0% pools two groups that point in different directions, and neither is a c
 
 ## What this does not show
 
-- **It does not show the cameras do nothing.** The interval reaches +1.0%, so a gain of up to about one percent is consistent with the data. The red team planted a true +1% in the raw speeds and the same rule then read "cannot tell" (`docs/REDTEAM-2026-12-15.md`, verdict 5): the "no" is about one point from "cannot tell". In 500 placebo sets given a made-up effect, a true +2.0% read "yes" at most 46.8% of the time and a true +2.5% at most 86.6% (placebos assumed to pass; the made-up sets' intervals are narrower than the real one, 1.71 against 1.90 points, both widths from the red team's report), a true 0% read "no" 90.4% of the time, and a true +1.0% still read "no" 57.6% of the time (`results/robust/summary.json`, post hoc).
+- **It does not show the cameras do nothing.** The interval reaches +1.0%, so a gain of up to about one percent is consistent with the data. The outside reviewer planted a true +1% in the raw speeds and the same rule then read "cannot tell" (`docs/REDTEAM-2026-12-15.md`, verdict 5): the "no" is about one point from "cannot tell".
+- **The rule misses small gains and often misses the +2% it asks for.** Camera dates were given 500 times to routes that never got cameras, with a made-up effect added. A true +2.0% read "yes" at most 46.8% of the time and a true +2.5% at most 86.6%. A true 0% read "no" 90.4% of the time, and a true +1.0% still read "no" 57.6% of the time (`results/robust/summary.json`, post hoc). "At most" because the placebos are assumed to pass, and because the made-up sets' intervals are narrower than the real one (1.71 against 1.90 points, both widths from the outside reviewer's report).
 - **The strongest objection, not settled.** The comparison routes are not unenforced: 53 of the 79 waiting routes run on streets with city fixed cameras or on bus lanes opened or changed since 2018. They also share drivers with the camera routes. Any deterrence that spreads citywide lands on both sides and is subtracted, so this design measures "bus-mounted cameras added to a route", not "camera enforcement against none". Dropping those 53 routes from the comparison gives +0.13% (-0.80% to +1.29%) (post hoc). A plain before-and-after on the camera routes, with no comparison routes, gives -0.11%, against -0.42% on routes that never got cameras; that limits a hidden shared effect only if nothing else slowed the city in those months, which was not tested.
 - **A whole-route average can hide a local effect.** A +1% gain over a whole route can be +5% on a fifth of it. The one test that looks inside routes, stretch by stretch, cannot tell: +0.69% (-1.28% to +3.21%) for high-fine stretches against low-fine ones (post hoc).
 - **One reasonable adjustment turns the answer to "cannot tell".** Fitting a straight line through months -12 to -4 and carrying it forward gives -0.43% (-2.60% to +1.94%). The two other adjustments tried keep "no" (post hoc; see the table below).
@@ -64,11 +71,11 @@ The 0.0% pools two groups that point in different directions, and neither is a c
 
 ## Other checks
 
-All post hoc (run after the frozen result was known) and all on the verdict set unless a row says otherwise. Proof level "seen on the data".
+All post hoc (run after the frozen result was known) and all on both groups together unless a row says otherwise. Proof level "seen on the data".
 
 | Check | Change | 95% interval | Reading | File |
 |---|---|---|---|---|
-| Waiting routes that share 30% or more of their timepoints with a camera route dropped (79 waiting routes become 65) | -0.10% | -0.97% to +0.90% | no | `results/robust/summary.json` |
+| Waiting routes that share 30% or more of their timepoint stops with a camera route (so run largely on the same streets) dropped (79 waiting routes become 65) | -0.10% | -0.97% to +0.90% | no | `results/robust/summary.json` |
 | Waiting routes must be 3 months or more from their own cameras | -0.07% | -0.91% to +0.93% | no | same |
 | ... 6 months or more | -0.02% | -0.86% to +0.97% | no | same |
 | ... 12 months or more | -0.23% | -1.00% to +0.59% | no | same |
@@ -106,7 +113,7 @@ python -m pytest -q tests/
 | `src/nbc/` | The code: `estimator.py`, `study.py`, `run.py`, `verdict.py`, the post-freeze checks, `fetch.py`, `page.py` |
 | `data/` | The committed inputs and `data/README.md`, which describes each file and query |
 | `docs/README-NUMBERS.md` | Where every number in this README comes from |
-| `docs/REDTEAM-2026-12-15.md` | The outside red team's verdicts |
-| `docs/` (rest) | Outside date sources, live spot checks, prior art, two earlier breaker reports |
+| `docs/REDTEAM-2026-12-15.md` | The outside reviewer's ("red team") verdicts |
+| `docs/` (rest) | Outside date sources, live spot checks, prior art, two earlier reports by reviewers asked to break the result |
 | `PUBLIC-READINESS.md` | What would have to change before this repository could be public |
 | `HANDOFF.md`, `RUN-2026-12-22.md`, `RUN-2026-12-15.md` | Working notes: current state and the two runs that built this |

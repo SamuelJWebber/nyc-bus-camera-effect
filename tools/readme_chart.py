@@ -78,7 +78,7 @@ def main() -> None:
     ax.set_xticks(list(range(-24, max(e) + 1, 6)))
     ax.set_yticks(range(-4, 5, 2))
     ax.set_yticklabels([signed(t, 0) if t else "0%" for t in range(-4, 5, 2)])
-    ax.tick_params(labelsize=10, colors=ink)
+    ax.tick_params(labelsize=10.5, colors=ink)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
 
@@ -87,18 +87,18 @@ def main() -> None:
                   fontsize=10.5, color=ink)
 
     ax.text(min(e) - 0.5, BAND + 0.12, f"+{BAND:.0f}%: the gain needed for “yes”",
-            ha="left", va="bottom", fontsize=9, color=grey)
+            ha="left", va="bottom", fontsize=10.5, color=grey)
     ax.text(min(e) - 0.5, -BAND - 0.14,
             f"−{BAND:.0f}%: an interval inside ±{BAND:.0f}% reads “no”",
-            ha="left", va="top", fontsize=9, color=grey)
+            ha="left", va="top", fontsize=10.5, color=grey)
     ax.text((POST[0] + POST[1]) / 2, ymax - 0.25,
             f"First year of fines: average {signed(post['est'])}\n"
             f"(95% interval {signed(post['lo'])} to {signed(post['hi'])})",
             ha="center", va="top", fontsize=10.5, color=ink, linespacing=1.35)
-    ax.text(-1.0, -ymax + 0.25, "before the first fine", ha="right", va="bottom", fontsize=9, color=grey)
+    ax.text(-1.0, -ymax + 0.25, "before the first fine", ha="right", va="bottom", fontsize=10.5, color=grey)
     ax.text(max(e) + 0.6, -ymax + 0.25,
             f"second year: {n[POST[1] + 1]} routes,\nfalling to {n[max(e)]}", ha="right", va="bottom",
-            fontsize=9, color=grey)
+            fontsize=10.5, color=grey)
 
     title = (f"Camera routes moved with waiting routes in the first year of fines "
              f"({signed(post['est'])}, {signed(post['lo'])} to {signed(post['hi'])})")
@@ -107,14 +107,14 @@ def main() -> None:
              f"{n_routes} New York bus routes that got bus-mounted cameras in 2022–24, month by month, "
              f"against same-borough routes still waiting.",
              ha="left", va="top", fontsize=10.5, color=ink)
-    ax.legend(loc="upper left", fontsize=9.5, frameon=False, ncol=2, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(loc="upper left", fontsize=10.5, frameon=False, ncol=2, bbox_to_anchor=(0.0, 1.02))
     fig.text(0.012, 0.012,
              f"Source: {ATT.relative_to(ROOT).as_posix()} (monthly estimates and intervals), "
              f"{VERDICT.relative_to(ROOT).as_posix()} (first-year average).\n"
              f"Routes in the estimate: {n[0]} at month 0, {n[POST[1]]} at month {POST[1]}.",
-             ha="left", va="bottom", fontsize=8.5, color=grey)
+             ha="left", va="bottom", fontsize=10, color=grey)
 
-    fig.subplots_adjust(left=0.105, right=0.985, top=0.84, bottom=0.16)
+    fig.subplots_adjust(left=0.105, right=0.985, top=0.84, bottom=0.185)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=160, facecolor="white", metadata={"Software": None})
     plt.close(fig)

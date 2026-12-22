@@ -9,7 +9,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 **C** = `results/corridors/summary.json`; **S** = `results/stretches/summary.json`;
 **CS** = `results/confirm/summary.json`; **ATT** = `results/confirm/att_AB_primary.csv`;
 **ATTH** = `results/heldout/att_H_primary.csv`; **RT** = `docs/REDTEAM-2026-12-15.md`;
-**B22** = `RUN-2026-12-22.md` (section "Soundness check"). In R, **sens** =
+**B22** = `RUN-2026-12-22.md` (section "Soundness check"). The README calls RT's author "the outside reviewer" and the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
 `sensitivity_after_breaker_round1`.
 
 ## The answer line and the chart
@@ -21,7 +21,6 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
 | "a gain of about +1% or more" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
 | "No" | V | `verdict_set_A_plus_B.verdict` | "no" | none |
-| the red team's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
 | chart axis -24 to +20 | ATT | column `e`, rows with an estimate | first -24, last 20 | rows 21 to 24 have `n_events` 0 and are not drawn |
 | chart axis -4% to +4% | `tools/readme_chart.py` | `ax.set_yticks(range(-4, 5, 2))` | tick labels | an axis range, not a result |
 | estimate within about 1.2 points of zero every month | ATT | column `att`, largest absolute value (e = -19) | -0.012452 log points | 100 * (exp(-0.012452) - 1) = -1.24, to 1 place |
@@ -54,6 +53,8 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | two placebos | `SPEC.md` | section 10 | 12-months-early and 1 to 5 a.m. | count |
 | routes of 2025-26 held out | V | key `held_out_ACE_2025_26` | key name | none |
 | Twelve later changes | `SPEC.md` | "Changes after freeze" | entries numbered 1 to 12 | count |
+| seven verdicts of the outside reviewer | RT | numbered verdicts | items 1 to 7 | count |
+| ABLE fines for bus lanes only; ACE also for double parking and bus stops | `data/README.md` | section `ki2b-sg5y`, column `program` | "ABLE = Automated Bus Lane Enforcement ... ACE = Automated Camera Enforcement ... which added double-parking and bus-stop" | wording, not a number |
 
 ## Reproduce it
 
@@ -64,6 +65,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | seen on 2026-12-22, Python 3.12, pandas 3.1.2 | B22 | same | 2026-12-22, Python 3.12.10, pandas 3.1.2 | none |
 | 112 CSV files | `results/confirm/`, `results/heldout/` | `*.csv` in the two folders | 84 and 28 | 84 + 28 = 112 |
 | within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up. From a rerun on one laptop whose output sits in an ignored folder; the README says so. The red team's report (RT, verdict 3) gives the same bound independently |
+| the outside reviewer's report counts 99 CSV files; the two folders hold 112 (moved here from the answer line in round 2) | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
 
 ## The result in full
 

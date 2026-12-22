@@ -451,7 +451,7 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     est, lo, hi = post.get("est"), post.get("lo"), post.get("hi")
     W = VERDICT_WORD.get(word, word[:1].upper() + word[1:])
     if word == "no":
-        tail = f"inside the brief’s ±{BAND:.0f}% band for ‘no’"
+        tail = f"inside the ±{BAND:.0f}% band fixed in advance for ‘no’"
     elif word == "no, slower":
         tail = f"inside the brief’s ±{BAND:.0f}% band and wholly below zero"
     elif word == "yes":
@@ -514,7 +514,8 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
             f"routes and gives {fmt_pct(ca6.get('est'))} ({fmt_ci(ca6.get('lo'), ca6.get('hi'))}, "
             f"‘{esc(ca_read)}’).")
     if agrees and hword == "no":
-        caveat_parts.append("Set B’s waiting-route controls also came from these routes’ pre-camera pool.")
+        caveat_parts.append("The 2024 routes (Set B) also drew their waiting-route controls from these routes’ "
+                            "pre-camera pool.")
     if caveat_parts:
         caveat_parts.append("(Other ways of averaging are below, with the separate sets.)")
     caveat = (" " + " ".join(caveat_parts)) if caveat_parts else ""
@@ -843,7 +844,8 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
             '<div class="tablewrap scroll"><table class="naive"><thead><tr><th scope="col">Held-out first year</th>'
             '<th scope="col">Routes</th><th scope="col">Estimate</th><th scope="col">Reading</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>'
-            f'<p class="small">Set B’s waiting-route controls also drew on these 2025–26 routes’ pre-camera pool, '
+            f'<p class="small">The 2024 routes (Set B) also drew their waiting-route controls from these 2025–26 routes’ '
+            f'pre-camera pool, '
             f'so the two sets are not independent.{thin_note}</p>')
 
 
