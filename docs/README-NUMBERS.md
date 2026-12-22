@@ -21,10 +21,10 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
 | "a gain of about +1% or more" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
 | "No" | V | `verdict_set_A_plus_B.verdict` | "no" | none |
-| all 99 CSV files reproduced by the red team | RT | verdict 3 | "all 99 result CSVs match the committed ones to within 9e-15" | the red team's own count, on commit 8f54d25; not recounted here (the two folders hold 112 CSV files, see below) |
+| the red team's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
 | chart axis -24 to +20 | ATT | column `e`, rows with an estimate | first -24, last 20 | rows 21 to 24 have `n_events` 0 and are not drawn |
 | chart axis -4% to +4% | `tools/readme_chart.py` | `ax.set_yticks(range(-4, 5, 2))` | tick labels | an axis range, not a result |
-| estimate within about 1.3 points of zero every month | ATT | column `att`, largest absolute value (e = -19) | -0.012452 log points | 100 * (exp(-0.012452) - 1) = -1.24, rounded up to "about 1.3" |
+| estimate within about 1.2 points of zero every month | ATT | column `att`, largest absolute value (e = -19) | -0.012452 log points | 100 * (exp(-0.012452) - 1) = -1.24, to 1 place |
 | interval includes zero in every month from the first fine on, all but two before | ATT | columns `lo`, `hi` | `lo` < 0 < `hi` in all 21 rows e = 0..20; in 22 of the 24 rows e = -24..-1 | the two exceptions are e = -19 (-2.33% to -0.18%) and e = -3 (-0.11% to -0.00%; the comparison month for most routes) |
 | dashed lines at +2% and -2% | `SPEC.md` | section 9 | "No: S_post's 95% interval lies inside -2% .. +2%"; "Yes: S_post >= +2%" | a rule, not a result |
 | 23 routes at month 0 | ATT | `n_events` at e = 0 | 23 | none |
@@ -60,10 +60,10 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
-| 19 s, 12 s and 3 s | B22 | "Soundness check", rerun line | 18.7 s, 11.6 s, 3.2 s | whole seconds |
+| 19 s, 12 s and 3 s | B22 | "Soundness check", rerun line | 18.7 s, 11.6 s, 3.2 s | whole seconds. A measurement on one laptop on 2026-12-22, written down in the state file; no committed result file holds it and the README says so |
 | seen on 2026-12-22, Python 3.12, pandas 3.1.2 | B22 | same | 2026-12-22, Python 3.12.10, pandas 3.1.2 | none |
 | 112 CSV files | `results/confirm/`, `results/heldout/` | `*.csv` in the two folders | 84 and 28 | 84 + 28 = 112 |
-| within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up |
+| within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up. From a rerun on one laptop whose output sits in an ignored folder; the README says so. The red team's report (RT, verdict 3) gives the same bound independently |
 
 ## The result in full
 
@@ -79,10 +79,16 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | add-on +0.76%, -0.07% to +1.64% | V | `addon_ACE_on_ABLE_routes.post_e0_11_pct` | 0.76, -0.07, 1.64 | none |
 | held out 45 (19) | V | `held_out_ACE_2025_26.n_events`, `.n_events_with_post_estimates` | 45, 19 | none |
 | -0.14%, -0.92% to +0.66%, "no" | V | `held_out_ACE_2025_26.post_e0_11_pct`, `.verdict` | -0.14, -0.92, 0.66, "no" | none |
+| frozen field `held_out_agrees` is true | V; `SPEC.md` | `headline.held_out_agrees`; section 9, last bullet | true; "the headline says whether H agrees" | none; RT verdict 6 calls the word too strong |
+| ABLE group sat 0.9% below its reference month | V | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est` | -0.92 | 1 place |
+| and was rising towards it | `results/confirm/att_A_primary.csv` | column `att`, e = -12 .. -3 | -1.75% at e = -12, -1.86% at -11, -0.26% at -4, -0.06% at -3 (each 100 * (exp(att) - 1)) | direction only |
+| ABLE group, level adjustment: +0.05% (-0.68% to +0.82%) | R | `sens.A.pretrend.post_minus_pre_level` | 0.05, -0.68, 0.82 | none; post hoc |
+| ABLE group, trend on -12 to -4: -2.80% (-5.33% to -0.44%) | R | `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -2.8, -5.33, -0.44 | none; post hoc |
 | "the first six months or so" | ATTH | `n_events` by `e` | 19 routes at e = 0, 8 at e = 6, 4 at e = 7 | wording from RT verdict 6 |
 | of the 19 routes, 8 at month 6 | ATTH | `n_events` at e = 6 | 8 | none |
 | 4 at month 7 | ATTH | `n_events` at e = 7 | 4 | none |
 | months 8 to 11 rest on one route (BX5) | ATTH; `results/heldout/per_event_H_primary.csv` | `n_events` at e = 8..11; rows with an `att` at e = 8..11 | 1, 1, 1, 1; route BX5 only | none |
+| BX5 carries about 40% of the twelve-month average | ATTH; `results/heldout/per_event_H_primary.csv` | `n_events` at e = 0..11; BX5 has a used `att` at every e = 0..11 | 19, 18, 15, 14, 14, 12, 8, 4, 1, 1, 1, 1 | the headline is the plain mean of the 12 monthly means, so one route's weight is the mean of 1/n: (1/19 + 1/18 + 1/15 + 1/14 + 1/14 + 1/12 + 1/8 + 1/4 + 1 + 1 + 1 + 1) / 12 = 0.398 |
 | months 0 to 6: -0.41% (-1.45% to +0.47%) | R | `sens.H.post_e0_6` | -0.41, -1.45, 0.47 | none; post hoc |
 | before-period -0.34%, -1.21% to +0.44%, flat | V | `verdict_set_A_plus_B.pre_e-12_-4_pct`, `.pre_flat` | -0.34, -1.21, 0.44, true | none |
 | months -12 to -4 | CS | `config.pre_window` | [-12, -4] | none |
@@ -99,7 +105,10 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | a planted +1% read "cannot tell" | RT | verdict 5 | "With +1% planted, the interval becomes [+0.11, +2.03], which reads 'cannot tell'" | none; the red team's run, not rerun here |
 | about one point from "cannot tell" | V; RT | `hi`; verdict 5 | 1.02; "about one point from flipping" | 2.00 - 1.02 = 0.98 |
 | 500 placebo sets | R | `power_placebo_step.n_draws` | 500 | none |
-| a true +2.0% read "yes" 46.8% of the time | R | `power_placebo_step.steps["+2.0%"].share_yes` | 0.468 | x 100 |
+| a true +2.0% read "yes" at most 46.8% of the time | R | `power_placebo_step.steps["+2.0%"].share_yes`; `.rule` | 0.468; "placebos assumed to pass (so 'yes' is an upper bound)" | x 100 |
+| a true +2.5% at most 86.6% | R | `power_placebo_step.steps["+2.5%"].share_yes` | 0.866 | x 100 |
+| a true 0% read "no" 90.4% of the time | R | `power_placebo_step.steps["+0.0%"].share_no` | 0.904 | x 100 |
+| interval widths 1.71 against 1.90 points | RT; R | verdict 5; `power_placebo_step.median_interval_width_pct_points` | "the median interval on the placebo routes is 1.71 points wide, on the real routes 1.90"; 1.71 | 1.90 is also 1.02 - (-0.88) from V |
 | a true +1.0% read "no" 57.6% of the time | R | `power_placebo_step.steps["+1.0%"].share_no` | 0.576 | x 100 |
 | 53 of the 79 waiting routes | C | `flags.waiting_either`, `flags.waiting_routes` | 53, 79 | none |
 | lanes opened or changed since 2018 | C | `R13.AB_R13b_no_new_lane_controls.rule` | "opened or changed in 2018 or later" | none |
@@ -141,6 +150,6 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | 202 tests pass | B22 | "Test count" | 202 passed, 0 skipped, locally and in the workflow run named there | rerun: the two commands in the README's Tests section |
-| 46 s on the first run on a Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds |
+| 46 s on the first run, one Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds. A measurement, not a committed figure; the README says so |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | nothing is skipped there | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |

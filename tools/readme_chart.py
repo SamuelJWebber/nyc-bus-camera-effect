@@ -100,8 +100,9 @@ def main() -> None:
             f"second year: {n[POST[1] + 1]} routes,\nfalling to {n[max(e)]}", ha="right", va="bottom",
             fontsize=9, color=grey)
 
-    fig.suptitle("No speed gain on camera routes in the first year of fines", x=0.012, y=0.985, ha="left",
-                 fontsize=15, fontweight="bold", color=ink)
+    title = (f"Camera routes moved with waiting routes in the first year of fines "
+             f"({signed(post['est'])}, {signed(post['lo'])} to {signed(post['hi'])})")
+    fig.suptitle(title, x=0.012, y=0.985, ha="left", fontsize=13.5, fontweight="bold", color=ink)
     fig.text(0.012, 0.905,
              f"{n_routes} New York bus routes that got bus-mounted cameras in 2022–24, month by month, "
              f"against same-borough routes still waiting.",
