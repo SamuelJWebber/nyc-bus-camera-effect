@@ -92,6 +92,12 @@ All post hoc (run after the frozen result was known) and all on both groups toge
 
 Camera dates given to routes that never got cameras, 500 times: 95% of those made-up results fall between -0.81% and +0.82%, so the real -0.02% is ordinary among them (`results/robust/summary.json`). The repeat-offender counts, the Queens redesign handling and the comparison with the MTA's published figures are on the page (`dist/index.html`) and in `RUN-2026-12-15.md`.
 
+## The page
+
+![Screenshot of the top of dist/index.html in its dark theme. Headline: "Did bus cameras speed up New York buses, against routes still waiting for cameras?" Answer under it: "No. In the first year of fines, camera routes' weekday speed moved 0.0% relative to same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%), inside the ±2% band fixed in advance for 'no'." Then a paragraph on the held-out routes of 2025-26 with its cautions, a line saying which 24 routes are compared, and the top of the month-by-month chart with its 95% interval and the ±2% zone.](docs/img/page.png)
+
+*The first screen of `dist/index.html` at 1280 by 900 pixels, taken on 2026-12-22. To open the page from a clone, open `dist/index.html` in a browser straight from disk: it is one file, needs no server and loads nothing from the network (its only outside addresses are six links to the data.ny.gov datasets). The page rounds to one decimal place, so the README's -0.14%, -0.41% and -1.40% appear there as -0.1%, -0.4% and -1.4%.*
+
 ## Tests
 
 ```bash

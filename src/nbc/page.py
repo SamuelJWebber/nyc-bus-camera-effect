@@ -248,7 +248,7 @@ LAYOUTS = {
     "wide": dict(w=820, ml=50, mr=20, mt=46, pb=310, xstep=6, ystep=1, r=4.0, font="wide",
                  ytitle="Gap in weekday speed, camera routes minus waiting routes",
                  base_label=["last month before cameras"], zero_label=["first fines"],
-                 zone_label="brief’s ‘no effect’ zone (±2%)"),
+                 zone_label="‘no effect’ zone (±2%), fixed in advance"),
     "narrow": dict(w=380, ml=38, mr=12, mt=58, pb=300, xstep=12, ystep=2, r=2.5, font="narrow",
                    ytitle="Gap in weekday speed, camera minus waiting routes",
                    base_label=["last month", "before cameras"], zero_label=["first", "fines"],
@@ -453,12 +453,12 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     if word == "no":
         tail = f"inside the ±{BAND:.0f}% band fixed in advance for ‘no’"
     elif word == "no, slower":
-        tail = f"inside the brief’s ±{BAND:.0f}% band and wholly below zero"
+        tail = f"inside the ±{BAND:.0f}% band fixed in advance and wholly below zero"
     elif word == "yes":
-        tail = (f"above the brief’s +{BAND:.0f}% bar for ‘yes’, with a flat before-period and both "
+        tail = (f"above the +{BAND:.0f}% bar fixed in advance for ‘yes’, with a flat before-period and both "
                 f"placebos passed")
     else:
-        tail = f"too uncertain for a yes or a no under the brief’s ±{BAND:.0f}% rule"
+        tail = f"too uncertain for a yes or a no under the ±{BAND:.0f}% rule fixed in advance"
     answer = (f'<strong class="verdict-word">{esc(W)}.</strong> In the first year of fines, camera routes’ '
               f'weekday speed moved <strong>{fmt_pct(est)}</strong> relative to same-borough routes still waiting '
               f'for cameras (95% interval {fmt_ci(lo, hi)}), {tail}.')
@@ -677,8 +677,10 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
         f'{fbar}'
         f'<div class="tablewrap scroll"><table class="checks">{head_main}<tbody>{"".join(main)}</tbody></table></div>'
         '<h3>Other cuts of the same question</h3>'
-        f'<p>These have no pass rule. The last column says whether the interval stays inside the brief’s '
-        f'±{BAND:.0f}% band, that is, whether the cut on its own would also say ‘no’.</p>'
+        f'<p>These have no pass rule. The last column says whether the interval stays inside the '
+        f'±{BAND:.0f}% band fixed in advance, that is, whether the cut on its own would also say ‘no’. '
+        'The codes R1 to R12 are the numbers these added checks carry in <code>SPEC.md</code> and in the '
+        'result files; each row says in words what the check does.</p>'
         f'<div class="tablewrap scroll"><table class="checks">{head_other}<tbody>{"".join(other)}</tbody></table></div>'
         '</section>')
 
@@ -768,7 +770,7 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
     by_step = {round(p["step"], 1): p for p in power}
     p2, p25, p1 = by_step.get(2.0), by_step.get(2.5), by_step.get(1.0)
     if p2 and p25:
-        txt = (f"Could this method have found an effect the size of the brief’s threshold? Each of "
+        txt = (f"Could this method have found an effect of +{BAND:.0f}%, the size the rule fixed in advance asks for before it says ‘yes’? Each of "
                f"{fmt_int(p2['n'])} placebo sets (never-camera routes given the camera routes’ dates, as below) was "
                f"given a made-up effect and read by the same rule. A true +2.0% would read ‘yes’ in "
                f"{p2['yes']:.0%} of them and ‘cannot tell’ in {p2['cannot']:.0%}; a true +2.5% reads ‘yes’ in "
@@ -801,8 +803,8 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
             + "".join(paras)
             + '<div class="tablewrap scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
               'First year of fines</th><th scope="col">Reading</th></tr></thead>'
-            + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings use the brief’s '
-              f'±{BAND:.0f}% rule on the interval.</p></section>')
+            + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings apply the '
+              f'±{BAND:.0f}% rule fixed in advance to the interval.</p></section>')
 
 
 def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
@@ -945,7 +947,9 @@ def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> st
     return (
         '<section id="sets" aria-labelledby="h-sets"><h2 id="h-sets">The separate sets</h2>'
         '<p>First year of fines and before-period: percent change against waiting routes, 95% interval underneath. '
-        'Verdicts use the brief’s rule.</p>'
+        'Verdicts use the rule fixed in advance. The letters A and B are the names the two groups carry in '
+        '<code>SPEC.md</code> and the result files: set A is the routes that got bus-lane cameras (ABLE) in '
+        '2022–23, set B the routes that got their first cameras under ACE in 2024.</p>'
         '<div class="tablewrap scroll"><table class="sets"><thead><tr><th scope="col">Set</th><th scope="col">Routes with '
         'months after the first fine</th><th scope="col">First year (months 0–11)</th><th scope="col">Before (months '
         f'{MINUS}12 to {MINUS}4)</th><th scope="col">Placebo: 12 months early</th><th scope="col">Placebo: '
@@ -1008,7 +1012,7 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
                   f"cameras for years, so it is labelled biased and not used.")
     return (
         '<section id="mta" aria-labelledby="h-mta"><h2 id="h-mta">Why the MTA’s number differs</h2>'
-        '<p>The MTA’s +5% (quoted in the brief and in press reports of an MTA board presentation; this project '
+        '<p>The MTA’s +5% (quoted in the note that started this project, <code>BRIEF.md</code>, and in press reports of an MTA board presentation; this project '
         'did not see the MTA’s own calculation) is a before/after on camera routes alone. A before/after counts '
         'everything that moved bus speeds in those months — season, traffic, the recovery from the pandemic, new '
         f'bus lanes — as the cameras’ doing. On the first ten camera routes (2019–22) a before/after gives '
@@ -1356,7 +1360,7 @@ def robust_section(path: Path, robust: dict | None, verdict: dict) -> str:
             real, qlo, qhi = r10.get("real_post_pct"), q.get("0.025"), q.get("0.975")
             among = all(is_num(x) for x in (real, qlo, qhi)) and qlo <= real <= qhi
             where = "sits among them" if among else "falls outside them"
-            moral = (" So the method does not, by itself, turn noise into effects of the brief\u2019s size."
+            moral = (" So the method does not, by itself, turn noise into effects of 2% or more in either direction."
                      if is_num(out) and out <= 0.05 else "")
             parts.append(
                 f"<p><strong>Placebo in space.</strong> {fmt_int(r10.get('n_draws'))} times, routes of the same borough "
@@ -1382,7 +1386,8 @@ def robust_section(path: Path, robust: dict | None, verdict: dict) -> str:
     parts += other_enforcement_parts(load_json(PATHS["corridors_summary"]), load_json(PATHS["queens_summary"]))
     note = robust.get("spec_note")
     if isinstance(note, str):
-        parts.append(f'<p class="small">{esc(note)}</p>')
+        parts.append('<p class="small">In this note, R10 is the placebo in space and R11 the shared-corridor '
+                     f'check, as numbered in <code>SPEC.md</code>. {esc(note)}</p>')
     return ('<section id="robust" aria-labelledby="h-robust"><h2 id="h-robust">Placebo in space, shared '
             f'corridors and other enforcement</h2>{"".join(parts)}</section>')
 
@@ -1823,10 +1828,10 @@ def chart_desc(ab: dict, verdict: dict) -> str:
     out = [e for e, r in sorted(ab.items()) if is_num(r.get("lo")) and is_num(r.get("hi"))
            and (r["lo"] < -BAND or r["hi"] > BAND)]
     if out:
-        band_txt = (f"The band reaches outside the brief's plus or minus 2% zone in month"
+        band_txt = (f"The band reaches outside the plus or minus 2% zone fixed in advance in month"
                     f"{'s' if len(out) > 1 else ''} {', '.join(month_word(e) for e in out)}.")
     else:
-        band_txt = "The band stays inside the brief's plus or minus 2% zone in every month."
+        band_txt = "The band stays inside the plus or minus 2% zone fixed in advance in every month."
     return (f"Line with a shaded 95% band, months {MINUS}24 to {month_word(last)} from the first fine. Before the "
             f"cameras the monthly gap stays between {lo} and {hi}; over the first year of fines it averages "
             f"{fmt_pct(v.get('est'))}. {band_txt} The table below the chart gives every month.")
