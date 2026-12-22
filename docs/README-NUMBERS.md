@@ -19,7 +19,8 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | moved 0.0% | V | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | 1 place; shown without a sign because it rounds to zero |
 | interval -0.9% | V | `...post_e0_11_pct.lo` | -0.88 | 1 place |
 | to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
-| "a gain of about +1% or more" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
+| "a gain of more than about +1%" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
+| "+0.8% and +1.2%" (top of the interval under other comparison choices) | second outside red team, 2026-12-22, its own code on `data/speeds_route_month.csv.gz` and `data/treatment.csv`; not a committed result file | interval tops: waiting routes from any borough +1.12; never-camera routes added +0.81; without BX41+ +1.21; without BX6+ +0.77; before-period reference +1.19; plain bootstrap +1.10 | 0.77 to 1.21, shown as +0.8% to +1.2% | its scripts and outputs are in the run's scratch folder, not in this repository |
 | "No" | V | `verdict_set_A_plus_B.verdict` | "no" | none |
 | chart axis -24 to +20 | ATT | column `e`, rows with an estimate | first -24, last 20 | rows 21 to 24 have `n_events` 0 and are not drawn |
 | chart axis -4% to +4% | `tools/readme_chart.py` | `ax.set_yticks(range(-4, 5, 2))` | tick labels | an axis range, not a result |
