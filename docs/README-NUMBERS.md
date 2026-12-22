@@ -141,6 +141,6 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | 202 tests pass | B22 | "Test count" | 202 passed, 0 skipped, locally and in the workflow run named there | rerun: the two commands in the README's Tests section |
-| 46 s on a Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s, Python 3.12.10 | whole seconds |
+| 46 s on the first run on a Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | nothing is skipped there | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |

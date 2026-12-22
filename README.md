@@ -92,7 +92,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q tests/
 ```
 
-202 tests pass from a fresh clone (46 s on a Windows laptop, Python 3.12, 2026-12-22). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, and the page builder. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12); nothing is skipped there.
+202 tests pass from a fresh clone (46 s on the first run on a Windows laptop, Python 3.12, 2026-12-22). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, and the page builder. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12); nothing is skipped there.
 
 ## Where things are
 
