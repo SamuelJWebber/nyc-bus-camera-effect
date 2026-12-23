@@ -1,0 +1,138 @@
+{
+  "id": "ki2b-sg5y",
+  "name": "MTA Bus Automated Camera Enforced Routes: Beginning October 2019",
+  "description": "This dataset provides information on the implementation dates of Automated Bus Lane Enforcement (ABLE) and Automated Camera Enforcement (ACE) systems across MTA bus routes. ABLE, launched as a pilot in 2019, and later expanded and rebranded as ACE in 2024, uses cameras mounted on buses to capture vehicles obstructing bus lanes, double parked, or parked illegally at bus stops.",
+  "attribution": "Metropolitan Transportation Authority",
+  "category": "Transportation",
+  "createdAt": 1734115887,
+  "publicationDate": 1734116402,
+  "rowsUpdatedAt": 1797005983,
+  "viewLastModified": 1797005982,
+  "tags": [
+    "new york city transit",
+    "nyct",
+    "mta bus",
+    "mtabc",
+    "bus routes",
+    "routes",
+    "bus",
+    "buslane",
+    "lane",
+    "camera",
+    "violation"
+  ],
+  "createdAt_utc": "2024-12-13T18:51:27Z",
+  "publicationDate_utc": "2024-12-13T19:00:02Z",
+  "rowsUpdatedAt_utc": "2026-12-11T16:19:43Z",
+  "viewLastModified_utc": "2026-12-11T16:19:42Z",
+  "custom_fields": {
+    "Dataset Summary": {
+      "Posting Frequency": "As needed",
+      "Organization": "New York City Transit",
+      "Contact Information": "OpenData@mtahq.org",
+      "Time Period": "Beginning October 2019",
+      "Coverage": "New York City",
+      "Granularity": "Bus route and program",
+      "Dataset Owner": "Metropolitan Transportation Authority"
+    },
+    "Additional Resources": {
+      "See Also": "https://metrics.mta.info/"
+    },
+    "Dataset Information": {
+      "Agency": "Metropolitan Transportation Authority"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "MTA_BusAutomatedCameraEnforcedRoutes_Overview.pdf",
+      "assetId": "96290c52-c43c-46bb-af20-48ccfdaf0a10",
+      "name": "MTA_BusAutomatedCameraEnforcedRoutes_Overview.pdf"
+    },
+    {
+      "filename": "MTA_BusAutomatedCameraEnforcedRoutes_DataDictionary.pdf",
+      "assetId": "289eb28c-3d89-48b8-b944-4a6091637431",
+      "name": "MTA_BusAutomatedCameraEnforcedRoutes_DataDictionary.pdf"
+    }
+  ],
+  "columns": [
+    {
+      "fieldName": "route",
+      "name": "Route",
+      "dataTypeName": "text",
+      "description": "Identifies each individual bus route.",
+      "non_null": "102",
+      "null": "0",
+      "smallest": "B1",
+      "largest": "SIM6",
+      "top": [
+        "B62",
+        "M14+",
+        "BX35",
+        "BX36",
+        "BX19",
+        "M86+",
+        "Q44+",
+        "B26",
+        "M34+",
+        "BX12+",
+        "Q58",
+        "M15+",
+        "Q43",
+        "Q54",
+        "S79+",
+        "B25",
+        "B46+",
+        "B44+",
+        "B42",
+        "BX41+"
+      ]
+    },
+    {
+      "fieldName": "program",
+      "name": "Program",
+      "dataTypeName": "text",
+      "description": "Indicates whether it is the ABLE (Automated Bus Lane Enforcement) or ACE (Automated Camera Enforcement) program.",
+      "non_null": "102",
+      "null": "0",
+      "smallest": "ABLE",
+      "largest": "ACE",
+      "top": [
+        "ACE",
+        "ABLE"
+      ]
+    },
+    {
+      "fieldName": "implementation_date",
+      "name": "Implementation Date",
+      "dataTypeName": "calendar_date",
+      "description": "The date that the program took effect in a MM/DD/YYYY format.",
+      "non_null": "102",
+      "null": "0",
+      "smallest": "2019-10-07T00:00:00.000",
+      "largest": "2026-12-07T00:00:00.000",
+      "top": [
+        "2024-06-20T00:00:00.000",
+        "2024-09-16T00:00:00.000",
+        "2024-09-30T00:00:00.000",
+        "2026-07-13T00:00:00.000",
+        "2025-09-15T00:00:00.000",
+        "2026-08-17T00:00:00.000",
+        "2025-11-10T00:00:00.000",
+        "2025-10-13T00:00:00.000",
+        "2026-12-07T00:00:00.000",
+        "2026-10-12T00:00:00.000",
+        "2025-05-27T00:00:00.000",
+        "2026-05-11T00:00:00.000",
+        "2020-08-10T00:00:00.000",
+        "2022-12-12T00:00:00.000",
+        "2025-12-08T00:00:00.000",
+        "2026-09-14T00:00:00.000",
+        "2026-04-13T00:00:00.000",
+        "2022-11-18T00:00:00.000",
+        "2025-05-19T00:00:00.000",
+        "2026-02-16T00:00:00.000"
+      ]
+    }
+  ],
+  "pulled_utc": "2026-12-15T15:59:45Z"
+}

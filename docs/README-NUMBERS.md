@@ -1,0 +1,160 @@
+# Where every number in README.md comes from
+
+One row per number, in the order the README gives them. "File" is a committed file; "Where" is the key, row or
+section; "In the file" is the value as stored; the last column is the rounding or arithmetic between the two.
+Percent values in the JSON files are already percent (`100 * (exp(x) - 1)` of the log-point estimate, rounded to
+2 places by the code that wrote them). A number that appears twice in the README is listed once.
+
+Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.json`;
+**C** = `results/corridors/summary.json`; **S** = `results/stretches/summary.json`;
+**CS** = `results/confirm/summary.json`; **ATT** = `results/confirm/att_AB_primary.csv`;
+**ATTH** = `results/heldout/att_H_primary.csv`; **RT** = `docs/REDTEAM-2026-12-15.md`;
+**B22** = `RUN-2026-12-22.md` (section "Soundness check"). The README calls RT's author "the outside reviewer" and the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
+`sensitivity_after_breaker_round1`.
+
+## The answer line and the chart
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| moved 0.0% | V | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | 1 place; shown without a sign because it rounds to zero |
+| interval -0.9% | V | `...post_e0_11_pct.lo` | -0.88 | 1 place |
+| to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
+| "a gain of more than about +1%" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
+| "+0.6% and +1.3%", "up to +1.9%" (tops of the interval under other comparison choices) | `results/robust/summary.json`, `results/corridors/summary.json` | lowest top: controls 12 months or more from their own cameras, +0.59; highest top among comparison choices: either kind of enforced corridor dropped (`AB_R13c_neither`), +1.29; straight-line trend on months -12 to -4 removed, +1.94 | rounded to one decimal | the rows of the "Other checks" table |
+| "No" | V | `verdict_set_A_plus_B.verdict` | "no" | none |
+| chart axis -24 to +20 | ATT | column `e`, rows with an estimate | first -24, last 20 | rows 21 to 24 have `n_events` 0 and are not drawn |
+| chart axis -4% to +4% | `tools/readme_chart.py` | `ax.set_yticks(range(-4, 5, 2))` | tick labels | an axis range, not a result |
+| estimate within about 1.2 points of zero every month | ATT | column `att`, largest absolute value (e = -19) | -0.012452 log points | 100 * (exp(-0.012452) - 1) = -1.24, to 1 place |
+| interval includes zero in every month from the first fine on, all but two before | ATT | columns `lo`, `hi` | `lo` < 0 < `hi` in all 21 rows e = 0..20; in 22 of the 24 rows e = -24..-1 | the two exceptions are e = -19 (-2.33% to -0.18%) and e = -3 (-0.11% to -0.00%; the comparison month for most routes) |
+| dashed lines at +2% and -2% | `SPEC.md` | section 9 | "No: S_post's 95% interval lies inside -2% .. +2%"; "Yes: S_post >= +2%" | a rule, not a result |
+| 23 routes at month 0 | ATT | `n_events` at e = 0 | 23 | none |
+| 13 at month 11 | ATT | `n_events` at e = 11 | 13 | none |
+| falling to 3 in the second year | ATT | `n_events` at e = 20 (last row with an estimate) | 3 | none |
+
+## How it was done
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| pulled on 2026-12-15 | `data/README.md` | "429/403 status" paragraph | "All pulls ran on 2026-12-15 between 15:59 and 16:13 UTC" | none |
+| 24 routes | V | `verdict_set_A_plus_B.n_events` | 24 | none |
+| 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
+| 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
+| first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
+| 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
+| the 24th has too few waiting routes in its borough | `SPEC.md` | section 6, "Settled" note | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate" | S46 is the one verdict-set route among them (section 4, set B) |
+| 24 months before to 24 after | CS | `config.e_min`, `config.e_max` | -24, 24 | none |
+| at least 3 waiting routes | CS | `config.min_controls` | 3 | none |
+| 1,999 bootstrap draws | CS | `config.n_boot` | 1999 | none |
+| warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
+| sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
+| commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
+| months 0 to 11 | CS | `config.post_window` | [0, 11] | none |
+| "yes" needs at least +2% | `SPEC.md` | section 9 | "S_post >= +2%" | none |
+| "no" needs the interval inside -2% to +2% | `SPEC.md` | section 9 | "inside -2% .. +2%" | none |
+| two placebos | `SPEC.md` | section 10 | 12-months-early and 1 to 5 a.m. | count |
+| routes of 2025-26 held out | V | key `held_out_ACE_2025_26` | key name | none |
+| Twelve later changes | `SPEC.md` | "Changes after freeze" | entries numbered 1 to 12 | count |
+| seven verdicts of the outside reviewer | RT | numbered verdicts | items 1 to 7 | count |
+| ABLE fines for bus lanes only; ACE also for double parking and bus stops | `data/README.md` | section `ki2b-sg5y`, column `program` | "ABLE = Automated Bus Lane Enforcement ... ACE = Automated Camera Enforcement ... which added double-parking and bus-stop" | wording, not a number |
+
+## Reproduce it
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
+| 19 s, 12 s and 3 s | B22 | "Soundness check", rerun line | 18.7 s, 11.6 s, 3.2 s | whole seconds. A measurement on one laptop on 2026-12-22, written down in the state file; no committed result file holds it and the README says so |
+| seen on 2026-12-22, Python 3.12, pandas 3.1.2 | B22 | same | 2026-12-22, Python 3.12.10, pandas 3.1.2 | none |
+| 112 CSV files | `results/confirm/`, `results/heldout/` | `*.csv` in the two folders | 84 and 28 | 84 + 28 = 112 |
+| within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up. From a rerun on one laptop whose output sits in an ignored folder; the README says so. The red team's report (RT, verdict 3) gives the same bound independently |
+| the outside reviewer's report counts 99 CSV files; the two folders hold 112 (moved here from the answer line in round 2) | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
+
+## The result in full
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| verdict set 24 (23) | V | `verdict_set_A_plus_B.n_events`, `.n_events_with_post_estimates` | 24, 23 | none |
+| -0.02%, -0.88% to +1.02%, "no" | V | `verdict_set_A_plus_B.post_e0_11_pct`, `.verdict` | -0.02, -0.88, 1.02, "no" | none |
+| ABLE 11 (11) | V | `set_A_ABLE_2022_23.n_events`, `.n_events_with_post_estimates` | 11, 11 | none |
+| -0.87%, -1.67% to -0.05%, "no, slower" | V | `set_A_ABLE_2022_23.post_e0_11_pct`, `.verdict` | -0.87, -1.67, -0.05, "no, slower" | none |
+| its before-period is not flat: -0.92%, -1.63% to -0.33% | V | `set_A_ABLE_2022_23.pre_e-12_-4_pct`, `.pre_flat` | -0.92, -1.63, -0.33, false | none |
+| ACE 2024: 13 (12) | V | `set_B_ACE_2024_new_routes.n_events`, `.n_events_with_post_estimates` | 13, 12 | none |
+| +1.08%, -0.53% to +2.65%, "cannot tell" | V | `set_B_ACE_2024_new_routes.post_e0_11_pct`, `.verdict` | 1.08, -0.53, 2.65, "cannot tell" | none |
+| add-on +0.76%, -0.07% to +1.64% | V | `addon_ACE_on_ABLE_routes.post_e0_11_pct` | 0.76, -0.07, 1.64 | none |
+| held out 45 (19) | V | `held_out_ACE_2025_26.n_events`, `.n_events_with_post_estimates` | 45, 19 | none |
+| -0.14%, -0.92% to +0.66%, "no" | V | `held_out_ACE_2025_26.post_e0_11_pct`, `.verdict` | -0.14, -0.92, 0.66, "no" | none |
+| frozen field `held_out_agrees` is true | V; `SPEC.md` | `headline.held_out_agrees`; section 9, last bullet | true; "the headline says whether H agrees" | none; RT verdict 6 calls the word too strong |
+| ABLE group sat 0.9% below its reference month | V | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est` | -0.92 | 1 place |
+| and was rising towards it | `results/confirm/att_A_primary.csv` | column `att`, e = -12 .. -3 | -1.75% at e = -12, -1.86% at -11, -0.26% at -4, -0.06% at -3 (each 100 * (exp(att) - 1)) | direction only |
+| ABLE group, level adjustment: +0.05% (-0.68% to +0.82%) | R | `sens.A.pretrend.post_minus_pre_level` | 0.05, -0.68, 0.82 | none; post hoc |
+| ABLE group, trend on -12 to -4: -2.80% (-5.33% to -0.44%) | R | `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -2.8, -5.33, -0.44 | none; post hoc |
+| "the first six months or so" | ATTH | `n_events` by `e` | 19 routes at e = 0, 8 at e = 6, 4 at e = 7 | wording from RT verdict 6 |
+| of the 19 routes, 8 at month 6 | ATTH | `n_events` at e = 6 | 8 | none |
+| 4 at month 7 | ATTH | `n_events` at e = 7 | 4 | none |
+| months 8 to 11 rest on one route (BX5) | ATTH; `results/heldout/per_event_H_primary.csv` | `n_events` at e = 8..11; rows with an `att` at e = 8..11 | 1, 1, 1, 1; route BX5 only | none |
+| BX5 carries about 40% of the twelve-month average | ATTH; `results/heldout/per_event_H_primary.csv` | `n_events` at e = 0..11; BX5 has a used `att` at every e = 0..11 | 19, 18, 15, 14, 14, 12, 8, 4, 1, 1, 1, 1 | the headline is the plain mean of the 12 monthly means, so one route's weight is the mean of 1/n: (1/19 + 1/18 + 1/15 + 1/14 + 1/14 + 1/12 + 1/8 + 1/4 + 1 + 1 + 1 + 1) / 12 = 0.398 |
+| months 0 to 6: -0.41% (-1.45% to +0.47%) | R | `sens.H.post_e0_6` | -0.41, -1.45, 0.47 | none; post hoc |
+| before-period -0.34%, -1.21% to +0.44%, flat | V | `verdict_set_A_plus_B.pre_e-12_-4_pct`, `.pre_flat` | -0.34, -1.21, 0.44, true | none |
+| months -12 to -4 | CS | `config.pre_window` | [-12, -4] | none |
+| placebo 12 months early +0.18%, -0.59% to +0.93%, passes | V | `...placebo_12_months_early_pct`, `..._pass` | 0.18, -0.59, 0.93, true | none |
+| 1 to 5 a.m., 15 routes | V; `SPEC.md` | `...overnight_events`; section 5 | 15; "weekday hours 1-4 (1 to 5 a.m.)" | none |
+| +0.94%, -0.48% to +2.44%, passes | V | `...placebo_overnight_pct`, `..._pass` | 0.94, -0.48, 2.44, true | none |
+| daytime, same file +0.78%, -0.63% to +2.15% | V | `...daytime_same_file_pct` | 0.78, -0.63, 2.15 | none |
+
+## What this does not show
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| the interval reaches +1.0% | V | `verdict_set_A_plus_B.post_e0_11_pct.hi` | 1.02 | 1 place |
+| a planted +1% read "cannot tell" | RT | verdict 5 | "With +1% planted, the interval becomes [+0.11, +2.03], which reads 'cannot tell'" | none; the red team's run, not rerun here |
+| about one point from "cannot tell" | V; RT | `hi`; verdict 5 | 1.02; "about one point from flipping" | 2.00 - 1.02 = 0.98 |
+| 500 placebo sets | R | `power_placebo_step.n_draws` | 500 | none |
+| a true +2.0% read "yes" at most 46.8% of the time | R | `power_placebo_step.steps["+2.0%"].share_yes`; `.rule` | 0.468; "placebos assumed to pass (so 'yes' is an upper bound)" | x 100 |
+| a true +2.5% at most 86.6% | R | `power_placebo_step.steps["+2.5%"].share_yes` | 0.866 | x 100 |
+| a true 0% read "no" 90.4% of the time | R | `power_placebo_step.steps["+0.0%"].share_no` | 0.904 | x 100 |
+| interval widths 1.71 against 1.90 points | RT; R | verdict 5; `power_placebo_step.median_interval_width_pct_points` | "the median interval on the placebo routes is 1.71 points wide, on the real routes 1.90"; 1.71 | 1.90 is also 1.02 - (-0.88) from V |
+| a true +1.0% read "no" 57.6% of the time | R | `power_placebo_step.steps["+1.0%"].share_no` | 0.576 | x 100 |
+| 53 of the 79 waiting routes | C | `flags.waiting_either`, `flags.waiting_routes` | 53, 79 | none |
+| lanes opened or changed since 2018 | C | `R13.AB_R13b_no_new_lane_controls.rule` | "opened or changed in 2018 or later" | none |
+| dropping those 53: +0.13% (-0.80% to +1.29%) | C | `R13.AB_R13c_neither.post_pct`, `.n_waiting_dropped` | 0.13, -0.8, 1.29; 53 | none |
+| before-and-after on camera routes -0.11% | R | `mta_style_before_after_AB_pct` | -0.11 | none |
+| never-camera routes -0.42% | R | `citywide_trend_AB.citywide_trend_pct` | -0.42 | none |
+| +1% over a route can be +5% on a fifth of it | none | arithmetic only | | 1% / (1/5) = 5%; an illustration, not a result (RT, last paragraph) |
+| stretches +0.69% (-1.28% to +3.21%) | S | `primary_warning_selection.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 0.6917, -1.2825, 3.2128 | 2 places |
+| trend through -12 to -4: -0.43% (-2.60% to +1.94%), "cannot tell" | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |
+| the two other adjustments keep "no" | R | `sens.AB.pretrend.post_minus_pre_level.reading`, `["linear_trend_fit_e-24_to_-4"].reading` | "no", "no" | count |
+
+## Other checks
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| 30% or more of timepoints shared | R | `R11.rule` | ">= 30% of a route's timepoint stops are timepoints of another camera route" | none |
+| 79 waiting routes become 65 | R | `R11.waiting_routes_before`, `.waiting_routes_after` | 79, 65 | none |
+| -0.10%, -0.97% to +0.90% | R | `R11.result.summaries_pct.post` | -0.1, -0.97, 0.9 | none |
+| 3 months: -0.07%, -0.91% to +0.93%, no | R | `sens.AB.control_anticipation.months_3` | -0.07, -0.91, 0.93, "no" | none |
+| 6 months: -0.02%, -0.86% to +0.97%, no | R | `sens.AB.control_anticipation.months_6` | -0.02, -0.86, 0.97, "no" | none |
+| 12 months: -0.23%, -1.00% to +0.59%, no | R | `sens.AB.control_anticipation.months_12` | -0.23, -1.0, 0.59, "no" | none |
+| fixed-camera streets, 42 routes: 0.00%, -0.86% to +1.10%, no | C | `R13.AB_R13a_no_fixed_camera_controls.post_pct`, `.n_waiting_dropped`, `.class` | 0.0, -0.86, 1.1; 42; "no" | none |
+| lanes since 2018, 42 routes: -0.01%, -0.90% to +1.06%, no | C | `R13.AB_R13b_no_new_lane_controls` (same fields) | -0.01, -0.9, 1.06; 42; "no" | none |
+| either, 53 routes: +0.13%, -0.80% to +1.29%, no | C | `R13.AB_R13c_neither` (same fields) | 0.13, -0.8, 1.29; 53; "no" | none |
+| level: +0.32%, -0.41% to +1.19%, no | R | `sens.AB.pretrend.post_minus_pre_level` | 0.32, -0.41, 1.19, "no" | none |
+| trend -24 to -4: +0.04%, -1.29% to +1.58%, no | R | `sens.AB.pretrend["linear_trend_fit_e-24_to_-4"]` | 0.04, -1.29, 1.58, "no" | none |
+| trend -12 to -4: -0.43%, -2.60% to +1.94%, cannot tell | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |
+| held-out, 3 months, 14 routes: -0.77%, -1.76% to +0.11%, no | R | `sens.H.control_anticipation.months_3` | -0.77, -1.76, 0.11; `n_events_post` 14; "no" | none |
+| held-out, 6 months, 8 routes: -1.40%, -2.24% to -0.67%, cannot tell | R | `sens.H.control_anticipation.months_6` | -1.4, -2.24, -0.67; `n_events_post` 8; "cannot tell" | none |
+| stretches, frozen selection: +1.04%, -0.82% to +3.48% | S | `primary.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 1.0422, -0.8159, 3.4838 | 2 places |
+| stretches, warning months: +0.69%, -1.28% to +3.21% | S | `primary_warning_selection.headline_D_mile_weighted` | 0.6917, -1.2825, 3.2128 | 2 places |
+| "interval includes zero" (both stretch rows) | S | the `lo_pct` and `hi_pct` above | below and above zero | the README's own reading; the file gives no label |
+| 500 times | R | `R10_placebo_in_space.n_draws` | 500 | none |
+| 95% fall between -0.81% and +0.82% | R | `R10_placebo_in_space.fake_post_pct_quantiles["0.025"]`, `["0.975"]` | -0.81, 0.82 | the 2.5th and 97.5th percentiles hold the middle 95% |
+| the real -0.02% | R | `R10_placebo_in_space.real_post_pct` | -0.02 | none |
+
+## Tests
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| 202 tests pass | B22 | "Test count" | 202 passed, 0 skipped, locally and in the workflow run named there | rerun: the two commands in the README's Tests section |
+| 46 s on the first run, one Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds. A measurement, not a committed figure; the README says so |
+| Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
+| nothing is skipped there | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
+| Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; held-out -0.1%, -0.9% to +0.7%, 19 of 45, 8, 4, 1 route, 40%; -0.4%, -1.4% to +0.5%; 8 routes, -1.4%, -2.2% to -0.7%; 24, 11, 13, 23 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, R and ATTH | headline block of the page | the same values as the rows above for -0.02%, -0.14%, -0.41%, -1.40% and their intervals and route counts | the page rounds to 1 place; no number is in the screenshot that is not already in the README |
+| 1280 by 900 pixels, 2026-12-22; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-22 |

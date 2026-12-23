@@ -1,0 +1,341 @@
+{
+ "rule": "SPEC.md section 9 as clarified after freeze: yes = post >= +2%, interval excludes 0, pre flat, placebos run and pass; no = post interval inside -2%..+2% ('no, slower' if it is also wholly below 0); else cannot tell.",
+ "verdict_set_A_plus_B": {
+  "verdict": "no",
+  "n_events": 24,
+  "n_events_with_estimates": 23,
+  "n_events_with_post_estimates": 23,
+  "post_e0_11_pct": {
+   "est": -0.02,
+   "lo": -0.88,
+   "hi": 1.02,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": -0.34,
+   "lo": -1.21,
+   "hi": 0.44,
+   "n_e": 9
+  },
+  "pre_flat": true,
+  "placebo_12_months_early_pct": {
+   "est": 0.18,
+   "lo": -0.59,
+   "hi": 0.93,
+   "n_e": 10
+  },
+  "placebo_12_months_early_pass": true,
+  "placebo_overnight_pct": {
+   "est": 0.94,
+   "lo": -0.48,
+   "hi": 2.44,
+   "n_e": 12
+  },
+  "placebo_overnight_pass": true,
+  "overnight_events": 15,
+  "daytime_same_file_pct": {
+   "est": 0.78,
+   "lo": -0.63,
+   "hi": 2.15,
+   "n_e": 12
+  },
+  "post_e12_23_pct": {
+   "est": -0.16,
+   "lo": -1.99,
+   "hi": 1.52,
+   "n_e": 9
+  }
+ },
+ "set_A_ABLE_2022_23": {
+  "verdict": "no, slower",
+  "n_events": 11,
+  "n_events_with_estimates": 11,
+  "n_events_with_post_estimates": 11,
+  "post_e0_11_pct": {
+   "est": -0.87,
+   "lo": -1.67,
+   "hi": -0.05,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": -0.92,
+   "lo": -1.63,
+   "hi": -0.33,
+   "n_e": 9
+  },
+  "pre_flat": false,
+  "placebo_12_months_early_pct": {
+   "est": -0.08,
+   "lo": -1.13,
+   "hi": 0.95,
+   "n_e": 10
+  },
+  "placebo_12_months_early_pass": true,
+  "placebo_overnight_pct": {
+   "est": -0.12,
+   "lo": -2.32,
+   "hi": 1.69,
+   "n_e": 12
+  },
+  "placebo_overnight_pass": true,
+  "overnight_events": 5,
+  "daytime_same_file_pct": {
+   "est": 0.54,
+   "lo": -0.27,
+   "hi": 1.48,
+   "n_e": 12
+  },
+  "post_e12_23_pct": {
+   "est": -0.89,
+   "lo": -2.19,
+   "hi": 0.2,
+   "n_e": 8
+  }
+ },
+ "set_B_ACE_2024_new_routes": {
+  "verdict": "cannot tell",
+  "n_events": 13,
+  "n_events_with_estimates": 12,
+  "n_events_with_post_estimates": 12,
+  "post_e0_11_pct": {
+   "est": 1.08,
+   "lo": -0.53,
+   "hi": 2.65,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": 0.19,
+   "lo": -1.4,
+   "hi": 1.46,
+   "n_e": 9
+  },
+  "pre_flat": true,
+  "placebo_12_months_early_pct": {
+   "est": 0.38,
+   "lo": -0.7,
+   "hi": 1.32,
+   "n_e": 10
+  },
+  "placebo_12_months_early_pass": true,
+  "placebo_overnight_pct": {
+   "est": 1.57,
+   "lo": -0.25,
+   "hi": 3.33,
+   "n_e": 12
+  },
+  "placebo_overnight_pass": true,
+  "overnight_events": 10,
+  "daytime_same_file_pct": {
+   "est": 0.99,
+   "lo": -1.16,
+   "hi": 2.93,
+   "n_e": 12
+  },
+  "post_e12_23_pct": {
+   "est": 0.38,
+   "lo": -2.51,
+   "hi": 2.65,
+   "n_e": 9
+  }
+ },
+ "held_out_ACE_2025_26": {
+  "verdict": "no",
+  "n_events": 45,
+  "n_events_with_estimates": 26,
+  "n_events_with_post_estimates": 19,
+  "post_e0_11_pct": {
+   "est": -0.14,
+   "lo": -0.92,
+   "hi": 0.66,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": 0.13,
+   "lo": -0.39,
+   "hi": 0.63,
+   "n_e": 9
+  },
+  "pre_flat": true,
+  "placebo_12_months_early_pct": {
+   "est": -0.46,
+   "lo": -1.16,
+   "hi": 0.18,
+   "n_e": 10
+  },
+  "placebo_12_months_early_pass": true,
+  "placebo_overnight_pct": {
+   "est": -0.32,
+   "lo": -2.11,
+   "hi": 1.76,
+   "n_e": 12
+  },
+  "placebo_overnight_pass": true,
+  "overnight_events": 18,
+  "daytime_same_file_pct": {
+   "est": 0.34,
+   "lo": -0.6,
+   "hi": 1.17,
+   "n_e": 12
+  },
+  "post_e12_23_pct": null
+ },
+ "design_sample_not_for_verdict": {
+  "verdict": "cannot tell",
+  "n_events": 10,
+  "n_events_with_estimates": 9,
+  "n_events_with_post_estimates": 9,
+  "post_e0_11_pct": {
+   "est": -1.8,
+   "lo": -3.9,
+   "hi": 0.28,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": -0.75,
+   "lo": -2.43,
+   "hi": 0.54,
+   "n_e": 9
+  },
+  "pre_flat": true,
+  "placebo_12_months_early_pct": {
+   "est": 0.03,
+   "lo": -1.67,
+   "hi": 1.96,
+   "n_e": 10
+  },
+  "placebo_12_months_early_pass": true,
+  "placebo_overnight_pct": null,
+  "placebo_overnight_pass": null,
+  "overnight_events": null,
+  "daytime_same_file_pct": null,
+  "post_e12_23_pct": {
+   "est": -1.8,
+   "lo": -4.59,
+   "hi": 0.9,
+   "n_e": 12
+  }
+ },
+ "addon_ACE_on_ABLE_routes": {
+  "post_e0_11_pct": {
+   "est": 0.76,
+   "lo": -0.07,
+   "hi": 1.64,
+   "n_e": 12
+  },
+  "pre_e-12_-4_pct": {
+   "est": -0.14,
+   "lo": -0.85,
+   "hi": 0.51,
+   "n_e": 9
+  }
+ },
+ "events_by_e": {
+  "AB": {
+   "-24": 21,
+   "-23": 21,
+   "-22": 21,
+   "-21": 21,
+   "-20": 21,
+   "-19": 21,
+   "-18": 21,
+   "-17": 21,
+   "-16": 21,
+   "-15": 21,
+   "-14": 21,
+   "-13": 22,
+   "-12": 22,
+   "-11": 23,
+   "-10": 23,
+   "-9": 23,
+   "-8": 23,
+   "-7": 23,
+   "-6": 23,
+   "-5": 23,
+   "-4": 23,
+   "-3": 23,
+   "-2": 23,
+   "-1": 23,
+   "0": 23,
+   "1": 23,
+   "2": 20,
+   "3": 20,
+   "4": 20,
+   "5": 19,
+   "6": 19,
+   "7": 16,
+   "8": 16,
+   "9": 15,
+   "10": 13,
+   "11": 13,
+   "12": 13,
+   "13": 13,
+   "14": 13,
+   "15": 12,
+   "16": 11,
+   "17": 9,
+   "18": 9,
+   "19": 7,
+   "20": 3,
+   "21": 0,
+   "22": 0,
+   "23": 0,
+   "24": 0
+  },
+  "H": {
+   "-24": 17,
+   "-23": 17,
+   "-22": 17,
+   "-21": 17,
+   "-20": 17,
+   "-19": 17,
+   "-18": 17,
+   "-17": 17,
+   "-16": 18,
+   "-15": 18,
+   "-14": 18,
+   "-13": 21,
+   "-12": 21,
+   "-11": 21,
+   "-10": 22,
+   "-9": 24,
+   "-8": 24,
+   "-7": 24,
+   "-6": 26,
+   "-5": 26,
+   "-4": 26,
+   "-3": 26,
+   "-2": 21,
+   "-1": 19,
+   "0": 19,
+   "1": 18,
+   "2": 15,
+   "3": 14,
+   "4": 14,
+   "5": 12,
+   "6": 8,
+   "7": 4,
+   "8": 1,
+   "9": 1,
+   "10": 1,
+   "11": 1,
+   "12": 0,
+   "13": 0,
+   "14": 0,
+   "15": 0,
+   "16": 0,
+   "17": 0,
+   "18": 0,
+   "19": 0,
+   "20": 0,
+   "21": 0,
+   "22": 0,
+   "23": 0,
+   "24": 0
+  }
+ },
+ "headline": {
+  "verdict": "no",
+  "held_out_verdict": "no",
+  "held_out_agrees": true
+ }
+}

@@ -1,0 +1,369 @@
+{
+ "spec_note": "R10 and R11 were pre-listed in SPEC v1 section 12 but first run after the freeze.",
+ "R11": {
+  "rule": ">= 30% of a route's timepoint stops are timepoints of another camera route",
+  "waiting_routes_before": 79,
+  "waiting_routes_after": 65,
+  "result": {
+   "n_events": 24,
+   "n_events_with_estimates": 23,
+   "n_events_with_post_estimates": 23,
+   "summaries_logpoints": {
+    "post": {
+     "est": -0.0010404280565175638,
+     "lo": -0.009738746292289014,
+     "hi": 0.00896303838186781,
+     "se": 0.004757037141497048,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.003749305492209566,
+     "lo": -0.012952058101743026,
+     "hi": 0.0040877941908797144,
+     "se": 0.004239754532522263,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.0011807595236708625,
+     "lo": -0.01961243775690928,
+     "hi": 0.015157687007205179,
+     "se": 0.008829726814669328,
+     "n_e": 9
+    }
+   },
+   "summaries_pct": {
+    "post": {
+     "est": -0.1,
+     "lo": -0.97,
+     "hi": 0.9,
+     "se": 0.004757037141497048,
+     "n_e": 12
+    },
+    "pre": {
+     "est": -0.37,
+     "lo": -1.29,
+     "hi": 0.41,
+     "se": 0.004239754532522263,
+     "n_e": 9
+    },
+    "post_12_23": {
+     "est": -0.12,
+     "lo": -1.94,
+     "hi": 1.53,
+     "se": 0.008829726814669328,
+     "n_e": 9
+    }
+   },
+   "seconds": 1.0
+  }
+ },
+ "R10_placebo_in_space": {
+  "n_draws": 500,
+  "fake_post_pct_quantiles": {
+   "0.025": -0.81,
+   "0.5": -0.01,
+   "0.975": 0.82
+  },
+  "fake_post_sd_logpoints": 0.0041711352784183555,
+  "bootstrap_se_logpoints_of_real": 0.004890517030793477,
+  "real_post_pct": -0.02,
+  "permutation_p_two_sided": 0.96,
+  "share_fake_outside_pm2pct": 0.0,
+  "note": "Never-camera local routes of the same borough get the camera routes' dates; same estimator, same controls."
+ },
+ "citywide_trend_AB": {
+  "citywide_trend_pct": -0.42,
+  "n_events": 24,
+  "note": "Same-borough never-camera local routes, same calendar months as each event's before/after."
+ },
+ "mta_style_before_after_AB_pct": -0.11,
+ "sensitivity_after_breaker_round1": {
+  "AB": {
+   "pretrend": {
+    "none": {
+     "est": -0.02,
+     "lo": -0.88,
+     "hi": 1.02,
+     "reading": "no"
+    },
+    "post_minus_pre_level": {
+     "est": 0.32,
+     "lo": -0.41,
+     "hi": 1.19,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -0.43,
+     "lo": -2.6,
+     "hi": 1.94,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": 0.04,
+     "lo": -1.29,
+     "hi": 1.58,
+     "reading": "no"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 23,
+    "est": -0.2,
+    "lo": -1.24,
+    "hi": 0.85,
+    "interval": "t across events (ignores control-mean noise)"
+   },
+   "control_anticipation": {
+    "months_3": {
+     "est": -0.07,
+     "lo": -0.91,
+     "hi": 0.93,
+     "n_events_post": 23,
+     "anticipation_months": 3,
+     "reading": "no"
+    },
+    "months_6": {
+     "est": -0.02,
+     "lo": -0.86,
+     "hi": 0.97,
+     "n_events_post": 23,
+     "anticipation_months": 6,
+     "reading": "no"
+    },
+    "months_12": {
+     "est": -0.23,
+     "lo": -1.0,
+     "hi": 0.59,
+     "n_events_post": 23,
+     "anticipation_months": 12,
+     "reading": "no"
+    }
+   },
+   "without_B62_B26_low_enforcement": {
+    "est": 0.04,
+    "lo": -0.88,
+    "hi": 1.16,
+    "n_events_post": 21
+   }
+  },
+  "A": {
+   "pretrend": {
+    "none": {
+     "est": -0.87,
+     "lo": -1.67,
+     "hi": -0.05,
+     "reading": "no, slower"
+    },
+    "post_minus_pre_level": {
+     "est": 0.05,
+     "lo": -0.68,
+     "hi": 0.82,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -2.8,
+     "lo": -5.33,
+     "hi": -0.44,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": -1.06,
+     "lo": -2.7,
+     "hi": 0.52,
+     "reading": "cannot tell"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 11,
+    "est": -0.7,
+    "lo": -1.65,
+    "hi": 0.26,
+    "interval": "t across events (ignores control-mean noise)"
+   }
+  },
+  "B": {
+   "pretrend": {
+    "none": {
+     "est": 1.08,
+     "lo": -0.53,
+     "hi": 2.65,
+     "reading": "cannot tell"
+    },
+    "post_minus_pre_level": {
+     "est": 0.89,
+     "lo": -0.42,
+     "hi": 2.46,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": 2.03,
+     "lo": -1.38,
+     "hi": 5.59,
+     "reading": "cannot tell"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": 1.2,
+     "lo": -0.78,
+     "hi": 3.99,
+     "reading": "cannot tell"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 12,
+    "est": 0.26,
+    "lo": -1.69,
+    "hi": 2.24,
+    "interval": "t across events (ignores control-mean noise)"
+   }
+  },
+  "H": {
+   "pretrend": {
+    "none": {
+     "est": -0.14,
+     "lo": -0.92,
+     "hi": 0.66,
+     "reading": "no"
+    },
+    "post_minus_pre_level": {
+     "est": -0.27,
+     "lo": -1.14,
+     "hi": 0.68,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-12_to_-4": {
+     "est": -0.36,
+     "lo": -1.83,
+     "hi": 1.11,
+     "reading": "no"
+    },
+    "linear_trend_fit_e-24_to_-4": {
+     "est": -0.16,
+     "lo": -1.1,
+     "hi": 0.81,
+     "reading": "no"
+    }
+   },
+   "route_first_mean": {
+    "n_events": 19,
+    "est": -0.57,
+    "lo": -1.3,
+    "hi": 0.15,
+    "interval": "t across events (ignores control-mean noise)"
+   },
+   "control_anticipation": {
+    "months_3": {
+     "est": -0.77,
+     "lo": -1.76,
+     "hi": 0.11,
+     "n_events_post": 14,
+     "anticipation_months": 3,
+     "reading": "no"
+    },
+    "months_6": {
+     "est": -1.4,
+     "lo": -2.24,
+     "hi": -0.67,
+     "n_events_post": 8,
+     "anticipation_months": 6,
+     "reading": "cannot tell"
+    }
+   },
+   "without_BX5": {
+    "est": -0.05,
+    "lo": -1.1,
+    "hi": 0.84,
+    "n_events_post": 18
+   },
+   "post_e0_6": {
+    "est": -0.41,
+    "lo": -1.45,
+    "hi": 0.47,
+    "n_events_post": 19
+   }
+  }
+ },
+ "power_placebo_step": {
+  "n_draws": 500,
+  "rule": "SPEC section 9 on the post interval; pre-period flat tested per draw; placebos assumed to pass (so 'yes' is an upper bound)",
+  "steps": {
+   "+0.0%": {
+    "step_pct": 0.0,
+    "share_yes": 0.0,
+    "share_no": 0.904,
+    "share_cannot_tell": 0.096,
+    "est_pct_median": -0.01,
+    "est_pct_2_5_97_5": [
+     -0.81,
+     0.82
+    ]
+   },
+   "+1.0%": {
+    "step_pct": 1.0,
+    "share_yes": 0.012,
+    "share_no": 0.576,
+    "share_cannot_tell": 0.412,
+    "est_pct_median": 0.99,
+    "est_pct_2_5_97_5": [
+     0.18,
+     1.83
+    ]
+   },
+   "+1.5%": {
+    "step_pct": 1.5,
+    "share_yes": 0.12,
+    "share_no": 0.18,
+    "share_cannot_tell": 0.7,
+    "est_pct_median": 1.49,
+    "est_pct_2_5_97_5": [
+     0.68,
+     2.33
+    ]
+   },
+   "+2.0%": {
+    "step_pct": 2.0,
+    "share_yes": 0.468,
+    "share_no": 0.02,
+    "share_cannot_tell": 0.512,
+    "est_pct_median": 1.99,
+    "est_pct_2_5_97_5": [
+     1.17,
+     2.84
+    ]
+   },
+   "+2.5%": {
+    "step_pct": 2.5,
+    "share_yes": 0.866,
+    "share_no": 0.002,
+    "share_cannot_tell": 0.132,
+    "est_pct_median": 2.49,
+    "est_pct_2_5_97_5": [
+     1.67,
+     3.34
+    ]
+   },
+   "+3.0%": {
+    "step_pct": 3.0,
+    "share_yes": 0.952,
+    "share_no": 0.0,
+    "share_cannot_tell": 0.048,
+    "est_pct_median": 2.99,
+    "est_pct_2_5_97_5": [
+     2.16,
+     3.85
+    ]
+   },
+   "+4.0%": {
+    "step_pct": 4.0,
+    "share_yes": 0.96,
+    "share_no": 0.0,
+    "share_cannot_tell": 0.04,
+    "est_pct_median": 3.99,
+    "est_pct_2_5_97_5": [
+     3.16,
+     4.85
+    ]
+   }
+  },
+  "share_pre_not_flat": 0.04,
+  "median_interval_width_pct_points": 1.71
+ }
+}

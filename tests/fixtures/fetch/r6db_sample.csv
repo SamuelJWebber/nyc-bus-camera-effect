@@ -1,0 +1,15 @@
+month,day_type,hour_of_day,time_period,route_type,route_id,cbd_relation,sum_mileage,sum_time,average_road_speed
+2024-03-01T00:00:00.000,Weekday,0,Overnight,Local,M15,CBD,1,0.1,10
+2024-03-01T00:00:00.000,Weekday,21,Peak,Local,M15,CBD,2,0.2,10
+2024-03-01T00:00:00.000,Weekday,23,Peak,Local,M15,CBD,3,0.3,10
+2024-03-01T00:00:00.000,Weekday,1,Overnight,Local,M15,CBD,4,0.4,10
+2024-03-01T00:00:00.000,Weekday,4,Overnight,Local,M15,CBD,5,0.5,10
+2024-03-01T00:00:00.000,Weekday,5,Overnight,Local,M15,CBD,6,0.6,10
+2024-03-01T00:00:00.000,Weekday,8,Peak,Local,M15,CBD,7,0.7,10
+2024-03-01T00:00:00.000,Weekday,8,Peak,School,M15,CBD,1,0.1,10
+2024-03-01T00:00:00.000,Weekday,8,Peak,Local,M15,Non-CBD,30,3,10
+2024-03-01T00:00:00.000,Weekday,12,Peak,Local,M15,Non-CBD,10,1,10
+2024-03-01T00:00:00.000,Weekday,17,Peak,Local,M15,Non-CBD,10,1,10
+2024-03-01T00:00:00.000,Weekday,19,Peak,Local,M15,Non-CBD,10,1,10
+2023-03-01T00:00:00.000,Weekday,8,Peak,Local,M15,CBD,1000,100,10
+2024-03-01T00:00:00.000,Weekday,8,Peak,Local,Q44,Non-CBD,50,5,10

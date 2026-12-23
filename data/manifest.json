@@ -1,0 +1,65 @@
+{
+  "data/hourly_route_month.csv.gz": {
+    "months": "2023-01-01..2026-11-01 (47)",
+    "pulled_utc": "2026-12-15T16:04:03Z",
+    "query": "SELECT month, day_type, hour_of_day, time_period, route_type, route_id, cbd_relation, sum_mileage, sum_time, average_road_speed WHERE month = '<YYYY-MM-01T00:00:00>' AND day_type = 'Weekday' ORDER BY route_id, cbd_relation, hour_of_day, route_type, time_period (one request per month)",
+    "rows": 126236,
+    "source": "r6db-kkzj",
+    "source_rows": 402659
+  },
+  "data/metadata/": {
+    "pulled_utc": "2026-12-15T15:59:54Z",
+    "query": "GET /api/views/<id>.json; attachments GET /api/views/<id>/files/<assetId>",
+    "source": "ki2b-sg5y,cudb-vcni,r6db-kkzj,58t6-89vi,kufs-yh3x,kh8p-hcbm"
+  },
+  "data/route_cbd_share.csv": {
+    "pulled_utc": "2026-12-15T16:04:03Z",
+    "query": "computed from the weekday month pulls above, months 2024-01..2024-12, all hours",
+    "rows": 336,
+    "source": "r6db-kkzj"
+  },
+  "data/route_segments.csv.gz": {
+    "pulled_utc": "2026-12-15T16:11:15Z",
+    "query": "SELECT route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, timepoint_stop_name, timepoint_stop_latitude, timepoint_stop_longitude, next_timepoint_stop_name, next_timepoint_stop_latitude, next_timepoint_stop_longitude, road_distance, route_type, borough, sum(bus_trip_count) AS bus_trip_count, count(*) AS n_rows WHERE year = <Y> AND month = <M> GROUP BY route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, timepoint_stop_name, timepoint_stop_latitude, timepoint_stop_longitude, next_timepoint_stop_name, next_timepoint_stop_latitude, next_timepoint_stop_longitude, road_distance, route_type, borough ORDER BY route_id, direction, stop_order, timepoint_stop_id, next_timepoint_stop_id, road_distance",
+    "rows": 8291,
+    "source": "58t6-89vi (2023-10), kufs-yh3x (2025-10)"
+  },
+  "data/speeds_route_month.csv.gz": {
+    "merged_keys": 340,
+    "months": "2019-01-01..2026-11-01 (95)",
+    "pulled_utc": "2026-12-15T16:14:12Z",
+    "query": "SELECT month, borough, day_type, trip_type, route_id, period, total_operating_time, total_mileage, average_speed WHERE month = '<YYYY-MM-01T00:00:00>' ORDER BY route_id, day_type, period, trip_type, borough (one request per month)",
+    "rows": 114520,
+    "source": "cudb-vcni",
+    "source_rows": 114860
+  },
+  "data/treatment.csv": {
+    "pulled_utc": "2026-12-15T16:00:11Z",
+    "query": "SELECT route, program, implementation_date ORDER BY implementation_date, route",
+    "rows": 103,
+    "source": "ki2b-sg5y",
+    "source_rows": 102
+  },
+  "data/violations_route_daily_start.csv.gz": {
+    "pulled_utc": "2026-12-15T16:09:18Z",
+    "query": "per implementation date D: SELECT bus_route_id, date_trunc_ymd(first_occurrence) AS day, violation_type, violation_status, count(*) AS n WHERE bus_route_id IN (<labels of the routes starting on D>) AND first_occurrence >= D-30d AND first_occurrence < D+151d GROUP BY bus_route_id, day, violation_type, violation_status",
+    "rows": 135142,
+    "source": "kh8p-hcbm",
+    "windows": 34
+  },
+  "data/violations_route_first_last.csv": {
+    "pulled_utc": "2026-12-15T16:07:53Z",
+    "query": "derived from the per-month aggregates above (min of monthly min, max of monthly max, sum of counts)",
+    "rows": 210,
+    "source": "kh8p-hcbm"
+  },
+  "data/violations_route_month.csv": {
+    "dataset_count": 7597185,
+    "months": "2019-10-01..2026-12-01 (87)",
+    "pulled_utc": "2026-12-15T16:07:53Z",
+    "query": "SELECT bus_route_id, violation_type, violation_status, count(*) AS n, min(first_occurrence) AS first_occurrence_min, max(first_occurrence) AS first_occurrence_max WHERE first_occurrence >= '<month start>' AND first_occurrence < '<next month start>' GROUP BY bus_route_id, violation_type, violation_status ORDER BY bus_route_id, violation_type, violation_status (one request per month)",
+    "records": 7597185,
+    "rows": 29644,
+    "source": "kh8p-hcbm"
+  }
+}

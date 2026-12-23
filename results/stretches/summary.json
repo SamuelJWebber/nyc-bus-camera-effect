@@ -1,0 +1,5192 @@
+{
+ "what": "SPEC.md section 13 (within-route stretches, secondary). Did the stretches of a camera route where issued violations were concentrated in the first six months of fines speed up more than its other stretches, first year of fines against e = -12..-4? Since breaker round 2 also with 'busy' stretches ranked by warning-month records per bus trip-mile (primary_warning_selection).",
+ "proof_level": "seen on the data",
+ "computed_utc": "2026-12-15T17:32:21Z",
+ "definitions": {
+  "y": "log stretch speed in a month = log(sum(road_distance * bus_trip_count) / sum(average_travel_time * bus_trip_count)) over weekday (Mon-Fri) hours 7-18 (7 a.m.-7 p.m.) rows of 58t6-89vi (2023-24) / kufs-yh3x (2025-)",
+  "stretch": "one (direction, timepoint_stop_id, next_timepoint_stop_id) of the route; kept if present in >= 80% of the route's usable months",
+  "delta": "mean y over usable e = 0..11 minus mean y over usable e = -12..-4 (e = months from the first-fine month f); a stretch needs >= 2 months on each side",
+  "intensity": "issued violations (status VIOLATION ISSUED) with first_occurrence in f .. f+5, grouped by the nearest bus stop (stop_id, bus_stop_latitude/longitude), each stop's count given to the nearest stretch of either direction (point to the straight segment between the two timepoints, local equirectangular metres) within 150 m, divided by the stretch's road_distance in miles (the frozen selection; see 'selections' for the others)",
+  "selections": {
+   "frozen": "SPEC 13 as frozen: issued records in f..f+5 per stretch-mile. These months lie inside the outcome window e = 0..11, so the ranking is partly an outcome (deterrence: where cameras clear a lane, fines fall and the stretch drops to 'low'; exposure: a notice needs bus captures, so counts scale with bus trips).",
+   "frozen_trip_mile": "the same records per 1,000 bus trip-miles (exposure removed, timing unchanged)",
+   "warning_mile": "issued records in the warning months s..f-1 (e = -2, -1 for every route here; warning notices are recorded as issued) per stretch-mile; these months enter neither mean",
+   "warning_trip_mile": "the warning-month records per 1,000 bus trip-miles: the selection added after breaker round 2 (primary_warning_selection, heldout_warning_selection)"
+  },
+  "trip_miles": "a stretch's bus trip-miles in a fine window = its mean monthly weekday 7-18 bus_trip_count over the window's months x the number of months in the window x its road miles (a stretch with no rows in the window takes its mean monthly trips over the used months). Weekday daytime trips stand in for all trips: the violation counts cover all days and hours.",
+  "high_low": "within a route, high = intensity above the route median, low = at or below it",
+  "D_r": "mile-weighted mean delta of high stretches minus mile-weighted mean delta of low stretches (unweighted as a check)",
+  "headline": "mean of D_r over routes (equal weight per route), shown as 100*(exp(x)-1); 95% interval from a route bootstrap (routes resampled with replacement, 1999 draws, seed 20261215, percentile)",
+  "dose_response_slope": "OLS slope of delta on log(1 + intensity) after subtracting each route's mean of both (pooled within routes, unweighted); log points of speed change per unit of log(1 + fines per mile) for the per-mile selections, of log(1 + records per 1,000 trip-miles) for the trip-mile ones; same route bootstrap",
+  "placebo_pre_period": "same split, with delta_pre = mean y over e = -8..-4 minus mean y over e = -12..-9 (routes with >= 2 usable months in each half)",
+  "usable_months": "frozen breaks of SPEC section 7: CBD routes (route_cbd_share >= 0.05) lose months from 2025-01; Queens local routes lose 2025-06..2025-09 and no comparison crosses it; fare-free pilot routes split at 2023-09 and 2024-09; an ABLE event's months from the route's ACE start on are not used (SPEC section 6); stretch data 2023-01..2026-11",
+  "eligible": ">= 6 usable months with stretch data in e = -12..-4 and >= 6 in e = 0..11, >= 2 stretches with a change, and at least one stretch above the route median",
+  "checks": "each check entry holds the check's own statistic under headline_D_mile_weighted (its 'statistic' field says which), so that every check has the same layout"
+ },
+ "primary": {
+  "n_routes": 12,
+  "n_stretches": 118,
+  "routes": [
+   "B26",
+   "B35",
+   "B41",
+   "B82+",
+   "BX28",
+   "BX38",
+   "BX6+",
+   "M60+",
+   "M79+",
+   "Q5",
+   "Q53+",
+   "Q69"
+  ],
+  "headline_D_mile_weighted": {
+   "est_log": 0.010368319574802392,
+   "lo_log": -0.008192766046004541,
+   "hi_log": 0.03424451176431399,
+   "est_pct": 1.0422256852003597,
+   "lo_pct": -0.8159296802524918,
+   "hi_pct": 3.4837605765001056,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_mile_weighted": {
+   "est_log": -0.006879905797149658,
+   "lo_log": -0.03739296217221565,
+   "hi_log": 0.0170574287241174,
+   "est_pct": -0.6856293426587334,
+   "lo_pct": -3.670247852306874,
+   "hi_pct": 1.7203737360678373,
+   "n_draws": 1999
+  },
+  "placebo_n_routes": 12,
+  "dose_response_slope": {
+   "est_log": 0.003900425782921561,
+   "lo_log": 0.0008278015017758679,
+   "hi_log": 0.008531714416426446,
+   "est_pct": 0.3908042342955165,
+   "lo_pct": 0.08281442240012371,
+   "hi_pct": 0.8568213217142295,
+   "n_draws": 1999
+  },
+  "n_routes_D_positive": 5,
+  "check_D_unweighted": {
+   "est_log": 0.01871809965613074,
+   "lo_log": -0.0030134515231924875,
+   "hi_log": 0.04726369198185286,
+   "est_pct": 1.8894381452456255,
+   "lo_pct": -0.300891563552097,
+   "hi_pct": 4.839842689243223,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_unweighted": {
+   "est_log": 0.00987952700265326,
+   "lo_log": -0.01935339902660312,
+   "hi_log": 0.037173969457223996,
+   "est_pct": 0.9928490642578724,
+   "lo_pct": -1.9167324325777613,
+   "hi_pct": 3.787356343375081,
+   "n_draws": 1999
+  },
+  "check_own_labels_only_D_w": {
+   "est_log": 0.008328921650065848,
+   "lo_log": -0.013637663279008918,
+   "hi_log": 0.03406291685126792,
+   "est_pct": 0.83637036163553,
+   "lo_pct": -1.3545091647216068,
+   "hi_pct": 3.464970158170355,
+   "n_draws": 1999
+  },
+  "check_direction_pooled_assignment_D_w": {
+   "est_log": -0.018981137439773088,
+   "lo_log": -0.0475692131655783,
+   "hi_log": 0.004394335282801838,
+   "est_pct": -1.8802130027829267,
+   "lo_pct": -4.645552698288302,
+   "hi_pct": 0.44040045322106813,
+   "n_draws": 1999
+  },
+  "naive_before_after_all_stretches_w": {
+   "est_log": 0.013526930777826783,
+   "lo_log": 0.002914601959857262,
+   "hi_log": 0.0273551405358863,
+   "est_pct": 1.361883362624683,
+   "lo_pct": 0.2918853541702182,
+   "hi_pct": 2.773272751146494,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_D_w": {
+   "est_log": 0.018041393105655605,
+   "lo_log": -0.004773075765954034,
+   "hi_log": 0.04937205537664062,
+   "est_pct": 1.8205122189716816,
+   "lo_pct": -0.4761702741784002,
+   "hi_pct": 5.061116356567674,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_n": 9,
+  "fines_own_total": 273040,
+  "fines_own_unassigned": 113351,
+  "unassigned_share_own": 0.4151443012012892,
+  "fines_own_to_dropped_stretch": 29233,
+  "fines_borrowed_assigned": 33885,
+  "warn_fines_own_total": 82595,
+  "warn_fines_own_unassigned": 36299,
+  "warn_unassigned_share_own": 0.43948180882620014,
+  "warn_fines_borrowed_assigned": 15478,
+  "stretches_dropped_presence": 19,
+  "stretches_all": 137
+ },
+ "heldout_ace_2025_26": {
+  "n_routes": 17,
+  "n_stretches": 200,
+  "routes": [
+   "B11",
+   "B12",
+   "B15",
+   "B60",
+   "B63",
+   "B68",
+   "BX15",
+   "BX2",
+   "BX20",
+   "BX22",
+   "BX3",
+   "BX5",
+   "BX7",
+   "BX9",
+   "M100",
+   "M116",
+   "M96"
+  ],
+  "headline_D_mile_weighted": {
+   "est_log": -0.004729195585442405,
+   "lo_log": -0.012486165468201705,
+   "hi_log": 0.0028733952801705204,
+   "est_pct": -0.47180305474833206,
+   "lo_pct": -1.2408536735125542,
+   "hi_pct": 0.28775274372141446,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_mile_weighted": {
+   "est_log": -0.0020989864020507427,
+   "lo_log": -0.018528843939654992,
+   "hi_log": 0.010173741368384599,
+   "est_pct": -0.20967850705504443,
+   "lo_pct": -1.8358240232243639,
+   "hi_pct": 1.022566982793638,
+   "n_draws": 1999
+  },
+  "placebo_n_routes": 17,
+  "dose_response_slope": {
+   "est_log": -0.0020894241165093897,
+   "lo_log": -0.006040282341401823,
+   "hi_log": 0.001085366773383243,
+   "est_pct": -0.20872427894437218,
+   "lo_pct": -0.6022076510583063,
+   "hi_pct": 0.10859559970548549,
+   "n_draws": 1999
+  },
+  "n_routes_D_positive": 8,
+  "check_D_unweighted": {
+   "est_log": -0.006031816946069089,
+   "lo_log": -0.015783203702302368,
+   "hi_log": 0.003373854017185312,
+   "est_pct": -0.6013662058892866,
+   "lo_pct": -1.5659301656288038,
+   "hi_pct": 0.33795518687544934,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_unweighted": {
+   "est_log": 0.00233289773258685,
+   "lo_log": -0.007677961111884474,
+   "hi_log": 0.012118609278634365,
+   "est_pct": 0.23356210558354018,
+   "lo_pct": -0.7648560861246212,
+   "hi_pct": 1.2192337149465438,
+   "n_draws": 1999
+  },
+  "check_own_labels_only_D_w": {
+   "est_log": -0.006349341392533315,
+   "lo_log": -0.01444667573799732,
+   "hi_log": 0.001230003470345605,
+   "est_pct": -0.6329226918210695,
+   "lo_pct": -1.4342823227400436,
+   "hi_pct": 0.1230760234856687,
+   "n_draws": 1999
+  },
+  "check_direction_pooled_assignment_D_w": {
+   "est_log": 0.001235118741643643,
+   "lo_log": -0.0075024627331171274,
+   "hi_log": 0.009790441556220419,
+   "est_pct": 0.12358818149262873,
+   "lo_pct": -0.7474389509562029,
+   "hi_pct": 0.983852471951141,
+   "n_draws": 1999
+  },
+  "naive_before_after_all_stretches_w": {
+   "est_log": -0.008498908167005857,
+   "lo_log": -0.014395532639880942,
+   "hi_log": -0.0027516154214095945,
+   "est_pct": -0.8462894544697619,
+   "lo_pct": -1.429241237662704,
+   "hi_pct": -0.27478331975664405,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_D_w": {
+   "est_log": -0.004729195585442405,
+   "lo_log": -0.012486165468201705,
+   "hi_log": 0.0028733952801705204,
+   "est_pct": -0.47180305474833206,
+   "lo_pct": -1.2408536735125542,
+   "hi_pct": 0.28775274372141446,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_n": 17,
+  "fines_own_total": 195717,
+  "fines_own_unassigned": 40385,
+  "unassigned_share_own": 0.20634385362538768,
+  "fines_own_to_dropped_stretch": 9052,
+  "fines_borrowed_assigned": 16705,
+  "warn_fines_own_total": 48580,
+  "warn_fines_own_unassigned": 10860,
+  "warn_unassigned_share_own": 0.22354878550843968,
+  "warn_fines_borrowed_assigned": 6475,
+  "stretches_dropped_presence": 55,
+  "stretches_all": 255
+ },
+ "checks_primary": {
+  "no_ace_censor": {
+   "statistic": "mile-weighted D_r, ABLE events not cut at the route's ACE start",
+   "n_routes": 13,
+   "n_stretches": 139,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q54",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.011330217404496225,
+    "lo_log": -0.005109450704160399,
+    "hi_log": 0.03423272059841077,
+    "est_pct": 1.1394647423158766,
+    "lo_pct": -0.5096419664176732,
+    "hi_pct": 3.4825403895045737,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.007037275879951564,
+    "lo_log": -0.03558512825976471,
+    "hi_log": 0.016056978771778762,
+    "est_pct": -0.7012572236797854,
+    "lo_pct": -3.4959421491887466,
+    "hi_pct": 1.6186584820061523,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 13,
+   "dose_response_slope": {
+    "est_log": 0.004890646155262305,
+    "lo_log": 0.0016003700122968832,
+    "hi_log": 0.009521951528351202,
+    "est_pct": 0.49026248851187226,
+    "lo_pct": 0.16016512877987665,
+    "hi_pct": 0.9567429540670691,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6,
+   "check_D_unweighted": {
+    "est_log": 0.019533163639377325,
+    "lo_log": -0.00021228675784957526,
+    "hi_log": 0.04625708339677776,
+    "est_pct": 1.9725184098173365,
+    "lo_pct": -0.02122642266101371,
+    "hi_pct": 4.734363100770489,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.00876172670220813,
+    "lo_log": -0.017456663190710712,
+    "hi_log": 0.03424843469720112,
+    "est_pct": 0.8800222978756045,
+    "lo_pct": -1.7305178399629528,
+    "hi_pct": 3.484166537144029,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.01177231196464663,
+    "lo_log": -0.005410398457426911,
+    "hi_log": 0.03534739594092884,
+    "est_pct": 1.1841878346844803,
+    "lo_pct": -0.5395788611930019,
+    "hi_pct": 3.597954138137638,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.016307387651780324,
+    "lo_log": -0.044296971554840615,
+    "hi_log": 0.0049756670983332404,
+    "est_pct": -1.6175142041741086,
+    "lo_pct": -4.333018843790015,
+    "hi_pct": 0.49880662860837255,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.010217642866832355,
+    "lo_log": -0.0009204463856137272,
+    "hi_log": 0.024721615895955583,
+    "est_pct": 1.027002122215137,
+    "lo_pct": -0.09200229047797714,
+    "hi_pct": 2.5029728819338626,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.018524552931172267,
+    "lo_log": -0.0026376593154744023,
+    "hi_log": 0.04478400323522674,
+    "est_pct": 1.8697196864678522,
+    "lo_pct": -0.26341837486008046,
+    "hi_pct": 4.580194567436413,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 10,
+   "fines_own_total": 281394,
+   "fines_own_unassigned": 113654,
+   "unassigned_share_own": 0.4038963161972181,
+   "fines_own_to_dropped_stretch": 29233,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 88039,
+   "warn_fines_own_unassigned": 36301,
+   "warn_unassigned_share_own": 0.4123286270857234,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 158
+  },
+  "path_change_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches whose monthly road distance varies > 10% dropped",
+   "n_routes": 12,
+   "n_stretches": 113,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.0009506018017871829,
+    "lo_log": -0.012842572903131622,
+    "hi_log": 0.011876584642507492,
+    "est_pct": -0.09501501230279041,
+    "lo_pct": -1.2760458957732812,
+    "hi_pct": 1.194739131003586,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.0005374081552419821,
+    "lo_log": -0.019693792879186378,
+    "hi_log": 0.01861069367187994,
+    "est_pct": 0.05375525848760887,
+    "lo_pct": -1.9501136921888818,
+    "hi_pct": 1.8784951975364228,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0019191285924867543,
+    "lo_log": -0.001089205695223207,
+    "hi_log": 0.004888535627323156,
+    "est_pct": 0.19209712983718763,
+    "lo_pct": -0.10886127260080203,
+    "hi_pct": 0.4900504012290918,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 5,
+   "check_D_unweighted": {
+    "est_log": 0.0013146957056061404,
+    "lo_log": -0.010850503159319758,
+    "hi_log": 0.014355623394312666,
+    "est_pct": 0.13155602968553115,
+    "lo_pct": -1.0791848784756142,
+    "hi_pct": 1.4459160207730637,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.011804571005711374,
+    "lo_log": -0.007693134776823975,
+    "hi_log": 0.030101822311197297,
+    "est_pct": 1.1874519922039584,
+    "lo_pct": -0.7663618355246871,
+    "hi_pct": 3.0559462557693484,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.0011764176924044542,
+    "lo_log": -0.011811739247819543,
+    "hi_log": 0.01509984833347668,
+    "est_pct": 0.1177109943129917,
+    "lo_pct": -1.1742254503425475,
+    "hi_pct": 1.5214427023860777,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.005643810413935474,
+    "lo_log": -0.016675340076679448,
+    "hi_log": 0.007632318444971847,
+    "est_pct": -0.5627914035383208,
+    "lo_pct": -1.6537076192545186,
+    "hi_pct": 0.766151882899746,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.004737399242431417,
+    "lo_log": -0.0009919655154134442,
+    "hi_log": 0.011600302835841618,
+    "est_pct": 0.47486384594330744,
+    "lo_pct": -0.09914736802628665,
+    "hi_pct": 1.166784727475756,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.002949497936869505,
+    "lo_log": -0.012541945014835305,
+    "hi_log": 0.018493800706488626,
+    "est_pct": 0.2953851985609601,
+    "lo_pct": -1.2463622602859048,
+    "hi_pct": 1.8665870141281626,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 31489,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "cutoff_300m": {
+   "statistic": "mile-weighted D_r, fines assigned within 300 m instead of 150 m",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.007868965559554922,
+    "lo_log": -0.012887610010145874,
+    "hi_log": 0.033137709272880254,
+    "est_pct": 0.7900007237588547,
+    "lo_pct": -1.2804920369377304,
+    "hi_pct": 3.369287853504477,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0028884172328437307,
+    "lo_log": -0.03212560461337939,
+    "hi_log": 0.019283545917490808,
+    "est_pct": -0.2884249769211755,
+    "lo_pct": -3.1615059176088534,
+    "hi_pct": 1.9470674387157105,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.004127323521794779,
+    "lo_log": 0.0013462364687284332,
+    "hi_log": 0.007625518259603264,
+    "est_pct": 0.41358526516439564,
+    "lo_pct": 0.1347143051822819,
+    "hi_pct": 0.7654666567178836,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6,
+   "check_D_unweighted": {
+    "est_log": 0.01668907862013466,
+    "lo_log": -0.004778108571860297,
+    "hi_log": 0.045865133271169624,
+    "est_pct": 1.6829119257794067,
+    "lo_pct": -0.4766711570360349,
+    "hi_pct": 4.693320497849762,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.012470605565245036,
+    "lo_log": -0.014442654755775759,
+    "hi_log": 0.03749030925270421,
+    "est_pct": 1.2548687806852588,
+    "lo_pct": -1.4338859909447832,
+    "hi_pct": 3.820193608047129,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.004261607115946318,
+    "lo_log": -0.016751912707024898,
+    "hi_log": 0.02978824817460093,
+    "est_pct": 0.4270700676690664,
+    "lo_pct": -1.6612379652339526,
+    "hi_pct": 3.0236356425521693,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.017389361783191865,
+    "lo_log": -0.04681778973382181,
+    "hi_log": 0.005791550372825305,
+    "est_pct": -1.7239039429376435,
+    "lo_pct": -4.573874205186668,
+    "hi_pct": 0.580835382436895,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.013526930777826783,
+    "lo_log": 0.002914601959857262,
+    "hi_log": 0.0273551405358863,
+    "est_pct": 1.361883362624683,
+    "lo_pct": 0.2918853541702182,
+    "hi_pct": 2.773272751146494,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.010301930991518446,
+    "lo_log": -0.01663968644947893,
+    "hi_log": 0.04355157678499949,
+    "est_pct": 1.0355178576493262,
+    "lo_pct": -1.6502011547007034,
+    "hi_pct": 4.451386558983517,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 69710,
+   "unassigned_share_own": 0.25531057720480516,
+   "fines_own_to_dropped_stretch": 42327,
+   "fines_borrowed_assigned": 47405,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 22373,
+   "warn_unassigned_share_own": 0.2708759610145893,
+   "warn_fines_borrowed_assigned": 21227,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "unweighted": {
+   "statistic": "unweighted D_r (plain mean delta of high minus low)",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.01871809965613074,
+    "lo_log": -0.0030134515231924875,
+    "hi_log": 0.04726369198185286,
+    "est_pct": 1.8894381452456255,
+    "lo_pct": -0.300891563552097,
+    "hi_pct": 4.839842689243223,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.00987952700265326,
+    "lo_log": -0.01935339902660312,
+    "hi_log": 0.037173969457223996,
+    "est_pct": 0.9928490642578724,
+    "lo_pct": -1.9167324325777613,
+    "hi_pct": 3.787356343375081,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.003900425782921561,
+    "lo_log": 0.0008278015017758679,
+    "hi_log": 0.008531714416426446,
+    "est_pct": 0.3908042342955165,
+    "lo_pct": 0.08281442240012371,
+    "hi_pct": 0.8568213217142295,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6
+  },
+  "direction_pooled_assignment": {
+   "statistic": "mile-weighted D_r, each stop's records counted for the nearest stretch of each direction",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.018981137439773088,
+    "lo_log": -0.0475692131655783,
+    "hi_log": 0.004394335282801838,
+    "est_pct": -1.8802130027829267,
+    "lo_pct": -4.645552698288302,
+    "hi_pct": 0.44040045322106813,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.013078069027115396,
+    "lo_log": -0.009163384654402447,
+    "hi_log": 0.03194123553361974,
+    "est_pct": 1.3163960997130797,
+    "lo_pct": -0.9121528789935218,
+    "hi_pct": 3.245683174763303,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.001530678580390249,
+    "lo_log": -0.005568878729939897,
+    "hi_log": 0.008114921751209843,
+    "est_pct": 0.15318506668013931,
+    "lo_pct": -0.5553401268815095,
+    "hi_pct": 0.81479369736146,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 3
+  },
+  "routes_with_4plus_stretches": {
+   "statistic": "mile-weighted D_r, routes with >= 4 stretches used",
+   "n_routes": 9,
+   "n_stretches": 111,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "BX28",
+    "BX38",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.018041393105655605,
+    "lo_log": -0.004773075765954034,
+    "hi_log": 0.04937205537664062,
+    "est_pct": 1.8205122189716816,
+    "lo_pct": -0.4761702741784002,
+    "hi_pct": 5.061116356567674,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.010806290315749208,
+    "lo_log": -0.0502233640757808,
+    "hi_log": 0.019610753460844,
+    "est_pct": -1.0748112112653585,
+    "lo_pct": -4.898302225317542,
+    "hi_pct": 1.980430746269679,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 9,
+   "dose_response_slope": {
+    "est_log": 0.00398742950385793,
+    "lo_log": 0.0006570764154408181,
+    "hi_log": 0.009182222972020475,
+    "est_pct": 0.39953898778419816,
+    "lo_pct": 0.06572923374386086,
+    "hi_pct": 0.9224508908578066,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 5
+  },
+  "own_labels_only": {
+   "statistic": "mile-weighted D_r, borrowed (shared-corridor) labels dropped",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.008328921650065848,
+    "lo_log": -0.013637663279008918,
+    "hi_log": 0.03406291685126792,
+    "est_pct": 0.83637036163553,
+    "lo_pct": -1.3545091647216068,
+    "hi_pct": 3.464970158170355,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.009785447195675442,
+    "lo_log": -0.04011770677086318,
+    "hi_log": 0.015116459983119144,
+    "est_pct": -0.9737725493514815,
+    "lo_pct": -3.932364561448698,
+    "hi_pct": 1.523129155030789,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0035188798245557387,
+    "lo_log": 0.001029118053827914,
+    "hi_log": 0.007938004789162909,
+    "est_pct": 0.35250783506557415,
+    "lo_pct": 0.10296477775126878,
+    "hi_pct": 0.7969594279700454,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6
+  },
+  "low_trip_variant_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches with < 25% of the route's median trips (branch or short-turn variants) dropped",
+   "n_routes": 12,
+   "n_stretches": 109,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.004673662361219937,
+    "lo_log": -0.01577780664523945,
+    "hi_log": 0.03069146312663045,
+    "est_pct": 0.4684600955613183,
+    "lo_pct": -1.5653989099033705,
+    "hi_pct": 3.116730166531112,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.009400935122814723,
+    "lo_log": -0.03919692446236727,
+    "hi_log": 0.0135598512757838,
+    "est_pct": -0.9356884479376992,
+    "lo_pct": -3.843866444820465,
+    "hi_pct": 1.3652203012253672,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0006753023509293008,
+    "lo_log": -0.003755699681799307,
+    "hi_log": 0.007604471436370684,
+    "est_pct": 0.067553041889723,
+    "lo_pct": -0.3748655862664929,
+    "hi_pct": 0.7633458860710318,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 4,
+   "check_D_unweighted": {
+    "est_log": 0.011090421111194076,
+    "lo_log": -0.012390001950160651,
+    "hi_log": 0.04174510139827023,
+    "est_pct": 1.115214781205709,
+    "lo_pct": -1.2313561899146674,
+    "hi_pct": 4.262868028364597,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.004021687175354023,
+    "lo_log": -0.023037707685095363,
+    "hi_log": 0.029748722330268706,
+    "est_pct": 0.4029785011237408,
+    "lo_pct": -2.2774365837955446,
+    "hi_pct": 3.0195636268426806,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.0030542398989569625,
+    "lo_log": -0.0201759426521721,
+    "hi_log": 0.0300984569164433,
+    "est_pct": 0.305890884178428,
+    "lo_pct": -1.9973770276946246,
+    "hi_pct": 3.0555994324120483,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.021145236416266363,
+    "lo_log": -0.049149558131021336,
+    "hi_log": 0.001758062405183674,
+    "est_pct": -2.0923243356559817,
+    "lo_pct": -4.796126608315776,
+    "hi_pct": 0.17596087029239094,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.014968958915474064,
+    "lo_log": 0.003846310791505011,
+    "hi_log": 0.028904137573158645,
+    "est_pct": 1.5081554894327276,
+    "lo_pct": 0.3853717337772622,
+    "hi_pct": 2.9325916065105817,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.010448516820878998,
+    "lo_log": -0.016351672374579847,
+    "hi_log": 0.04457150271651964,
+    "est_pct": 1.0503293183779627,
+    "lo_pct": -1.621870948816584,
+    "hi_pct": 4.557973582913344,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 32255,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "same_dataset_only": {
+   "statistic": "mile-weighted D_r, only months in the same stretch dataset as f (2025-01 treated as a break no comparison crosses), >= 6 months a side",
+   "n_routes": 1,
+   "n_stretches": 12,
+   "routes": [
+    "B26"
+   ],
+   "headline_D_mile_weighted": null,
+   "placebo_pre_period_D_mile_weighted": null,
+   "placebo_n_routes": 1,
+   "dose_response_slope": null,
+   "n_routes_D_positive": 0,
+   "check_D_unweighted": null,
+   "placebo_pre_period_D_unweighted": null,
+   "check_own_labels_only_D_w": null,
+   "check_direction_pooled_assignment_D_w": null,
+   "naive_before_after_all_stretches_w": null,
+   "check_routes_with_4plus_stretches_D_w": null,
+   "check_routes_with_4plus_stretches_n": 1,
+   "fines_own_total": 72,
+   "fines_own_unassigned": 47,
+   "unassigned_share_own": 0.6527777777777778,
+   "fines_own_to_dropped_stretch": 0,
+   "fines_borrowed_assigned": 3087,
+   "warn_fines_own_total": 5,
+   "warn_fines_own_unassigned": 5,
+   "warn_unassigned_share_own": 1.0,
+   "warn_fines_borrowed_assigned": 1375,
+   "stretches_dropped_presence": 0,
+   "stretches_all": 12,
+   "single_route_values": {
+    "headline_D_mile_weighted": {
+     "est_log": -0.018490324219391886,
+     "est_pct": -1.8320426937984746
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_log": -0.008539378120924255,
+     "est_pct": -0.8503021193696503
+    },
+    "dose_response_slope": {
+     "est_log": -0.003759110574776612,
+     "est_pct": -0.3752053963583024
+    },
+    "check_D_unweighted": {
+     "est_log": -0.019123476660103167,
+     "est_pct": -1.894178302834526
+    },
+    "placebo_pre_period_D_unweighted": {
+     "est_log": -0.0067838042306738915,
+     "est_pct": -0.6760846174408308
+    },
+    "check_own_labels_only_D_w": {
+     "est_log": -0.06461673265267012,
+     "est_pct": -6.2573320428117025
+    },
+    "check_direction_pooled_assignment_D_w": {
+     "est_log": -0.05395447960245139,
+     "est_pct": -5.252476503045833
+    },
+    "naive_before_after_all_stretches_w": {
+     "est_log": 0.0026470557894431217,
+     "est_pct": 0.26505623349439844
+    },
+    "check_routes_with_4plus_stretches_D_w": {
+     "est_log": -0.018490324219391886,
+     "est_pct": -1.8320426937984746
+    }
+   },
+   "note": "fewer than 2 routes: no interval; the single route's values are under single_route_values"
+  },
+  "same_dataset_only_2_months_min": {
+   "statistic": "as same_dataset_only with >= 2 months a side: set B keeps post e = 0..1 (2024-11..12) only, a two-month comparison",
+   "n_routes": 12,
+   "n_stretches": 122,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.004203386716241745,
+    "lo_log": -0.015603479936324086,
+    "hi_log": 0.02811819954534438,
+    "est_pct": 0.42122333370979703,
+    "lo_pct": -1.5482376340610227,
+    "hi_pct": 2.8517247507967136,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.013583375885901076,
+    "lo_log": -0.03981905831625319,
+    "hi_log": 0.00841151789120746,
+    "est_pct": -1.3491538128195812,
+    "lo_pct": -3.9036698259810043,
+    "hi_pct": 0.8446994107671024,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.006443755165223481,
+    "lo_log": -0.000431843579709934,
+    "hi_log": 0.012687740435309616,
+    "est_pct": 0.6464560820380161,
+    "lo_pct": -0.043175034869213924,
+    "hi_pct": 1.2768571305937115,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6,
+   "check_D_unweighted": {
+    "est_log": 0.013297939633123047,
+    "lo_log": -0.010870978700435031,
+    "hi_log": 0.04096939172618445,
+    "est_pct": 1.3386750462750285,
+    "lo_pct": -1.081210314956771,
+    "hi_pct": 4.1820216738990945,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0052973314051779005,
+    "lo_log": -0.02154784379391602,
+    "hi_log": 0.033067097244838625,
+    "est_pct": 0.5311387073403395,
+    "lo_pct": -2.131734754212,
+    "hi_pct": 3.361988996148524,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.007420058171816242,
+    "lo_log": -0.015494495001339025,
+    "hi_log": 0.03255613160176148,
+    "est_pct": 0.7447655017960741,
+    "lo_pct": -1.5375072904281306,
+    "hi_pct": 3.309188061851831,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.008802462028263208,
+    "lo_log": -0.02670084729487248,
+    "hi_log": 0.009505388756946424,
+    "est_pct": -0.876383378369372,
+    "lo_pct": -2.6347531268663404,
+    "hi_pct": 0.9550708444591605,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.00954483262562124,
+    "lo_log": -0.016315841423802605,
+    "hi_log": -0.0028099854394671863,
+    "est_pct": -0.949942529399328,
+    "lo_pct": -1.6183459037645065,
+    "hi_pct": -0.2806041125735237,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.012391733912465239,
+    "lo_log": -0.008279037624462124,
+    "hi_log": 0.039187928212080655,
+    "est_pct": 1.2468829567642281,
+    "lo_pct": -0.8244860774645701,
+    "hi_pct": 3.9965904220068404,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 10,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 12781,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 11,
+   "stretches_all": 133
+  },
+  "dataset_switch_level_linked": {
+   "statistic": "mile-weighted D_r after removing each stretch's level jump at 2025-01 (mean y 2025-01..02 minus mean y 2024-11..12); assumes no real change across those four months",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.018597334367892914,
+    "lo_log": -0.007543746122890713,
+    "hi_log": 0.04751936197940126,
+    "est_pct": 1.8771341808404785,
+    "lo_pct": -0.7515363485422033,
+    "hi_pct": 4.86665051839934,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.006879905797149658,
+    "lo_log": -0.03739296217221565,
+    "hi_log": 0.0170574287241174,
+    "est_pct": -0.6856293426587334,
+    "lo_pct": -3.670247852306874,
+    "hi_pct": 1.7203737360678373,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.009155699558540346,
+    "lo_log": -8.381999829811567e-05,
+    "hi_log": 0.018611267278868613,
+    "est_pct": 0.9197741184621355,
+    "lo_pct": -0.008381648550015441,
+    "hi_pct": 1.8785536357700305,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 7,
+   "check_D_unweighted": {
+    "est_log": 0.028979026923080114,
+    "lo_log": -0.0025705788136851943,
+    "hi_log": 0.06303149026600723,
+    "est_pct": 2.940300450033262,
+    "lo_pct": -0.25672777051588547,
+    "hi_pct": 6.506037773784312,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.00987952700265326,
+    "lo_log": -0.01935339902660312,
+    "hi_log": 0.037173969457223996,
+    "est_pct": 0.9928490642578724,
+    "lo_pct": -1.9167324325777613,
+    "hi_pct": 3.787356343375081,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.0228908764084728,
+    "lo_log": -0.003512371856325775,
+    "hi_log": 0.05198660155177633,
+    "est_pct": 2.315488311961844,
+    "lo_pct": -0.35062106938392734,
+    "hi_pct": 5.336162900756847,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.0014808480474967016,
+    "lo_log": -0.03200144441641639,
+    "hi_log": 0.02462584084933912,
+    "est_pct": -0.14797521330545127,
+    "lo_pct": -3.1494816846598606,
+    "hi_pct": 2.493156125035445,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.019572090983358527,
+    "lo_log": -0.029685639879960552,
+    "hi_log": -0.007909626457137536,
+    "est_pct": -1.9381801089843997,
+    "lo_pct": -2.924934912122623,
+    "hi_pct": -0.7878427672891375,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.022320290874450102,
+    "lo_log": -0.0042711803443211795,
+    "hi_log": 0.05546272169802092,
+    "est_pct": 2.2571252265741304,
+    "lo_pct": -0.42620718262099677,
+    "hi_pct": 5.702961206887203,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 29233,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  }
+ },
+ "checks_heldout": {
+  "path_change_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches whose monthly road distance varies > 10% dropped",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.004729195585442405,
+    "lo_log": -0.012486165468201705,
+    "hi_log": 0.0028733952801705204,
+    "est_pct": -0.47180305474833206,
+    "lo_pct": -1.2408536735125542,
+    "hi_pct": 0.28775274372141446,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0020989864020507427,
+    "lo_log": -0.018528843939654992,
+    "hi_log": 0.010173741368384599,
+    "est_pct": -0.20967850705504443,
+    "lo_pct": -1.8358240232243639,
+    "hi_pct": 1.022566982793638,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0020894241165093897,
+    "lo_log": -0.006040282341401823,
+    "hi_log": 0.001085366773383243,
+    "est_pct": -0.20872427894437218,
+    "lo_pct": -0.6022076510583063,
+    "hi_pct": 0.10859559970548549,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.006031816946069089,
+    "lo_log": -0.015783203702302368,
+    "hi_log": 0.003373854017185312,
+    "est_pct": -0.6013662058892866,
+    "lo_pct": -1.5659301656288038,
+    "hi_pct": 0.33795518687544934,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.00233289773258685,
+    "lo_log": -0.007677961111884474,
+    "hi_log": 0.012118609278634365,
+    "est_pct": 0.23356210558354018,
+    "lo_pct": -0.7648560861246212,
+    "hi_pct": 1.2192337149465438,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.006349341392533315,
+    "lo_log": -0.01444667573799732,
+    "hi_log": 0.001230003470345605,
+    "est_pct": -0.6329226918210695,
+    "lo_pct": -1.4342823227400436,
+    "hi_pct": 0.1230760234856687,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.001235118741643643,
+    "lo_log": -0.0075024627331171274,
+    "hi_log": 0.009790441556220419,
+    "est_pct": 0.12358818149262873,
+    "lo_pct": -0.7474389509562029,
+    "hi_pct": 0.983852471951141,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008498908167005857,
+    "lo_log": -0.014395532639880942,
+    "hi_log": -0.0027516154214095945,
+    "est_pct": -0.8462894544697619,
+    "lo_pct": -1.429241237662704,
+    "hi_pct": -0.27478331975664405,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.004729195585442405,
+    "lo_log": -0.012486165468201705,
+    "hi_log": 0.0028733952801705204,
+    "est_pct": -0.47180305474833206,
+    "lo_pct": -1.2408536735125542,
+    "hi_pct": 0.28775274372141446,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 9052,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "cutoff_300m": {
+   "statistic": "mile-weighted D_r, fines assigned within 300 m instead of 150 m",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.0036373955647309776,
+    "lo_log": -0.011332158870058128,
+    "hi_log": 0.0037000453308069646,
+    "est_pct": -0.36307882550444814,
+    "lo_pct": -1.1268191814018835,
+    "hi_pct": 0.37068989488240334,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0012367382422242739,
+    "lo_log": -0.018360626456718335,
+    "hi_log": 0.012323781209084398,
+    "est_pct": -0.12359737966565199,
+    "lo_pct": -1.8193097036673045,
+    "hi_pct": 1.240003191110417,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0022963076072542612,
+    "lo_log": -0.006360873071247673,
+    "hi_log": 0.0008027542515445319,
+    "est_pct": -0.22936731098652796,
+    "lo_pct": -0.634068554424505,
+    "hi_pct": 0.0803076544973802,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 10,
+   "check_D_unweighted": {
+    "est_log": -0.004701094491135231,
+    "lo_log": -0.014304869824784143,
+    "hi_log": 0.004167255303713231,
+    "est_pct": -0.4690061642020904,
+    "lo_pct": -1.4203041300615338,
+    "hi_pct": 0.4175950386110294,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0035264220610720597,
+    "lo_log": -0.006867322370073045,
+    "hi_log": 0.013747063655721236,
+    "est_pct": 0.3532647202689754,
+    "lo_pct": -0.6843796196550289,
+    "hi_pct": 1.3841989018199108,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.005257541371821888,
+    "lo_log": -0.013213569013317515,
+    "hi_log": 0.002383497136117102,
+    "est_pct": -0.5243744690647478,
+    "lo_pct": -1.3126653054788218,
+    "hi_pct": 0.23863399235592997,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.0029138732177400495,
+    "lo_log": -0.006184004354133288,
+    "hi_log": 0.01152432706097613,
+    "est_pct": 0.29181226727599263,
+    "lo_pct": -0.6164922753036928,
+    "hi_pct": 1.1590987945915066,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008498908167005857,
+    "lo_log": -0.014395532639880942,
+    "hi_log": -0.0027516154214095945,
+    "est_pct": -0.8462894544697619,
+    "lo_pct": -1.429241237662704,
+    "hi_pct": -0.27478331975664405,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.0036373955647309776,
+    "lo_log": -0.011332158870058128,
+    "hi_log": 0.0037000453308069646,
+    "est_pct": -0.36307882550444814,
+    "lo_pct": -1.1268191814018835,
+    "hi_pct": 0.37068989488240334,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 18209,
+   "unassigned_share_own": 0.09303739583173665,
+   "fines_own_to_dropped_stretch": 10576,
+   "fines_borrowed_assigned": 27937,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 4437,
+   "warn_unassigned_share_own": 0.09133388225607246,
+   "warn_fines_borrowed_assigned": 10459,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "unweighted": {
+   "statistic": "unweighted D_r (plain mean delta of high minus low)",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.006031816946069089,
+    "lo_log": -0.015783203702302368,
+    "hi_log": 0.003373854017185312,
+    "est_pct": -0.6013662058892866,
+    "lo_pct": -1.5659301656288038,
+    "hi_pct": 0.33795518687544934,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.00233289773258685,
+    "lo_log": -0.007677961111884474,
+    "hi_log": 0.012118609278634365,
+    "est_pct": 0.23356210558354018,
+    "lo_pct": -0.7648560861246212,
+    "hi_pct": 1.2192337149465438,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0020894241165093897,
+    "lo_log": -0.006040282341401823,
+    "hi_log": 0.001085366773383243,
+    "est_pct": -0.20872427894437218,
+    "lo_pct": -0.6022076510583063,
+    "hi_pct": 0.10859559970548549,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 9
+  },
+  "direction_pooled_assignment": {
+   "statistic": "mile-weighted D_r, each stop's records counted for the nearest stretch of each direction",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.001235118741643643,
+    "lo_log": -0.0075024627331171274,
+    "hi_log": 0.009790441556220419,
+    "est_pct": 0.12358818149262873,
+    "lo_pct": -0.7474389509562029,
+    "hi_pct": 0.983852471951141,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.009712724232009674,
+    "lo_log": -0.025025205616461682,
+    "hi_log": 0.002073958245071841,
+    "est_pct": -0.9665708067477685,
+    "lo_pct": -2.4714670949425366,
+    "hi_pct": 0.20761103840312156,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0018331091837002088,
+    "lo_log": -0.007618943181575965,
+    "hi_log": 0.003752758333270627,
+    "est_pct": -0.18314300652196858,
+    "lo_pct": -0.7589992604897899,
+    "hi_pct": 0.3759808747566096,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 11
+  },
+  "routes_with_4plus_stretches": {
+   "statistic": "mile-weighted D_r, routes with >= 4 stretches used",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.004729195585442405,
+    "lo_log": -0.012486165468201705,
+    "hi_log": 0.0028733952801705204,
+    "est_pct": -0.47180305474833206,
+    "lo_pct": -1.2408536735125542,
+    "hi_pct": 0.28775274372141446,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0020989864020507427,
+    "lo_log": -0.018528843939654992,
+    "hi_log": 0.010173741368384599,
+    "est_pct": -0.20967850705504443,
+    "lo_pct": -1.8358240232243639,
+    "hi_pct": 1.022566982793638,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0020894241165093897,
+    "lo_log": -0.006040282341401823,
+    "hi_log": 0.001085366773383243,
+    "est_pct": -0.20872427894437218,
+    "lo_pct": -0.6022076510583063,
+    "hi_pct": 0.10859559970548549,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8
+  },
+  "own_labels_only": {
+   "statistic": "mile-weighted D_r, borrowed (shared-corridor) labels dropped",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.006349341392533315,
+    "lo_log": -0.01444667573799732,
+    "hi_log": 0.001230003470345605,
+    "est_pct": -0.6329226918210695,
+    "lo_pct": -1.4342823227400436,
+    "hi_pct": 0.1230760234856687,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.003329529774447093,
+    "lo_log": -0.01914948693618469,
+    "hi_log": 0.008407822185028313,
+    "est_pct": -0.33239930368031967,
+    "lo_pct": -1.8967300291563793,
+    "hi_pct": 0.8443267190770376,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0023827497948763912,
+    "lo_log": -0.006181110740868463,
+    "hi_log": 0.0006510721217593506,
+    "est_pct": -0.2379913299917047,
+    "lo_pct": -0.6162046974513724,
+    "hi_pct": 0.06512841152184201,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 7
+  },
+  "low_trip_variant_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches with < 25% of the route's median trips (branch or short-turn variants) dropped",
+   "n_routes": 17,
+   "n_stretches": 194,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.005026569819796932,
+    "lo_log": -0.012680861583054101,
+    "hi_log": 0.00261521999226759,
+    "est_pct": -0.5013957758371435,
+    "lo_pct": -1.2600798239193356,
+    "hi_pct": 0.2618642663100301,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0030362368714621805,
+    "lo_log": -0.019238983247636156,
+    "hi_log": 0.00921356820131296,
+    "est_pct": -0.3031632165796938,
+    "lo_pct": -1.905509517088344,
+    "hi_pct": 0.9256143778015868,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0011349787688833685,
+    "lo_log": -0.004065660642791174,
+    "hi_log": 0.0013797920480526052,
+    "est_pct": -0.11343349240868772,
+    "lo_pct": -0.4057407033806415,
+    "hi_pct": 0.13807443990656587,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.004888690442834646,
+    "lo_log": -0.01311540826143504,
+    "hi_log": 0.0031765034349538106,
+    "est_pct": -0.48767602446445624,
+    "lo_pct": -1.3029776070358268,
+    "hi_pct": 0.31815538681470024,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.002951089533585696,
+    "lo_log": -0.006894197259662555,
+    "hi_log": 0.01228380690294129,
+    "est_pct": 0.2955448284937212,
+    "lo_pct": -0.687048680121749,
+    "hi_pct": 1.2359562731158347,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.006646715626887842,
+    "lo_log": -0.01455565397741325,
+    "hi_log": 0.001127318889850134,
+    "est_pct": -0.6624675072044894,
+    "lo_pct": -1.4450232558446574,
+    "hi_pct": 0.11279545526323709,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.0012049740492670435,
+    "lo_log": -0.006728067918343263,
+    "hi_log": 0.009598929095526095,
+    "est_pct": 0.12057003221808138,
+    "lo_pct": -0.6705485143916223,
+    "hi_pct": 0.9645146576491515,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008119259178030068,
+    "lo_log": -0.014014864171566393,
+    "hi_log": -0.0024678915231306445,
+    "est_pct": -0.8086387019251129,
+    "lo_pct": -1.3917113151281746,
+    "hi_pct": -0.24648487824117105,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.005026569819796932,
+    "lo_log": -0.012680861583054101,
+    "hi_log": 0.00261521999226759,
+    "est_pct": -0.5013957758371435,
+    "lo_pct": -1.2600798239193356,
+    "hi_pct": 0.2618642663100301,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 11984,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "same_dataset_only": {
+   "statistic": "mile-weighted D_r, only months in the same stretch dataset as f (2025-01 treated as a break no comparison crosses), >= 6 months a side",
+   "n_routes": 15,
+   "n_stretches": 178,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX7",
+    "BX9",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.002040613606025649,
+    "lo_log": -0.009919516376426336,
+    "hi_log": 0.005765970027067364,
+    "est_pct": -0.20385329695801202,
+    "lo_pct": -0.9870480246027102,
+    "hi_pct": 0.5782625227986449,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.0005129412083921134,
+    "lo_log": -0.01641048006314298,
+    "hi_log": 0.01380063915047678,
+    "est_pct": 0.05130727852298289,
+    "lo_pct": -1.6276561690818592,
+    "hi_pct": 1.389630755942295,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 15,
+   "dose_response_slope": {
+    "est_log": -0.0019552177580415336,
+    "lo_log": -0.006400325199687491,
+    "hi_log": 0.001248369854353843,
+    "est_pct": -0.19533075649514897,
+    "lo_pct": -0.637988674585388,
+    "hi_pct": 0.12491493923505459,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.004903685239950466,
+    "lo_log": -0.016058309052404487,
+    "hi_log": 0.00568203214530375,
+    "est_pct": -0.48916818038566845,
+    "lo_pct": -1.593006180323553,
+    "hi_pct": 0.5698205507965959,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.003716961544409714,
+    "lo_log": -0.0063487414208056115,
+    "hi_log": 0.012929356000510385,
+    "est_pct": 0.3723878012731552,
+    "lo_pct": -0.6328630743661412,
+    "hi_pct": 1.3013301520834686,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.002040613606025649,
+    "lo_log": -0.009919516376426336,
+    "hi_log": 0.005765970027067364,
+    "est_pct": -0.20385329695801202,
+    "lo_pct": -0.9870480246027102,
+    "hi_pct": 0.5782625227986449,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.000496305405001559,
+    "lo_log": -0.007843482456195261,
+    "hi_log": 0.007525303138101606,
+    "est_pct": 0.04964285849065053,
+    "lo_pct": -0.7812802612348513,
+    "hi_pct": 0.7553689392141516,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.010250219943218532,
+    "lo_log": -0.017522891339029706,
+    "hi_log": -0.003742324413533965,
+    "est_pct": -1.0197865473081102,
+    "lo_pct": -1.7370258302942254,
+    "hi_pct": -0.37353306445634393,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.002040613606025649,
+    "lo_log": -0.009919516376426336,
+    "hi_log": 0.005765970027067364,
+    "est_pct": -0.20385329695801202,
+    "lo_pct": -0.9870480246027102,
+    "hi_pct": 0.5782625227986449,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 15,
+   "fines_own_total": 129840,
+   "fines_own_unassigned": 32370,
+   "unassigned_share_own": 0.2493068391866913,
+   "fines_own_to_dropped_stretch": 8388,
+   "fines_borrowed_assigned": 0,
+   "warn_fines_own_total": 35159,
+   "warn_fines_own_unassigned": 9120,
+   "warn_unassigned_share_own": 0.2593930430330783,
+   "warn_fines_borrowed_assigned": 0,
+   "stretches_dropped_presence": 45,
+   "stretches_all": 223
+  },
+  "same_dataset_only_2_months_min": {
+   "statistic": "as same_dataset_only with >= 2 months a side: set B keeps post e = 0..1 (2024-11..12) only, a two-month comparison",
+   "n_routes": 17,
+   "n_stretches": 202,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.004115398144940035,
+    "lo_log": -0.011624837056142295,
+    "hi_log": 0.003356005457309405,
+    "est_pct": -0.4106941498793759,
+    "lo_pct": -1.155752970265278,
+    "hi_pct": 0.33616431485674614,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.0005129412083921134,
+    "lo_log": -0.01641048006314298,
+    "hi_log": 0.01380063915047678,
+    "est_pct": 0.05130727852298289,
+    "lo_pct": -1.6276561690818592,
+    "hi_pct": 1.389630755942295,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 15,
+   "dose_response_slope": {
+    "est_log": -0.0020420242646039407,
+    "lo_log": -0.005893430725110885,
+    "hi_log": 0.0010221040866311127,
+    "est_pct": -0.2039940751491387,
+    "lo_pct": -0.5876098527672124,
+    "hi_pct": 0.10226266130233252,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.006038905129566958,
+    "lo_log": -0.015993502336448147,
+    "hi_log": 0.003446608350874746,
+    "est_pct": -0.6020707591480545,
+    "lo_pct": -1.5866285395722213,
+    "hi_pct": 0.3452554735093427,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.003716961544409714,
+    "lo_log": -0.0063487414208056115,
+    "hi_log": 0.012929356000510385,
+    "est_pct": 0.3723878012731552,
+    "lo_pct": -0.6328630743661412,
+    "hi_pct": 1.3013301520834686,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.005132012765980788,
+    "lo_log": -0.013098910342893642,
+    "hi_log": 0.0026684378646265644,
+    "est_pct": -0.5118866487037299,
+    "lo_pct": -1.3013492981682973,
+    "hi_pct": 0.26720013138545884,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.004242874696010358,
+    "lo_log": -0.0047965109405984155,
+    "hi_log": 0.013073481216155628,
+    "est_pct": 0.42518884323961004,
+    "lo_pct": -0.47850260517989796,
+    "hi_pct": 1.3159312803068923,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.012509796253770309,
+    "lo_log": -0.01969611568338699,
+    "hi_log": -0.005617151914415866,
+    "est_pct": -1.2431874021483047,
+    "lo_pct": -1.950341442612158,
+    "hi_pct": -0.5601405214266109,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.004115398144940035,
+    "lo_log": -0.011624837056142295,
+    "hi_log": 0.003356005457309405,
+    "est_pct": -0.4106941498793759,
+    "lo_pct": -1.155752970265278,
+    "hi_pct": 0.33616431485674614,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 8684,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 53,
+   "stretches_all": 255
+  },
+  "dataset_switch_level_linked": {
+   "statistic": "mile-weighted D_r after removing each stretch's level jump at 2025-01 (mean y 2025-01..02 minus mean y 2024-11..12); assumes no real change across those four months",
+   "n_routes": 17,
+   "n_stretches": 196,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.008688989885199025,
+    "lo_log": -0.021571547948381183,
+    "hi_log": 0.0021147254577082364,
+    "est_pct": -0.8651349709846601,
+    "lo_pct": -2.134054611193381,
+    "hi_pct": 0.21169630666204586,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0004983847628809627,
+    "lo_log": -0.016793941074802927,
+    "hi_log": 0.012166803248477747,
+    "est_pct": -0.04982605898244952,
+    "lo_pct": -1.6653708960408076,
+    "hi_pct": 1.2241119891945207,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0016241840120952927,
+    "lo_log": -0.0058570816087540915,
+    "hi_log": 0.0013607210229569118,
+    "est_pct": -0.16228657390453538,
+    "lo_pct": -0.5839962345549177,
+    "hi_pct": 0.13616472238606736,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.008866803481617757,
+    "lo_log": -0.021775067334986978,
+    "hi_log": 0.002135577894373685,
+    "est_pct": -0.8827609307518691,
+    "lo_pct": -2.1539702016953877,
+    "hi_pct": 0.21378598649979264,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.003797152666425818,
+    "lo_log": -0.005762778276161751,
+    "hi_log": 0.013109341974348198,
+    "est_pct": 0.38043709840716033,
+    "lo_pct": -0.5746205320137809,
+    "hi_pct": 1.3195646115662152,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.010448604258665667,
+    "lo_log": -0.023516241959014045,
+    "hi_log": 0.0008787201448853108,
+    "est_pct": -1.039420721576234,
+    "lo_pct": -2.324188992518239,
+    "hi_pct": 0.08791063325404025,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.002178415935587246,
+    "lo_log": -0.013141602084387147,
+    "hi_log": 0.01614826134599353,
+    "est_pct": 0.2180790407464217,
+    "lo_pct": -1.3055628255077667,
+    "hi_pct": 1.6279349181226754,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.014378639144979609,
+    "lo_log": -0.023194352686393388,
+    "hi_log": -0.00665767800476591,
+    "est_pct": -1.4275760189864872,
+    "lo_pct": -2.292743135989972,
+    "hi_pct": -0.6635564768042834,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.008688989885199025,
+    "lo_log": -0.021571547948381183,
+    "hi_log": 0.0021147254577082364,
+    "est_pct": -0.8651349709846601,
+    "lo_pct": -2.134054611193381,
+    "hi_pct": 0.21169630666204586,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 9052,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  }
+ },
+ "primary_warning_selection": {
+  "n_routes": 12,
+  "n_stretches": 118,
+  "routes": [
+   "B26",
+   "B35",
+   "B41",
+   "B82+",
+   "BX28",
+   "BX38",
+   "BX6+",
+   "M60+",
+   "M79+",
+   "Q5",
+   "Q53+",
+   "Q69"
+  ],
+  "headline_D_mile_weighted": {
+   "est_log": 0.006893342098495986,
+   "lo_log": -0.012907494036552248,
+   "hi_log": 0.03162264105948342,
+   "est_pct": 0.691715586851327,
+   "lo_pct": -1.282454958725432,
+   "hi_pct": 3.2127949099132858,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_mile_weighted": {
+   "est_log": -0.008717209310463337,
+   "lo_log": -0.038304062105363613,
+   "hi_log": 0.015003629829880533,
+   "est_pct": -0.8679324604274785,
+   "lo_pct": -3.7579739133761447,
+   "hi_pct": 1.511674931014051,
+   "n_draws": 1999
+  },
+  "placebo_n_routes": 12,
+  "dose_response_slope": {
+   "est_log": 0.0040540863724366286,
+   "lo_log": -0.00045263895038659055,
+   "hi_log": 0.009944956865467437,
+   "est_pct": 0.4062315297093333,
+   "lo_pct": -0.04525365248313484,
+   "hi_pct": 0.9994572287006509,
+   "n_draws": 1999
+  },
+  "n_routes_D_positive": 5,
+  "check_D_unweighted": {
+   "est_log": 0.01571723927316123,
+   "lo_log": -0.006243225052331189,
+   "hi_log": 0.04422436629025054,
+   "est_pct": 1.5841404738206943,
+   "lo_pct": -0.6223776617504395,
+   "hi_pct": 4.5216840007081816,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_unweighted": {
+   "est_log": 0.0080945432489352,
+   "lo_log": -0.01883658223358147,
+   "hi_log": 0.03173689099616999,
+   "est_pct": 0.812739263791995,
+   "lo_pct": -1.866028251526941,
+   "hi_pct": 3.2245876388434347,
+   "n_draws": 1999
+  },
+  "check_own_labels_only_D_w": {
+   "est_log": 0.01271812669277602,
+   "lo_log": -0.007301067421477139,
+   "hi_log": 0.03928565860193409,
+   "est_pct": 1.2799346020060387,
+   "lo_pct": -0.727447937512038,
+   "hi_pct": 4.006754545996016,
+   "n_draws": 1999
+  },
+  "check_direction_pooled_assignment_D_w": {
+   "est_log": -0.019977563332863435,
+   "lo_log": -0.04806161902364535,
+   "hi_log": 0.002419023141558852,
+   "est_pct": -1.9779334055164188,
+   "lo_pct": -4.692494228641674,
+   "hi_pct": 0.24219513386880553,
+   "n_draws": 1999
+  },
+  "naive_before_after_all_stretches_w": {
+   "est_log": 0.013526930777826783,
+   "lo_log": 0.002914601959857262,
+   "hi_log": 0.0273551405358863,
+   "est_pct": 1.361883362624683,
+   "lo_pct": 0.2918853541702182,
+   "hi_pct": 2.773272751146494,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_D_w": {
+   "est_log": 0.013408089803913729,
+   "lo_log": -0.011710513745882297,
+   "hi_log": 0.04592529975751314,
+   "est_pct": 1.3498381334357656,
+   "lo_pct": -1.1642212553781284,
+   "hi_pct": 4.699619716586789,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_n": 9,
+  "fines_own_total": 273040,
+  "fines_own_unassigned": 113351,
+  "unassigned_share_own": 0.4151443012012892,
+  "fines_own_to_dropped_stretch": 29233,
+  "fines_borrowed_assigned": 33885,
+  "warn_fines_own_total": 82595,
+  "warn_fines_own_unassigned": 36299,
+  "warn_unassigned_share_own": 0.43948180882620014,
+  "warn_fines_borrowed_assigned": 15478,
+  "stretches_dropped_presence": 19,
+  "stretches_all": 137,
+  "selection": "warning_trip_mile",
+  "routes_with_warning_counts": 29,
+  "routes_missing_warning_counts": [],
+  "partial": false,
+  "window": "issued records with first_occurrence in [s, f): the warning months, e = -2 and -1 for every route here (s = f - 2); the reference month b = s - 1 (e = -3) has no camera records by construction (SPEC 3)",
+  "share_stretches_same_group_frozen_vs_warning_trip_mile": 0.8813559322033898,
+  "spearman_intensity_frozen_vs_warning_trip_mile_median_over_routes": 0.9605779624369217
+ },
+ "heldout_warning_selection": {
+  "n_routes": 17,
+  "n_stretches": 200,
+  "routes": [
+   "B11",
+   "B12",
+   "B15",
+   "B60",
+   "B63",
+   "B68",
+   "BX15",
+   "BX2",
+   "BX20",
+   "BX22",
+   "BX3",
+   "BX5",
+   "BX7",
+   "BX9",
+   "M100",
+   "M116",
+   "M96"
+  ],
+  "headline_D_mile_weighted": {
+   "est_log": -0.010508237361638747,
+   "lo_log": -0.025537086104624553,
+   "hi_log": 0.0016077890439159285,
+   "est_pct": -1.0453218720369084,
+   "lo_pct": -2.521377272862868,
+   "hi_pct": 0.16090822296845886,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_mile_weighted": {
+   "est_log": -0.004322329267597588,
+   "lo_log": -0.01925712705701031,
+   "hi_log": 0.007264795990192058,
+   "est_pct": -0.4313001446592746,
+   "lo_pct": -1.9072893086781728,
+   "hi_pct": 0.7291248639482495,
+   "n_draws": 1999
+  },
+  "placebo_n_routes": 17,
+  "dose_response_slope": {
+   "est_log": -0.003141914465926125,
+   "lo_log": -0.008680817779999494,
+   "hi_log": 0.001142120402086256,
+   "est_pct": -0.3136983817913719,
+   "lo_pct": -0.8643248271284154,
+   "hi_pct": 0.11427728699680006,
+   "n_draws": 1999
+  },
+  "n_routes_D_positive": 8,
+  "check_D_unweighted": {
+   "est_log": -0.012621120974195562,
+   "lo_log": -0.030976357502138147,
+   "hi_log": 0.0022821231427518052,
+   "est_pct": -1.254180864767418,
+   "lo_pct": -3.050150582885558,
+   "hi_pct": 0.2284729167817412,
+   "n_draws": 1999
+  },
+  "placebo_pre_period_D_unweighted": {
+   "est_log": -4.856035055205305e-05,
+   "lo_log": -0.012288364130948744,
+   "hi_log": 0.010302397182029346,
+   "est_pct": -0.0048559171517359445,
+   "lo_pct": -1.2213170501818027,
+   "hi_pct": 1.035564959459978,
+   "n_draws": 1999
+  },
+  "check_own_labels_only_D_w": {
+   "est_log": -0.011971709287312662,
+   "lo_log": -0.026797160949761093,
+   "hi_log": 0.0002338712388271,
+   "est_pct": -1.1900333489713977,
+   "lo_pct": -2.644130278070722,
+   "hi_pct": 0.02338985888372669,
+   "n_draws": 1999
+  },
+  "check_direction_pooled_assignment_D_w": {
+   "est_log": 0.002862930227778302,
+   "lo_log": -0.004562647368317795,
+   "hi_log": 0.01019416727885464,
+   "est_pct": 0.28670323262627306,
+   "lo_pct": -0.4552254305449144,
+   "hi_pct": 1.0246304817766339,
+   "n_draws": 1999
+  },
+  "naive_before_after_all_stretches_w": {
+   "est_log": -0.008498908167005857,
+   "lo_log": -0.014395532639880942,
+   "hi_log": -0.0027516154214095945,
+   "est_pct": -0.8462894544697619,
+   "lo_pct": -1.429241237662704,
+   "hi_pct": -0.27478331975664405,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_D_w": {
+   "est_log": -0.010508237361638747,
+   "lo_log": -0.025537086104624553,
+   "hi_log": 0.0016077890439159285,
+   "est_pct": -1.0453218720369084,
+   "lo_pct": -2.521377272862868,
+   "hi_pct": 0.16090822296845886,
+   "n_draws": 1999
+  },
+  "check_routes_with_4plus_stretches_n": 17,
+  "fines_own_total": 195717,
+  "fines_own_unassigned": 40385,
+  "unassigned_share_own": 0.20634385362538768,
+  "fines_own_to_dropped_stretch": 9052,
+  "fines_borrowed_assigned": 16705,
+  "warn_fines_own_total": 48580,
+  "warn_fines_own_unassigned": 10860,
+  "warn_unassigned_share_own": 0.22354878550843968,
+  "warn_fines_borrowed_assigned": 6475,
+  "stretches_dropped_presence": 55,
+  "stretches_all": 255,
+  "selection": "warning_trip_mile",
+  "routes_with_warning_counts": 29,
+  "routes_missing_warning_counts": [],
+  "partial": false,
+  "window": "issued records with first_occurrence in [s, f): the warning months, e = -2 and -1 for every route here (s = f - 2); the reference month b = s - 1 (e = -3) has no camera records by construction (SPEC 3)",
+  "share_stretches_same_group_frozen_vs_warning_trip_mile": 0.88,
+  "spearman_intensity_frozen_vs_warning_trip_mile_median_over_routes": 0.8857142857142858
+ },
+ "checks_primary_warning_selection": {
+  "no_ace_censor": {
+   "statistic": "mile-weighted D_r, ABLE events not cut at the route's ACE start",
+   "n_routes": 13,
+   "n_stretches": 139,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q54",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.010546171579359874,
+    "lo_log": -0.008620058041518207,
+    "hi_log": 0.03569570179708591,
+    "est_pct": 1.060197845728439,
+    "lo_pct": -0.8583011864351842,
+    "hi_pct": 3.6340441970744264,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.010807988326905767,
+    "lo_log": -0.03950281357412466,
+    "hi_log": 0.012079268149702485,
+    "est_pct": -1.0749791871969783,
+    "lo_pct": -3.873275060986636,
+    "hi_pct": 1.2152517143512842,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 13,
+   "dose_response_slope": {
+    "est_log": 0.005070430016523263,
+    "lo_log": 0.00038463069066742777,
+    "hi_log": 0.0102152346114981,
+    "est_pct": 0.5083306400535337,
+    "lo_pct": 0.038470467053630664,
+    "hi_pct": 1.0267588236913427,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6,
+   "check_D_unweighted": {
+    "est_log": 0.018300043081763338,
+    "lo_log": -0.003155606761808022,
+    "hi_log": 0.0459912938341714,
+    "est_pct": 1.846851498204538,
+    "lo_pct": -0.3150633067840025,
+    "hi_pct": 4.706529499316314,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.004063112380597006,
+    "lo_log": -0.021945847702014715,
+    "hi_log": 0.0277845029248564,
+    "est_pct": 0.40713780126448995,
+    "lo_pct": -2.170678955772365,
+    "hi_pct": 2.8174092036454823,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.015789052986542387,
+    "lo_log": -0.003984440872128775,
+    "hi_log": 0.04135062339120779,
+    "est_pct": 1.5914358701203613,
+    "lo_pct": -0.39765135197809,
+    "hi_pct": 4.22174673123108,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.015825426731878842,
+    "lo_log": -0.044231601494519185,
+    "hi_log": 0.006117732732525838,
+    "est_pct": -1.570086262528636,
+    "lo_pct": -4.3267648830524035,
+    "hi_pct": 0.6136484278899568,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.010217642866832355,
+    "lo_log": -0.0009204463856137272,
+    "hi_log": 0.024721615895955583,
+    "est_pct": 1.027002122215137,
+    "lo_pct": -0.09200229047797714,
+    "hi_pct": 2.5029728819338626,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.01750529335849501,
+    "lo_log": -0.007624250417383703,
+    "hi_log": 0.04617847413917293,
+    "est_pct": 1.7659408972582114,
+    "lo_pct": -0.7595259544848632,
+    "hi_pct": 4.726130333831513,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 10,
+   "fines_own_total": 281394,
+   "fines_own_unassigned": 113654,
+   "unassigned_share_own": 0.4038963161972181,
+   "fines_own_to_dropped_stretch": 29233,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 88039,
+   "warn_fines_own_unassigned": 36301,
+   "warn_unassigned_share_own": 0.4123286270857234,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 158
+  },
+  "path_change_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches whose monthly road distance varies > 10% dropped",
+   "n_routes": 12,
+   "n_stretches": 113,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.0016470737108793185,
+    "lo_log": -0.01396412244059036,
+    "hi_log": 0.012368098954398419,
+    "est_pct": -0.1645718029379406,
+    "lo_pct": -1.386707632925055,
+    "hi_pct": 1.244490019209743,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.0008464291102316668,
+    "lo_log": -0.019492101003990663,
+    "hi_log": 0.017755169174122076,
+    "est_pct": 0.08467874324420421,
+    "lo_pct": -1.930335832306962,
+    "hi_pct": 1.7913729220346175,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0017509197651994722,
+    "lo_log": -0.0029375811579731444,
+    "hi_log": 0.00665253652813502,
+    "est_pct": 0.17524535202415592,
+    "lo_pct": -0.29332706882612136,
+    "hi_pct": 0.6674713800359777,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 4,
+   "check_D_unweighted": {
+    "est_log": 0.0015130803099035822,
+    "lo_log": -0.011275778584891686,
+    "hi_log": 0.015920292611685895,
+    "est_pct": 0.15142255934781357,
+    "lo_pct": -1.1212445261231663,
+    "hi_pct": 1.6047695670173168,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.012747589514871935,
+    "lo_log": -0.005109974614838442,
+    "hi_log": 0.028942520442372444,
+    "est_pct": 1.282918638659969,
+    "lo_pct": -0.5096940904649516,
+    "hi_pct": 2.9365425305354576,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.00011502752553176823,
+    "lo_log": -0.014542929964032177,
+    "hi_log": 0.015490852758383425,
+    "est_pct": 0.011503414145130897,
+    "lo_pct": -1.4437692330237062,
+    "hi_pct": 1.5611457972426912,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.005346951523838426,
+    "lo_log": -0.0156124565860812,
+    "hi_log": 0.00740286331841601,
+    "est_pct": -0.5332682022644586,
+    "lo_pct": -1.5491213970831308,
+    "hi_pct": 0.7430332252156058,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.004737399242431417,
+    "lo_log": -0.0009919655154134442,
+    "hi_log": 0.011600302835841618,
+    "est_pct": 0.47486384594330744,
+    "lo_pct": -0.09914736802628665,
+    "hi_pct": 1.166784727475756,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.0020208687247466584,
+    "lo_log": -0.014419260007924498,
+    "hi_log": 0.019430985424738634,
+    "est_pct": 0.2022912056151016,
+    "lo_pct": -1.431580034587332,
+    "hi_pct": 1.962099572242182,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 31489,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "cutoff_300m": {
+   "statistic": "mile-weighted D_r, fines assigned within 300 m instead of 150 m",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.004916014117390204,
+    "lo_log": -0.01418618647526736,
+    "hi_log": 0.030624411221933115,
+    "est_pct": 0.4928117540196064,
+    "lo_pct": -1.408603667250019,
+    "hi_pct": 3.1098162251663286,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.006435502501965079,
+    "lo_log": -0.03425160010019349,
+    "hi_log": 0.01418549592219993,
+    "est_pct": -0.6414839006160133,
+    "lo_pct": -3.367165425922025,
+    "hi_pct": 1.4286587515337068,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.004186764752422141,
+    "lo_log": -0.00013204180309510935,
+    "hi_log": 0.009757629666229043,
+    "est_pct": 0.41955414964143234,
+    "lo_pct": -0.013203308595988172,
+    "hi_pct": 0.9805390552529492,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 5,
+   "check_D_unweighted": {
+    "est_log": 0.015876919878085344,
+    "lo_log": -0.0038996822509243627,
+    "hi_log": 0.04428931870546743,
+    "est_pct": 1.6003627859821012,
+    "lo_pct": -0.389208836455035,
+    "hi_pct": 4.5284731570102155,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.010096024338903074,
+    "lo_log": -0.015202935367582975,
+    "hi_log": 0.033939232598443544,
+    "est_pct": 1.0147161140541705,
+    "lo_pct": -1.5087954167067208,
+    "hi_pct": 3.4521739620031466,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.0012646548946943035,
+    "lo_log": -0.017090258554003413,
+    "hi_log": 0.027053590569278727,
+    "est_pct": 0.1265454907906971,
+    "lo_pct": -1.6945048487921222,
+    "hi_pct": 2.742286146419848,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.02204989222821342,
+    "lo_log": -0.050385993336708006,
+    "hi_log": 0.00013175689258278987,
+    "est_pct": -2.1808570316330322,
+    "lo_pct": -4.913767286569737,
+    "hi_pct": 0.01317655729033973,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.013526930777826783,
+    "lo_log": 0.002914601959857262,
+    "hi_log": 0.0273551405358863,
+    "est_pct": 1.361883362624683,
+    "lo_pct": 0.2918853541702182,
+    "hi_pct": 2.773272751146494,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.006364662401965492,
+    "lo_log": -0.018074172315267898,
+    "hi_log": 0.039429736817366494,
+    "est_pct": 0.6384959905113341,
+    "lo_pct": -1.7911814097806622,
+    "hi_pct": 4.021740733149559,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 69710,
+   "unassigned_share_own": 0.25531057720480516,
+   "fines_own_to_dropped_stretch": 42327,
+   "fines_borrowed_assigned": 47405,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 22373,
+   "warn_unassigned_share_own": 0.2708759610145893,
+   "warn_fines_borrowed_assigned": 21227,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "unweighted": {
+   "statistic": "unweighted D_r (plain mean delta of high minus low)",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.01571723927316123,
+    "lo_log": -0.006243225052331189,
+    "hi_log": 0.04422436629025054,
+    "est_pct": 1.5841404738206943,
+    "lo_pct": -0.6223776617504395,
+    "hi_pct": 4.5216840007081816,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.0080945432489352,
+    "lo_log": -0.01883658223358147,
+    "hi_log": 0.03173689099616999,
+    "est_pct": 0.812739263791995,
+    "lo_pct": -1.866028251526941,
+    "hi_pct": 3.2245876388434347,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0040540863724366286,
+    "lo_log": -0.00045263895038659055,
+    "hi_log": 0.009944956865467437,
+    "est_pct": 0.4062315297093333,
+    "lo_pct": -0.04525365248313484,
+    "hi_pct": 0.9994572287006509,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6
+  },
+  "direction_pooled_assignment": {
+   "statistic": "mile-weighted D_r, each stop's records counted for the nearest stretch of each direction",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.019977563332863435,
+    "lo_log": -0.04806161902364535,
+    "hi_log": 0.002419023141558852,
+    "est_pct": -1.9779334055164188,
+    "lo_pct": -4.692494228641674,
+    "hi_pct": 0.24219513386880553,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": 0.013491212554901835,
+    "lo_log": -0.007995737020535168,
+    "hi_log": 0.030821990627952277,
+    "est_pct": 1.358262960936174,
+    "lo_pct": -0.7963856142243819,
+    "hi_pct": 3.1301906141244062,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.0010310529467643325,
+    "lo_log": -0.004276519742390934,
+    "hi_log": 0.008748142496247004,
+    "est_pct": 0.10315846645811977,
+    "lo_pct": -0.4267388453187748,
+    "hi_pct": 0.8786519321830388,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 2
+  },
+  "routes_with_4plus_stretches": {
+   "statistic": "mile-weighted D_r, routes with >= 4 stretches used",
+   "n_routes": 9,
+   "n_stretches": 111,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "BX28",
+    "BX38",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.013408089803913729,
+    "lo_log": -0.011710513745882297,
+    "hi_log": 0.04592529975751314,
+    "est_pct": 1.3498381334357656,
+    "lo_pct": -1.1642212553781284,
+    "hi_pct": 4.699619716586789,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.013256028333500784,
+    "lo_log": -0.051717401227993266,
+    "hi_log": 0.01564316832717527,
+    "est_pct": -1.316855413665452,
+    "lo_pct": -5.0402816073856656,
+    "hi_pct": 1.5766163191027083,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 9,
+   "dose_response_slope": {
+    "est_log": 0.004186785625503436,
+    "lo_log": -0.0001895127260524286,
+    "hi_log": 0.010698865843540439,
+    "est_pct": 0.4195562457069757,
+    "lo_pct": -0.018949476965013368,
+    "hi_pct": 1.0756303364728659,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 5
+  },
+  "own_labels_only": {
+   "statistic": "mile-weighted D_r, borrowed (shared-corridor) labels dropped",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.01271812669277602,
+    "lo_log": -0.007301067421477139,
+    "hi_log": 0.03928565860193409,
+    "est_pct": 1.2799346020060387,
+    "lo_pct": -0.727447937512038,
+    "hi_pct": 4.006754545996016,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0032137912944536747,
+    "lo_log": -0.03832558620254202,
+    "hi_log": 0.02519729294087466,
+    "est_pct": -0.3208632595019023,
+    "lo_pct": -3.7600454138046024,
+    "hi_pct": 2.5517427916134316,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 11,
+   "dose_response_slope": {
+    "est_log": 0.005331679244522642,
+    "lo_log": 0.00014989856461268563,
+    "hi_log": 0.015609445567340147,
+    "est_pct": 0.5345917940445144,
+    "lo_pct": 0.014990979996398757,
+    "hi_pct": 1.5731909330227722,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 5
+  },
+  "low_trip_variant_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches with < 25% of the route's median trips (branch or short-turn variants) dropped",
+   "n_routes": 12,
+   "n_stretches": 109,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.005854614658640261,
+    "lo_log": -0.013618956486056714,
+    "hi_log": 0.030759436086754653,
+    "est_pct": 0.5871786410013957,
+    "lo_pct": -1.35266380668857,
+    "hi_pct": 3.123739554140559,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.010283635272758329,
+    "lo_log": -0.03950627182147366,
+    "hi_log": 0.01329865729495694,
+    "est_pct": -1.0230939484992985,
+    "lo_pct": -3.873607490403508,
+    "hi_pct": 1.3387477732004882,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.001523707815456196,
+    "lo_log": -0.005118041409828987,
+    "hi_log": 0.009625664589517467,
+    "est_pct": 0.15248692480294146,
+    "lo_pct": -0.5104966551292001,
+    "hi_pct": 0.9672140299084919,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 4,
+   "check_D_unweighted": {
+    "est_log": 0.01282172206541652,
+    "lo_log": -0.0084985824834824,
+    "hi_log": 0.04191770622443481,
+    "est_pct": 1.290427278059103,
+    "lo_pct": -0.846257161734687,
+    "hi_pct": 4.280865855787308,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0017812440902949742,
+    "lo_log": -0.023380570468542847,
+    "hi_log": 0.025436097852543464,
+    "est_pct": 0.1782831447900035,
+    "lo_pct": -2.3109362706679293,
+    "hi_pct": 2.5762355758744526,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.013379467958605602,
+    "lo_log": -0.006529199006740492,
+    "hi_log": 0.040647518541607225,
+    "est_pct": 1.3469373555597075,
+    "lo_pct": -0.6507930101718795,
+    "hi_pct": 4.148493670979225,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.019934826363658065,
+    "lo_log": -0.04818556361250491,
+    "hi_log": 0.00230206245523441,
+    "est_pct": -1.9737441499575126,
+    "lo_pct": -4.704306346220588,
+    "hi_pct": 0.23047142354724048,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": 0.014968958915474064,
+    "lo_log": 0.003846310791505011,
+    "hi_log": 0.028904137573158645,
+    "est_pct": 1.5081554894327276,
+    "lo_pct": 0.3853717337772622,
+    "hi_pct": 2.9325916065105817,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.012023119884106096,
+    "lo_log": -0.013184021551123547,
+    "hi_log": 0.04573370487630299,
+    "est_pct": 1.2095688130596471,
+    "lo_pct": -1.3097493021078765,
+    "hi_pct": 4.679561726949877,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 32255,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  },
+  "same_dataset_only": {
+   "statistic": "mile-weighted D_r, only months in the same stretch dataset as f (2025-01 treated as a break no comparison crosses), >= 6 months a side",
+   "n_routes": 1,
+   "n_stretches": 12,
+   "routes": [
+    "B26"
+   ],
+   "headline_D_mile_weighted": null,
+   "placebo_pre_period_D_mile_weighted": null,
+   "placebo_n_routes": 1,
+   "dose_response_slope": null,
+   "n_routes_D_positive": 0,
+   "check_D_unweighted": null,
+   "placebo_pre_period_D_unweighted": null,
+   "check_own_labels_only_D_w": null,
+   "check_direction_pooled_assignment_D_w": null,
+   "naive_before_after_all_stretches_w": null,
+   "check_routes_with_4plus_stretches_D_w": null,
+   "check_routes_with_4plus_stretches_n": 1,
+   "fines_own_total": 72,
+   "fines_own_unassigned": 47,
+   "unassigned_share_own": 0.6527777777777778,
+   "fines_own_to_dropped_stretch": 0,
+   "fines_borrowed_assigned": 3087,
+   "warn_fines_own_total": 5,
+   "warn_fines_own_unassigned": 5,
+   "warn_unassigned_share_own": 1.0,
+   "warn_fines_borrowed_assigned": 1375,
+   "stretches_dropped_presence": 0,
+   "stretches_all": 12,
+   "single_route_values": {
+    "headline_D_mile_weighted": {
+     "est_log": -0.03205338808627872,
+     "est_pct": -3.1545123253531315
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_log": 0.011482836883914412,
+     "est_pct": 1.1549017727392918
+    },
+    "dose_response_slope": {
+     "est_log": -0.0032720273537336156,
+     "est_pct": -0.3266680105935449
+    },
+    "check_D_unweighted": {
+     "est_log": -0.029706306033456732,
+     "est_pct": -2.926941059588628
+    },
+    "placebo_pre_period_D_unweighted": {
+     "est_log": 0.008095516800488145,
+     "est_pct": 0.8128374102386315
+    },
+    "check_own_labels_only_D_w": {
+     "est_log": null,
+     "est_pct": null
+    },
+    "check_direction_pooled_assignment_D_w": {
+     "est_log": -0.03205338808627872,
+     "est_pct": -3.1545123253531315
+    },
+    "naive_before_after_all_stretches_w": {
+     "est_log": 0.0026470557894431217,
+     "est_pct": 0.26505623349439844
+    },
+    "check_routes_with_4plus_stretches_D_w": {
+     "est_log": -0.03205338808627872,
+     "est_pct": -3.1545123253531315
+    }
+   },
+   "note": "fewer than 2 routes: no interval; the single route's values are under single_route_values"
+  },
+  "same_dataset_only_2_months_min": {
+   "statistic": "as same_dataset_only with >= 2 months a side: set B keeps post e = 0..1 (2024-11..12) only, a two-month comparison",
+   "n_routes": 12,
+   "n_stretches": 122,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.0023230162315120827,
+    "lo_log": -0.02122876858048017,
+    "hi_log": 0.022547907541968434,
+    "est_pct": -0.23203201174157861,
+    "lo_pct": -2.100502434125473,
+    "hi_pct": 2.2804033017866487,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.015404891913088713,
+    "lo_log": -0.04162819786532215,
+    "hi_log": 0.00590397144433637,
+    "est_pct": -1.5286843517291593,
+    "lo_pct": -4.077364331244782,
+    "hi_pct": 0.5921434233431944,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.007924748535834594,
+    "lo_log": -0.001014296183972968,
+    "hi_log": 0.01512214824300548,
+    "est_pct": 0.7956232467975388,
+    "lo_pct": -0.10137819594718822,
+    "hi_pct": 1.523706646616363,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 4,
+   "check_D_unweighted": {
+    "est_log": 0.008359713182826566,
+    "lo_log": -0.014196089525373635,
+    "hi_log": 0.03512504683667777,
+    "est_pct": 0.8394753158398993,
+    "lo_pct": -1.4095800179535156,
+    "hi_pct": 3.574921786539065,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0035123476514598386,
+    "lo_log": -0.022597319548102582,
+    "hi_log": 0.02766702677049718,
+    "est_pct": 0.35185231725478605,
+    "lo_pct": -2.234391248518708,
+    "hi_pct": 2.8053313192566653,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.012766816535969755,
+    "lo_log": -0.008772819407799205,
+    "hi_log": 0.038364997754500856,
+    "est_pct": 1.2848660261946643,
+    "lo_pct": -0.8734450510731961,
+    "hi_pct": 3.911043664608016,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.012125676811936782,
+    "lo_log": -0.027008507621756068,
+    "hi_log": 0.004297072893960063,
+    "est_pct": -1.205245703810487,
+    "lo_pct": -2.664703942971247,
+    "hi_pct": 0.4306318550030497,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.00954483262562124,
+    "lo_log": -0.016315841423802605,
+    "hi_log": -0.0028099854394671863,
+    "est_pct": -0.949942529399328,
+    "lo_pct": -1.6183459037645065,
+    "hi_pct": -0.2806041125735237,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.004560050375160648,
+    "lo_log": -0.015545796592220575,
+    "hi_log": 0.03288980625592924,
+    "est_pct": 0.4570463226565291,
+    "lo_pct": -1.542558443379094,
+    "hi_pct": 3.3436654712496683,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 10,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 12781,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 11,
+   "stretches_all": 133
+  },
+  "dataset_switch_level_linked": {
+   "statistic": "mile-weighted D_r after removing each stretch's level jump at 2025-01 (mean y 2025-01..02 minus mean y 2024-11..12); assumes no real change across those four months",
+   "n_routes": 12,
+   "n_stretches": 118,
+   "routes": [
+    "B26",
+    "B35",
+    "B41",
+    "B82+",
+    "BX28",
+    "BX38",
+    "BX6+",
+    "M60+",
+    "M79+",
+    "Q5",
+    "Q53+",
+    "Q69"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.009260840271587094,
+    "lo_log": -0.017826377460313517,
+    "hi_log": 0.03999109746708707,
+    "est_pct": 0.930385453305349,
+    "lo_pct": -1.766842754450615,
+    "hi_pct": 4.080150838145946,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.008717209310463337,
+    "lo_log": -0.038304062105363613,
+    "hi_log": 0.015003629829880533,
+    "est_pct": -0.8679324604274785,
+    "lo_pct": -3.7579739133761447,
+    "hi_pct": 1.511674931014051,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 12,
+   "dose_response_slope": {
+    "est_log": 0.01066904855824278,
+    "lo_log": -0.0003994886711742224,
+    "hi_log": 0.021351999521016404,
+    "est_pct": 1.0726165804977095,
+    "lo_pct": -0.03994088861998257,
+    "hi_pct": 2.1581584584556834,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 6,
+   "check_D_unweighted": {
+    "est_log": 0.022144259227435004,
+    "lo_log": -0.006444499333551018,
+    "hi_log": 0.05299055803419457,
+    "est_pct": 2.2391263206364753,
+    "lo_pct": -0.6423778084308163,
+    "hi_pct": 5.44196892777038,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0080945432489352,
+    "lo_log": -0.01883658223358147,
+    "hi_log": 0.03173689099616999,
+    "est_pct": 0.812739263791995,
+    "lo_pct": -1.866028251526941,
+    "hi_pct": 3.2245876388434347,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": 0.027271323585787453,
+    "lo_log": 0.001866356350583382,
+    "hi_log": 0.056882460164109895,
+    "est_pct": 2.7646589698683055,
+    "lo_pct": 0.18680990776116513,
+    "hi_pct": 5.853138347798503,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": -0.005505603008144794,
+    "lo_log": -0.03355179875256832,
+    "hi_log": 0.01987316256766448,
+    "est_pct": -0.5490474951660551,
+    "lo_pct": -3.2995179709328637,
+    "hi_pct": 2.007194851433858,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.019572090983358527,
+    "lo_log": -0.029685639879960552,
+    "hi_log": -0.007909626457137536,
+    "est_pct": -1.9381801089843997,
+    "lo_pct": -2.924934912122623,
+    "hi_pct": -0.7878427672891375,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": 0.00987163207937568,
+    "lo_log": -0.01924610166153419,
+    "hi_log": 0.04702135441162913,
+    "est_pct": 0.9920517366103665,
+    "lo_pct": -1.9062077917874065,
+    "hi_pct": 4.814439134745441,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 9,
+   "fines_own_total": 273040,
+   "fines_own_unassigned": 113351,
+   "unassigned_share_own": 0.4151443012012892,
+   "fines_own_to_dropped_stretch": 29233,
+   "fines_borrowed_assigned": 33885,
+   "warn_fines_own_total": 82595,
+   "warn_fines_own_unassigned": 36299,
+   "warn_unassigned_share_own": 0.43948180882620014,
+   "warn_fines_borrowed_assigned": 15478,
+   "stretches_dropped_presence": 19,
+   "stretches_all": 137
+  }
+ },
+ "checks_heldout_warning_selection": {
+  "path_change_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches whose monthly road distance varies > 10% dropped",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.010508237361638747,
+    "lo_log": -0.025537086104624553,
+    "hi_log": 0.0016077890439159285,
+    "est_pct": -1.0453218720369084,
+    "lo_pct": -2.521377272862868,
+    "hi_pct": 0.16090822296845886,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.004322329267597588,
+    "lo_log": -0.01925712705701031,
+    "hi_log": 0.007264795990192058,
+    "est_pct": -0.4313001446592746,
+    "lo_pct": -1.9072893086781728,
+    "hi_pct": 0.7291248639482495,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.003141914465926125,
+    "lo_log": -0.008680817779999494,
+    "hi_log": 0.001142120402086256,
+    "est_pct": -0.3136983817913719,
+    "lo_pct": -0.8643248271284154,
+    "hi_pct": 0.11427728699680006,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.012621120974195562,
+    "lo_log": -0.030976357502138147,
+    "hi_log": 0.0022821231427518052,
+    "est_pct": -1.254180864767418,
+    "lo_pct": -3.050150582885558,
+    "hi_pct": 0.2284729167817412,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": -4.856035055205305e-05,
+    "lo_log": -0.012288364130948744,
+    "hi_log": 0.010302397182029346,
+    "est_pct": -0.0048559171517359445,
+    "lo_pct": -1.2213170501818027,
+    "hi_pct": 1.035564959459978,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.011971709287312662,
+    "lo_log": -0.026797160949761093,
+    "hi_log": 0.0002338712388271,
+    "est_pct": -1.1900333489713977,
+    "lo_pct": -2.644130278070722,
+    "hi_pct": 0.02338985888372669,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.002862930227778302,
+    "lo_log": -0.004562647368317795,
+    "hi_log": 0.01019416727885464,
+    "est_pct": 0.28670323262627306,
+    "lo_pct": -0.4552254305449144,
+    "hi_pct": 1.0246304817766339,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008498908167005857,
+    "lo_log": -0.014395532639880942,
+    "hi_log": -0.0027516154214095945,
+    "est_pct": -0.8462894544697619,
+    "lo_pct": -1.429241237662704,
+    "hi_pct": -0.27478331975664405,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.010508237361638747,
+    "lo_log": -0.025537086104624553,
+    "hi_log": 0.0016077890439159285,
+    "est_pct": -1.0453218720369084,
+    "lo_pct": -2.521377272862868,
+    "hi_pct": 0.16090822296845886,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 9052,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "cutoff_300m": {
+   "statistic": "mile-weighted D_r, fines assigned within 300 m instead of 150 m",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.01079340856212056,
+    "lo_log": -0.026475765489254528,
+    "hi_log": 0.0016083585655422166,
+    "est_pct": -1.0735368731478734,
+    "lo_pct": -2.612835514760381,
+    "hi_pct": 0.1609652667880379,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0028666263985403194,
+    "lo_log": -0.019337130054150064,
+    "hi_log": 0.010766657568556808,
+    "est_pct": -0.28625215483799593,
+    "lo_pct": -1.9151367056192137,
+    "hi_pct": 1.0824826600732917,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0034822291900555523,
+    "lo_log": -0.00905761852241701,
+    "hi_log": 0.0007797644616979323,
+    "est_pct": -0.3476173261406035,
+    "lo_pct": -0.9016721864353872,
+    "hi_pct": 0.07800685570416022,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.016428028240904804,
+    "lo_log": -0.03435697143057837,
+    "hi_log": -0.0020307908883007244,
+    "est_pct": -1.6293824093120302,
+    "lo_pct": -3.3773472198159515,
+    "hi_pct": -0.2028730227644382,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": -0.0007569289953991692,
+    "lo_log": -0.01362332885565591,
+    "hi_log": 0.011255441305953481,
+    "est_pct": -0.0756642596912771,
+    "lo_pct": -1.3530951283594383,
+    "hi_pct": 1.1319022104855803,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.012256880487794474,
+    "lo_log": -0.027331516446521646,
+    "hi_log": 8.47274340118715e-05,
+    "est_pct": -1.2182070884203533,
+    "lo_pct": -2.696139025381006,
+    "hi_pct": 0.008473102348238726,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.007012701371737262,
+    "lo_log": -2.0331739367221367e-05,
+    "hi_log": 0.014348135794670012,
+    "est_pct": 0.7037347941328376,
+    "lo_pct": -0.002033153267877452,
+    "hi_pct": 1.4451564372122583,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008498908167005857,
+    "lo_log": -0.014395532639880942,
+    "hi_log": -0.0027516154214095945,
+    "est_pct": -0.8462894544697619,
+    "lo_pct": -1.429241237662704,
+    "hi_pct": -0.27478331975664405,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.01079340856212056,
+    "lo_log": -0.026475765489254528,
+    "hi_log": 0.0016083585655422166,
+    "est_pct": -1.0735368731478734,
+    "lo_pct": -2.612835514760381,
+    "hi_pct": 0.1609652667880379,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 18209,
+   "unassigned_share_own": 0.09303739583173665,
+   "fines_own_to_dropped_stretch": 10576,
+   "fines_borrowed_assigned": 27937,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 4437,
+   "warn_unassigned_share_own": 0.09133388225607246,
+   "warn_fines_borrowed_assigned": 10459,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "unweighted": {
+   "statistic": "unweighted D_r (plain mean delta of high minus low)",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.012621120974195562,
+    "lo_log": -0.030976357502138147,
+    "hi_log": 0.0022821231427518052,
+    "est_pct": -1.254180864767418,
+    "lo_pct": -3.050150582885558,
+    "hi_pct": 0.2284729167817412,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -4.856035055205305e-05,
+    "lo_log": -0.012288364130948744,
+    "hi_log": 0.010302397182029346,
+    "est_pct": -0.0048559171517359445,
+    "lo_pct": -1.2213170501818027,
+    "hi_pct": 1.035564959459978,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.003141914465926125,
+    "lo_log": -0.008680817779999494,
+    "hi_log": 0.001142120402086256,
+    "est_pct": -0.3136983817913719,
+    "lo_pct": -0.8643248271284154,
+    "hi_pct": 0.11427728699680006,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8
+  },
+  "direction_pooled_assignment": {
+   "statistic": "mile-weighted D_r, each stop's records counted for the nearest stretch of each direction",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": 0.002862930227778302,
+    "lo_log": -0.004562647368317795,
+    "hi_log": 0.01019416727885464,
+    "est_pct": 0.28670323262627306,
+    "lo_pct": -0.4552254305449144,
+    "hi_pct": 1.0246304817766339,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.006341293215799327,
+    "lo_log": -0.022169246589219416,
+    "hi_log": 0.005278486266952465,
+    "est_pct": -0.6321229648031834,
+    "lo_pct": -2.1925314762243797,
+    "hi_pct": 0.5292442019866117,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0021261350910528284,
+    "lo_log": -0.008677482833260322,
+    "hi_log": 0.00321598568809592,
+    "est_pct": -0.21238764668370935,
+    "lo_pct": -0.8639942143804813,
+    "hi_pct": 0.32211625181184367,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8
+  },
+  "routes_with_4plus_stretches": {
+   "statistic": "mile-weighted D_r, routes with >= 4 stretches used",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.010508237361638747,
+    "lo_log": -0.025537086104624553,
+    "hi_log": 0.0016077890439159285,
+    "est_pct": -1.0453218720369084,
+    "lo_pct": -2.521377272862868,
+    "hi_pct": 0.16090822296845886,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.004322329267597588,
+    "lo_log": -0.01925712705701031,
+    "hi_log": 0.007264795990192058,
+    "est_pct": -0.4313001446592746,
+    "lo_pct": -1.9072893086781728,
+    "hi_pct": 0.7291248639482495,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.003141914465926125,
+    "lo_log": -0.008680817779999494,
+    "hi_log": 0.001142120402086256,
+    "est_pct": -0.3136983817913719,
+    "lo_pct": -0.8643248271284154,
+    "hi_pct": 0.11427728699680006,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8
+  },
+  "own_labels_only": {
+   "statistic": "mile-weighted D_r, borrowed (shared-corridor) labels dropped",
+   "n_routes": 17,
+   "n_stretches": 200,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.011971709287312662,
+    "lo_log": -0.026797160949761093,
+    "hi_log": 0.0002338712388271,
+    "est_pct": -1.1900333489713977,
+    "lo_pct": -2.644130278070722,
+    "hi_pct": 0.02338985888372669,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.005474971702320172,
+    "lo_log": -0.020125595390321948,
+    "hi_log": 0.005554972776762637,
+    "est_pct": -0.5460011359685879,
+    "lo_pct": -1.9924427397609357,
+    "hi_pct": 0.5570430246725211,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.003713231872355434,
+    "lo_log": -0.009003196329414242,
+    "hi_log": 0.00033326684801228407,
+    "est_pct": -0.3706346352034151,
+    "lo_pct": -0.8962788913567277,
+    "hi_pct": 0.033332238757788346,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 7
+  },
+  "low_trip_variant_stretches_dropped": {
+   "statistic": "mile-weighted D_r, stretches with < 25% of the route's median trips (branch or short-turn variants) dropped",
+   "n_routes": 17,
+   "n_stretches": 194,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.009173239801803798,
+    "lo_log": -0.024253855612534812,
+    "hi_log": 0.0030979609309213707,
+    "est_pct": -0.9131293995206957,
+    "lo_pct": -2.3962094394382016,
+    "hi_pct": 0.31027645711017016,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0030594340668800716,
+    "lo_log": -0.018935779421387168,
+    "hi_log": 0.009229546109022399,
+    "est_pct": -0.3054758767613963,
+    "lo_pct": -1.875762382745394,
+    "hi_pct": 0.9272269708365366,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.0009153246584819325,
+    "lo_log": -0.005042536599675821,
+    "hi_log": 0.0023619507936089115,
+    "est_pct": -0.09149058766502183,
+    "lo_pct": -0.502984435466125,
+    "hi_pct": 0.23647423968284897,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 9,
+   "check_D_unweighted": {
+    "est_log": -0.00972561848528358,
+    "lo_log": -0.027320831141174284,
+    "hi_log": 0.0039883236921459155,
+    "est_pct": -0.9678477606336666,
+    "lo_pct": -2.6950992983601263,
+    "hi_pct": 0.3996287639162377,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.0017090889320635569,
+    "lo_log": -0.010530174729205656,
+    "hi_log": 0.011914904133495842,
+    "est_pct": 0.17105502569452202,
+    "lo_pct": -1.0474926533727724,
+    "hi_pct": 1.1986169361950738,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.010636711727477714,
+    "lo_log": -0.025539425234339625,
+    "hi_log": 0.0015067802061870677,
+    "est_pct": -1.0580341949349092,
+    "lo_pct": -2.5216052877391926,
+    "hi_pct": 0.15079159698589972,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.005742376279315451,
+    "lo_log": -0.001804979684789051,
+    "hi_log": 0.013141534482140914,
+    "est_pct": 0.5758895326373414,
+    "lo_pct": -0.1803351688605126,
+    "hi_pct": 1.3228263949417451,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.008119259178030068,
+    "lo_log": -0.014014864171566393,
+    "hi_log": -0.0024678915231306445,
+    "est_pct": -0.8086387019251129,
+    "lo_pct": -1.3917113151281746,
+    "hi_pct": -0.24648487824117105,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.009173239801803798,
+    "lo_log": -0.024253855612534812,
+    "hi_log": 0.0030979609309213707,
+    "est_pct": -0.9131293995206957,
+    "lo_pct": -2.3962094394382016,
+    "hi_pct": 0.31027645711017016,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 11984,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  },
+  "same_dataset_only": {
+   "statistic": "mile-weighted D_r, only months in the same stretch dataset as f (2025-01 treated as a break no comparison crosses), >= 6 months a side",
+   "n_routes": 15,
+   "n_stretches": 178,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX7",
+    "BX9",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.008900263736673129,
+    "lo_log": -0.023766546961720512,
+    "hi_log": 0.0038054058813374145,
+    "est_pct": -0.8860773633668662,
+    "lo_pct": -2.348634677090611,
+    "hi_pct": 0.38126556314619364,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0030181458206088043,
+    "lo_log": -0.020045728868412663,
+    "hi_log": 0.010278097246868336,
+    "est_pct": -0.3013595797207391,
+    "lo_pct": -1.9846149044549066,
+    "hi_pct": 1.0331098316123555,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 15,
+   "dose_response_slope": {
+    "est_log": -0.0032759817736507687,
+    "lo_log": -0.009623891007691855,
+    "hi_log": 0.001251905985830854,
+    "est_pct": -0.32706216002345023,
+    "lo_pct": -0.9577729571523919,
+    "hi_pct": 0.12526899472440345,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 7,
+   "check_D_unweighted": {
+    "est_log": -0.012906994906690684,
+    "lo_log": -0.03263552087786469,
+    "hi_log": 0.003256254862906679,
+    "est_pct": -1.282405685838539,
+    "lo_pct": -3.2108728531983544,
+    "hi_pct": 0.32615622199116956,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": -0.00038714711752823813,
+    "lo_log": -0.014358898388919464,
+    "hi_log": 0.010900356696712165,
+    "est_pct": -0.03870721857530679,
+    "lo_pct": -1.4256301056035814,
+    "hi_pct": 1.0959982033647675,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.008900263736673129,
+    "lo_log": -0.023766546961720512,
+    "hi_log": 0.0038054058813374145,
+    "est_pct": -0.8860773633668662,
+    "lo_pct": -2.348634677090611,
+    "hi_pct": 0.38126556314619364,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.0012973922323674847,
+    "lo_log": -0.005041600105570626,
+    "hi_log": 0.007762418130061748,
+    "est_pct": 0.1298234209755389,
+    "lo_pct": -0.502891257053939,
+    "hi_pct": 0.7792623803447363,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.010250219943218532,
+    "lo_log": -0.017522891339029706,
+    "hi_log": -0.003742324413533965,
+    "est_pct": -1.0197865473081102,
+    "lo_pct": -1.7370258302942254,
+    "hi_pct": -0.37353306445634393,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.008900263736673129,
+    "lo_log": -0.023766546961720512,
+    "hi_log": 0.0038054058813374145,
+    "est_pct": -0.8860773633668662,
+    "lo_pct": -2.348634677090611,
+    "hi_pct": 0.38126556314619364,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 15,
+   "fines_own_total": 129840,
+   "fines_own_unassigned": 32370,
+   "unassigned_share_own": 0.2493068391866913,
+   "fines_own_to_dropped_stretch": 8388,
+   "fines_borrowed_assigned": 0,
+   "warn_fines_own_total": 35159,
+   "warn_fines_own_unassigned": 9120,
+   "warn_unassigned_share_own": 0.2593930430330783,
+   "warn_fines_borrowed_assigned": 0,
+   "stretches_dropped_presence": 45,
+   "stretches_all": 223
+  },
+  "same_dataset_only_2_months_min": {
+   "statistic": "as same_dataset_only with >= 2 months a side: set B keeps post e = 0..1 (2024-11..12) only, a two-month comparison",
+   "n_routes": 17,
+   "n_stretches": 202,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.010298690847138007,
+    "lo_log": -0.02367220611868853,
+    "hi_log": 0.0011584206635246086,
+    "est_pct": -1.0245840914527182,
+    "lo_pct": -2.339421730391078,
+    "hi_pct": 0.11590918919046622,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.0030181458206088043,
+    "lo_log": -0.020045728868412663,
+    "hi_log": 0.010278097246868336,
+    "est_pct": -0.3013595797207391,
+    "lo_pct": -1.9846149044549066,
+    "hi_pct": 1.0331098316123555,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 15,
+   "dose_response_slope": {
+    "est_log": -0.0030155754830917896,
+    "lo_log": -0.00832994182230217,
+    "hi_log": 0.001002284269309967,
+    "est_pct": -0.30110332023552955,
+    "lo_pct": -0.829534398954701,
+    "hi_pct": 0.10027867240416377,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 7,
+   "check_D_unweighted": {
+    "est_log": -0.013539142437653598,
+    "lo_log": -0.03141556484746616,
+    "hi_log": 0.0011147577743183964,
+    "est_pct": -1.344790049208744,
+    "lo_pct": -3.0927223192839803,
+    "hi_pct": 0.11153793477125529,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": -0.00038714711752823813,
+    "lo_log": -0.014358898388919464,
+    "hi_log": 0.010900356696712165,
+    "est_pct": -0.03870721857530679,
+    "lo_pct": -1.4256301056035814,
+    "hi_pct": 1.0959982033647675,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.010915299231630527,
+    "lo_log": -0.02428881450318105,
+    "hi_log": 0.0005432274899581607,
+    "est_pct": -1.0855943511086985,
+    "lo_pct": -2.3996215000377963,
+    "hi_pct": 0.054337506473212116,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.005455243161085057,
+    "lo_log": -0.002309594003660609,
+    "hi_log": 0.013890560571709554,
+    "est_pct": 0.5470150094713411,
+    "lo_pct": -0.23069289435602158,
+    "hi_pct": 1.3987482655617223,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.012509796253770309,
+    "lo_log": -0.01969611568338699,
+    "hi_log": -0.005617151914415866,
+    "est_pct": -1.2431874021483047,
+    "lo_pct": -1.950341442612158,
+    "hi_pct": -0.5601405214266109,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.010298690847138007,
+    "lo_log": -0.02367220611868853,
+    "hi_log": 0.0011584206635246086,
+    "est_pct": -1.0245840914527182,
+    "lo_pct": -2.339421730391078,
+    "hi_pct": 0.11590918919046622,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 8684,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 53,
+   "stretches_all": 255
+  },
+  "dataset_switch_level_linked": {
+   "statistic": "mile-weighted D_r after removing each stretch's level jump at 2025-01 (mean y 2025-01..02 minus mean y 2024-11..12); assumes no real change across those four months",
+   "n_routes": 17,
+   "n_stretches": 196,
+   "routes": [
+    "B11",
+    "B12",
+    "B15",
+    "B60",
+    "B63",
+    "B68",
+    "BX15",
+    "BX2",
+    "BX20",
+    "BX22",
+    "BX3",
+    "BX5",
+    "BX7",
+    "BX9",
+    "M100",
+    "M116",
+    "M96"
+   ],
+   "headline_D_mile_weighted": {
+    "est_log": -0.009371162107285908,
+    "lo_log": -0.022398045878693727,
+    "hi_log": 0.0018138388288955992,
+    "est_pct": -0.9327389607441616,
+    "lo_pct": -2.214907195655935,
+    "hi_pct": 0.1815484829587044,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_mile_weighted": {
+    "est_log": -0.003463460133270257,
+    "lo_log": -0.0192366644674581,
+    "hi_log": 0.009193171302999934,
+    "est_pct": -0.34574692735864776,
+    "lo_pct": -1.9052820572645124,
+    "hi_pct": 0.9235558293020363,
+    "n_draws": 1999
+   },
+   "placebo_n_routes": 17,
+   "dose_response_slope": {
+    "est_log": -0.002416575121799778,
+    "lo_log": -0.008126718486776402,
+    "hi_log": 0.0015242216924645279,
+    "est_pct": -0.2413657554786619,
+    "lo_pct": -0.8093785981544421,
+    "hi_pct": 0.1525383908765221,
+    "n_draws": 1999
+   },
+   "n_routes_D_positive": 8,
+   "check_D_unweighted": {
+    "est_log": -0.00923500569658721,
+    "lo_log": -0.022439348153716364,
+    "hi_log": 0.002485567330729284,
+    "est_pct": -0.9192493997390416,
+    "lo_pct": -2.2189458590484823,
+    "hi_pct": 0.24886589141226434,
+    "n_draws": 1999
+   },
+   "placebo_pre_period_D_unweighted": {
+    "est_log": 0.002157149133280505,
+    "lo_log": -0.007474124462154866,
+    "hi_log": 0.011122935569289234,
+    "est_pct": 0.21594774533488792,
+    "lo_pct": -0.7446262651343516,
+    "hi_pct": 1.1185025410690663,
+    "n_draws": 1999
+   },
+   "check_own_labels_only_D_w": {
+    "est_log": -0.01018656832792276,
+    "lo_log": -0.02324621122626661,
+    "hi_log": 0.0013046720222558747,
+    "est_pct": -1.0134860963247116,
+    "lo_pct": -2.2978099602857682,
+    "hi_pct": 0.1305523477048265,
+    "n_draws": 1999
+   },
+   "check_direction_pooled_assignment_D_w": {
+    "est_log": 0.002557114478471359,
+    "lo_log": -0.011377421540077827,
+    "hi_log": 0.014127391235514179,
+    "est_pct": 0.2560386684239857,
+    "lo_pct": -1.1312943442793988,
+    "hi_pct": 1.4227654423121017,
+    "n_draws": 1999
+   },
+   "naive_before_after_all_stretches_w": {
+    "est_log": -0.014378639144979609,
+    "lo_log": -0.023194352686393388,
+    "hi_log": -0.00665767800476591,
+    "est_pct": -1.4275760189864872,
+    "lo_pct": -2.292743135989972,
+    "hi_pct": -0.6635564768042834,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_D_w": {
+    "est_log": -0.009371162107285908,
+    "lo_log": -0.022398045878693727,
+    "hi_log": 0.0018138388288955992,
+    "est_pct": -0.9327389607441616,
+    "lo_pct": -2.214907195655935,
+    "hi_pct": 0.1815484829587044,
+    "n_draws": 1999
+   },
+   "check_routes_with_4plus_stretches_n": 17,
+   "fines_own_total": 195717,
+   "fines_own_unassigned": 40385,
+   "unassigned_share_own": 0.20634385362538768,
+   "fines_own_to_dropped_stretch": 9052,
+   "fines_borrowed_assigned": 16705,
+   "warn_fines_own_total": 48580,
+   "warn_fines_own_unassigned": 10860,
+   "warn_unassigned_share_own": 0.22354878550843968,
+   "warn_fines_borrowed_assigned": 6475,
+   "stretches_dropped_presence": 55,
+   "stretches_all": 255
+  }
+ },
+ "selection_comparison": {
+  "primary": {
+   "frozen": {
+    "n_routes": 12,
+    "n_stretches": 118,
+    "headline_D_mile_weighted": {
+     "est_pct": 1.0422256852003597,
+     "lo_pct": -0.8159296802524918,
+     "hi_pct": 3.4837605765001056
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.6856293426587334,
+     "lo_pct": -3.670247852306874,
+     "hi_pct": 1.7203737360678373
+    },
+    "dose_response_slope": {
+     "est_log": 0.003900425782921561,
+     "lo_log": 0.0008278015017758679,
+     "hi_log": 0.008531714416426446
+    },
+    "what": "SPEC 13 as frozen: issued records in f..f+5 per stretch-mile. These months lie inside the outcome window e = 0..11, so the ranking is partly an outcome (deterrence: where cameras clear a lane, fines fall and the stretch drops to 'low'; exposure: a notice needs bus captures, so counts scale with bus trips)."
+   },
+   "frozen_trip_mile": {
+    "n_routes": 12,
+    "n_stretches": 118,
+    "headline_D_mile_weighted": {
+     "est_pct": 0.8331744624095805,
+     "lo_pct": -1.0656095274885202,
+     "hi_pct": 3.336193468107518
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.6112421598730045,
+     "lo_pct": -3.5783114234417823,
+     "hi_pct": 1.796155145183187
+    },
+    "dose_response_slope": {
+     "est_log": 0.004253377820071379,
+     "lo_log": -0.0006197946321511403,
+     "hi_log": 0.010662631845695467
+    },
+    "what": "the same records per 1,000 bus trip-miles (exposure removed, timing unchanged)"
+   },
+   "warning_mile": {
+    "n_routes": 12,
+    "n_stretches": 118,
+    "headline_D_mile_weighted": {
+     "est_pct": 0.9012936088492074,
+     "lo_pct": -0.9727117740476743,
+     "hi_pct": 3.3583261467469594
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.527683851210603,
+     "lo_pct": -3.5467037811415802,
+     "hi_pct": 2.015228359685839
+    },
+    "dose_response_slope": {
+     "est_log": 0.0038534912407338405,
+     "lo_log": 0.000881806762995906,
+     "hi_log": 0.008642232445719492
+    },
+    "what": "issued records in the warning months s..f-1 (e = -2, -1 for every route here; warning notices are recorded as issued) per stretch-mile; these months enter neither mean"
+   },
+   "warning_trip_mile": {
+    "n_routes": 12,
+    "n_stretches": 118,
+    "headline_D_mile_weighted": {
+     "est_pct": 0.691715586851327,
+     "lo_pct": -1.282454958725432,
+     "hi_pct": 3.2127949099132858
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.8679324604274785,
+     "lo_pct": -3.7579739133761447,
+     "hi_pct": 1.511674931014051
+    },
+    "dose_response_slope": {
+     "est_log": 0.0040540863724366286,
+     "lo_log": -0.00045263895038659055,
+     "hi_log": 0.009944956865467437
+    },
+    "what": "the warning-month records per 1,000 bus trip-miles: the selection added after breaker round 2 (primary_warning_selection, heldout_warning_selection)"
+   }
+  },
+  "heldout": {
+   "frozen": {
+    "n_routes": 17,
+    "n_stretches": 200,
+    "headline_D_mile_weighted": {
+     "est_pct": -0.47180305474833206,
+     "lo_pct": -1.2408536735125542,
+     "hi_pct": 0.28775274372141446
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.20967850705504443,
+     "lo_pct": -1.8358240232243639,
+     "hi_pct": 1.022566982793638
+    },
+    "dose_response_slope": {
+     "est_log": -0.0020894241165093897,
+     "lo_log": -0.006040282341401823,
+     "hi_log": 0.001085366773383243
+    },
+    "what": "SPEC 13 as frozen: issued records in f..f+5 per stretch-mile. These months lie inside the outcome window e = 0..11, so the ranking is partly an outcome (deterrence: where cameras clear a lane, fines fall and the stretch drops to 'low'; exposure: a notice needs bus captures, so counts scale with bus trips)."
+   },
+   "frozen_trip_mile": {
+    "n_routes": 17,
+    "n_stretches": 200,
+    "headline_D_mile_weighted": {
+     "est_pct": -0.3752256940862564,
+     "lo_pct": -1.1359492247845382,
+     "hi_pct": 0.31742677839563527
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.6316306217499568,
+     "lo_pct": -2.1776262223118903,
+     "hi_pct": 0.6308587392365839
+    },
+    "dose_response_slope": {
+     "est_log": -0.003943297655569694,
+     "lo_log": -0.009286877594194913,
+     "hi_log": 0.0004523352986094611
+    },
+    "what": "the same records per 1,000 bus trip-miles (exposure removed, timing unchanged)"
+   },
+   "warning_mile": {
+    "n_routes": 17,
+    "n_stretches": 200,
+    "headline_D_mile_weighted": {
+     "est_pct": -0.8628802416258519,
+     "lo_pct": -2.416510209205802,
+     "hi_pct": 0.36353097311290217
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": 0.1142916516264858,
+     "lo_pct": -1.530499602673674,
+     "hi_pct": 1.426832408862011
+    },
+    "dose_response_slope": {
+     "est_log": -0.0013518000786949013,
+     "lo_log": -0.0055464149122624404,
+     "hi_log": 0.001867706579391039
+    },
+    "what": "issued records in the warning months s..f-1 (e = -2, -1 for every route here; warning notices are recorded as issued) per stretch-mile; these months enter neither mean"
+   },
+   "warning_trip_mile": {
+    "n_routes": 17,
+    "n_stretches": 200,
+    "headline_D_mile_weighted": {
+     "est_pct": -1.0453218720369084,
+     "lo_pct": -2.521377272862868,
+     "hi_pct": 0.16090822296845886
+    },
+    "placebo_pre_period_D_mile_weighted": {
+     "est_pct": -0.4313001446592746,
+     "lo_pct": -1.9072893086781728,
+     "hi_pct": 0.7291248639482495
+    },
+    "dose_response_slope": {
+     "est_log": -0.003141914465926125,
+     "lo_log": -0.008680817779999494,
+     "hi_log": 0.001142120402086256
+    },
+    "what": "the warning-month records per 1,000 bus trip-miles: the selection added after breaker round 2 (primary_warning_selection, heldout_warning_selection)"
+   }
+  }
+ },
+ "dataset_switch": {
+  "what": "Stretch speeds come from 58t6-89vi up to 2024-12 and kufs-yh3x from 2025-01. Set B (f = 2024-11) has every pre month (e = -12..-4) in 58t6-89vi and most post months in kufs-yh3x, so its pre-period placebo cannot see the switch. Held-out routes with f in 2025 have pre windows that straddle it.",
+  "windows_by_route": {
+   "B26": {
+    "pre_months": 7,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 10,
+    "post_months_kufs_yh3x": 0
+   },
+   "B35": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "B41": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "BX28": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "BX38": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "B82+": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "BX6+": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "M60+": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "M79+": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 10
+   },
+   "Q5": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 7,
+    "post_months_kufs_yh3x": 5
+   },
+   "Q53+": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 7,
+    "post_months_kufs_yh3x": 5
+   },
+   "Q69": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 0,
+    "post_months": 7,
+    "post_months_kufs_yh3x": 5
+   },
+   "BX5": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 3,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "M100": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 3,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "BX20": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 7,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "BX3": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 7,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "BX7": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 7,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "BX2": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 8,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "BX22": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 8,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "M116": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 8,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "M96": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 8,
+    "post_months": 12,
+    "post_months_kufs_yh3x": 12
+   },
+   "B11": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 11,
+    "post_months_kufs_yh3x": 11
+   },
+   "B63": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 11,
+    "post_months_kufs_yh3x": 11
+   },
+   "BX15": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 11,
+    "post_months_kufs_yh3x": 11
+   },
+   "BX9": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 11,
+    "post_months_kufs_yh3x": 11
+   },
+   "B60": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 10,
+    "post_months_kufs_yh3x": 10
+   },
+   "B68": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 10,
+    "post_months_kufs_yh3x": 10
+   },
+   "B12": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 7,
+    "post_months_kufs_yh3x": 7
+   },
+   "B15": {
+    "pre_months": 9,
+    "pre_months_kufs_yh3x": 9,
+    "post_months": 6,
+    "post_months_kufs_yh3x": 6
+   }
+  },
+  "road_distance_and_trips_at_switch": {
+   "n_stretches_in_both_months": 204,
+   "n_road_distance_changed_over_1pct": 1,
+   "road_distance_changed": [
+    "BX38 W|103617|802021: x1.025"
+   ],
+   "mean_change_in_y_2024_12_to_2025_01_by_set": {
+    "heldout": 0.03518619235216247,
+    "primary": 0.04463683758472871
+   },
+   "median_trips_ratio_by_set": {
+    "heldout": 1.0870644033153893,
+    "primary": 1.111183314361264
+   },
+   "note": "the two datasets have the same description and data dictionary on data.ny.gov"
+  },
+  "high_minus_low_monthly_change_frozen_groups": {
+   "primary": {
+    "dataset_switch_2024-12_to_2025-01": {
+     "n_route_months": 11,
+     "mean_pp_mile_weighted": -1.4995022676233314,
+     "sd_pp_mile_weighted": 6.044672404825778,
+     "mean_pp_unweighted": -1.4885949065051731,
+     "sd_pp_unweighted": 6.946921290942276
+    },
+    "other": {
+     "n_route_months": 234,
+     "mean_pp_mile_weighted": 0.13524424265300278,
+     "sd_pp_mile_weighted": 3.220863837925562,
+     "mean_pp_unweighted": 0.16012781688344377,
+     "sd_pp_unweighted": 3.915310208878714
+    },
+    "same_dataset_2023-12_to_2024-01": {
+     "n_route_months": 12,
+     "mean_pp_mile_weighted": 0.1245288642943196,
+     "sd_pp_mile_weighted": 2.4936953845473697,
+     "mean_pp_unweighted": 0.7168951691849355,
+     "sd_pp_unweighted": 4.1630841867193595
+    },
+    "share_of_draws_from_other_months_with_sd_at_least_switch": 0.027502750275027504,
+    "share_of_draws_from_other_months_with_abs_mean_at_least_switch": 0.11831183118311832,
+    "per_route_switch_pp_mile_weighted": {
+     "B35": 0.04,
+     "B41": 2.14,
+     "BX28": -0.99,
+     "BX38": -5.49,
+     "B82+": -3.21,
+     "BX6+": -10.7,
+     "M60+": 6.73,
+     "M79+": -5.15,
+     "Q5": -10.21,
+     "Q53+": 4.92,
+     "Q69": 5.42
+    }
+   },
+   "heldout": {
+    "dataset_switch_2024-12_to_2025-01": {
+     "n_route_months": 9,
+     "mean_pp_mile_weighted": -1.1191475859512976,
+     "sd_pp_mile_weighted": 3.820708818173629,
+     "mean_pp_unweighted": -0.5868749939836652,
+     "sd_pp_unweighted": 3.3141766574277574
+    },
+    "other": {
+     "n_route_months": 363,
+     "mean_pp_mile_weighted": -0.022259299899357755,
+     "sd_pp_mile_weighted": 2.925330335131962,
+     "mean_pp_unweighted": -0.024575052197744075,
+     "sd_pp_unweighted": 2.8874474372864487
+    },
+    "share_of_draws_from_other_months_with_sd_at_least_switch": 0.1075107510751075,
+    "share_of_draws_from_other_months_with_abs_mean_at_least_switch": 0.2084208420842084,
+    "per_route_switch_pp_mile_weighted": {
+     "BX5": 2.87,
+     "M100": 1.02,
+     "BX20": -2.98,
+     "BX3": -4.73,
+     "BX7": 1.07,
+     "BX2": 0.74,
+     "BX22": -5.88,
+     "M116": -6.03,
+     "M96": 3.85
+    }
+   }
+  },
+  "high_minus_low_monthly_change_warning_trip_mile_groups": {
+   "primary": {
+    "dataset_switch_2024-12_to_2025-01": {
+     "n_route_months": 11,
+     "mean_pp_mile_weighted": -0.7855310095213944,
+     "sd_pp_mile_weighted": 6.215376646677111,
+     "mean_pp_unweighted": -1.1445923544161076,
+     "sd_pp_unweighted": 6.463719471602602
+    },
+    "other": {
+     "n_route_months": 234,
+     "mean_pp_mile_weighted": 0.06503029760109813,
+     "sd_pp_mile_weighted": 3.3748604309077024,
+     "mean_pp_unweighted": 0.12161306769479008,
+     "sd_pp_unweighted": 3.880365299416356
+    },
+    "same_dataset_2023-12_to_2024-01": {
+     "n_route_months": 12,
+     "mean_pp_mile_weighted": 0.2797573492706163,
+     "sd_pp_mile_weighted": 2.797882461792921,
+     "mean_pp_unweighted": 0.722755948600135,
+     "sd_pp_unweighted": 4.431010923500492
+    },
+    "share_of_draws_from_other_months_with_sd_at_least_switch": 0.022602260226022602,
+    "share_of_draws_from_other_months_with_abs_mean_at_least_switch": 0.41694169416941695,
+    "per_route_switch_pp_mile_weighted": {
+     "B35": -3.17,
+     "B41": 3.88,
+     "BX28": 1.3,
+     "BX38": 1.94,
+     "B82+": -3.21,
+     "BX6+": -10.7,
+     "M60+": 6.73,
+     "M79+": -5.15,
+     "Q5": -10.6,
+     "Q53+": 4.92,
+     "Q69": 5.42
+    }
+   },
+   "heldout": {
+    "dataset_switch_2024-12_to_2025-01": {
+     "n_route_months": 9,
+     "mean_pp_mile_weighted": -0.6552549813799379,
+     "sd_pp_mile_weighted": 3.476155182834083,
+     "mean_pp_unweighted": -0.016790988265230844,
+     "sd_pp_unweighted": 2.9843596631430334
+    },
+    "other": {
+     "n_route_months": 363,
+     "mean_pp_mile_weighted": -0.04557782283926417,
+     "sd_pp_mile_weighted": 3.0534266721633343,
+     "mean_pp_unweighted": -0.07435754315350915,
+     "sd_pp_unweighted": 2.8959026801685916
+    },
+    "share_of_draws_from_other_months_with_sd_at_least_switch": 0.18681868186818681,
+    "share_of_draws_from_other_months_with_abs_mean_at_least_switch": 0.45614561456145614,
+    "per_route_switch_pp_mile_weighted": {
+     "BX5": 2.87,
+     "M100": 1.02,
+     "BX20": -0.77,
+     "BX3": -4.73,
+     "BX7": 1.07,
+     "BX2": 0.74,
+     "BX22": -3.92,
+     "M116": -6.03,
+     "M96": 3.85
+    }
+   }
+  },
+  "checks": {
+   "frozen": {
+    "primary": {
+     "same_dataset_only": {
+      "n_routes": 1,
+      "n_stretches": 12,
+      "single_route_values": {
+       "headline_D_mile_weighted": {
+        "est_log": -0.018490324219391886,
+        "est_pct": -1.8320426937984746
+       },
+       "placebo_pre_period_D_mile_weighted": {
+        "est_log": -0.008539378120924255,
+        "est_pct": -0.8503021193696503
+       },
+       "dose_response_slope": {
+        "est_log": -0.003759110574776612,
+        "est_pct": -0.3752053963583024
+       }
+      }
+     },
+     "same_dataset_only_2_months_min": {
+      "n_routes": 12,
+      "n_stretches": 122,
+      "headline_D_mile_weighted": {
+       "est_pct": 0.42122333370979703,
+       "lo_pct": -1.5482376340610227,
+       "hi_pct": 2.8517247507967136
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -1.3491538128195812,
+       "lo_pct": -3.9036698259810043,
+       "hi_pct": 0.8446994107671024
+      },
+      "dose_response_slope": {
+       "est_log": 0.006443755165223481,
+       "lo_log": -0.000431843579709934,
+       "hi_log": 0.012687740435309616
+      }
+     },
+     "dataset_switch_level_linked": {
+      "n_routes": 12,
+      "n_stretches": 118,
+      "headline_D_mile_weighted": {
+       "est_pct": 1.8771341808404785,
+       "lo_pct": -0.7515363485422033,
+       "hi_pct": 4.86665051839934
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.6856293426587334,
+       "lo_pct": -3.670247852306874,
+       "hi_pct": 1.7203737360678373
+      },
+      "dose_response_slope": {
+       "est_log": 0.009155699558540346,
+       "lo_log": -8.381999829811567e-05,
+       "hi_log": 0.018611267278868613
+      }
+     }
+    },
+    "heldout": {
+     "same_dataset_only": {
+      "n_routes": 15,
+      "n_stretches": 178,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.20385329695801202,
+       "lo_pct": -0.9870480246027102,
+       "hi_pct": 0.5782625227986449
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": 0.05130727852298289,
+       "lo_pct": -1.6276561690818592,
+       "hi_pct": 1.389630755942295
+      },
+      "dose_response_slope": {
+       "est_log": -0.0019552177580415336,
+       "lo_log": -0.006400325199687491,
+       "hi_log": 0.001248369854353843
+      }
+     },
+     "same_dataset_only_2_months_min": {
+      "n_routes": 17,
+      "n_stretches": 202,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.4106941498793759,
+       "lo_pct": -1.155752970265278,
+       "hi_pct": 0.33616431485674614
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": 0.05130727852298289,
+       "lo_pct": -1.6276561690818592,
+       "hi_pct": 1.389630755942295
+      },
+      "dose_response_slope": {
+       "est_log": -0.0020420242646039407,
+       "lo_log": -0.005893430725110885,
+       "hi_log": 0.0010221040866311127
+      }
+     },
+     "dataset_switch_level_linked": {
+      "n_routes": 17,
+      "n_stretches": 196,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.8651349709846601,
+       "lo_pct": -2.134054611193381,
+       "hi_pct": 0.21169630666204586
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.04982605898244952,
+       "lo_pct": -1.6653708960408076,
+       "hi_pct": 1.2241119891945207
+      },
+      "dose_response_slope": {
+       "est_log": -0.0016241840120952927,
+       "lo_log": -0.0058570816087540915,
+       "hi_log": 0.0013607210229569118
+      }
+     }
+    }
+   },
+   "warning_trip_mile": {
+    "primary": {
+     "same_dataset_only": {
+      "n_routes": 1,
+      "n_stretches": 12,
+      "single_route_values": {
+       "headline_D_mile_weighted": {
+        "est_log": -0.03205338808627872,
+        "est_pct": -3.1545123253531315
+       },
+       "placebo_pre_period_D_mile_weighted": {
+        "est_log": 0.011482836883914412,
+        "est_pct": 1.1549017727392918
+       },
+       "dose_response_slope": {
+        "est_log": -0.0032720273537336156,
+        "est_pct": -0.3266680105935449
+       }
+      }
+     },
+     "same_dataset_only_2_months_min": {
+      "n_routes": 12,
+      "n_stretches": 122,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.23203201174157861,
+       "lo_pct": -2.100502434125473,
+       "hi_pct": 2.2804033017866487
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -1.5286843517291593,
+       "lo_pct": -4.077364331244782,
+       "hi_pct": 0.5921434233431944
+      },
+      "dose_response_slope": {
+       "est_log": 0.007924748535834594,
+       "lo_log": -0.001014296183972968,
+       "hi_log": 0.01512214824300548
+      }
+     },
+     "dataset_switch_level_linked": {
+      "n_routes": 12,
+      "n_stretches": 118,
+      "headline_D_mile_weighted": {
+       "est_pct": 0.930385453305349,
+       "lo_pct": -1.766842754450615,
+       "hi_pct": 4.080150838145946
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.8679324604274785,
+       "lo_pct": -3.7579739133761447,
+       "hi_pct": 1.511674931014051
+      },
+      "dose_response_slope": {
+       "est_log": 0.01066904855824278,
+       "lo_log": -0.0003994886711742224,
+       "hi_log": 0.021351999521016404
+      }
+     }
+    },
+    "heldout": {
+     "same_dataset_only": {
+      "n_routes": 15,
+      "n_stretches": 178,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.8860773633668662,
+       "lo_pct": -2.348634677090611,
+       "hi_pct": 0.38126556314619364
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.3013595797207391,
+       "lo_pct": -1.9846149044549066,
+       "hi_pct": 1.0331098316123555
+      },
+      "dose_response_slope": {
+       "est_log": -0.0032759817736507687,
+       "lo_log": -0.009623891007691855,
+       "hi_log": 0.001251905985830854
+      }
+     },
+     "same_dataset_only_2_months_min": {
+      "n_routes": 17,
+      "n_stretches": 202,
+      "headline_D_mile_weighted": {
+       "est_pct": -1.0245840914527182,
+       "lo_pct": -2.339421730391078,
+       "hi_pct": 0.11590918919046622
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.3013595797207391,
+       "lo_pct": -1.9846149044549066,
+       "hi_pct": 1.0331098316123555
+      },
+      "dose_response_slope": {
+       "est_log": -0.0030155754830917896,
+       "lo_log": -0.00832994182230217,
+       "hi_log": 0.001002284269309967
+      }
+     },
+     "dataset_switch_level_linked": {
+      "n_routes": 17,
+      "n_stretches": 196,
+      "headline_D_mile_weighted": {
+       "est_pct": -0.9327389607441616,
+       "lo_pct": -2.214907195655935,
+       "hi_pct": 0.1815484829587044
+      },
+      "placebo_pre_period_D_mile_weighted": {
+       "est_pct": -0.34574692735864776,
+       "lo_pct": -1.9052820572645124,
+       "hi_pct": 0.9235558293020363
+      },
+      "dose_response_slope": {
+       "est_log": -0.002416575121799778,
+       "lo_log": -0.008126718486776402,
+       "hi_log": 0.0015242216924645279
+      }
+     }
+    }
+   }
+  },
+  "reading": "Primary routes, high-minus-low monthly change (frozen groups, mile-weighted): at 2024-12 -> 2025-01 mean -1.5 pp, SD 6.0 pp (11 routes); other months mean +0.1, SD 3.2 (234 route-months); the same calendar transition a year earlier, within 58t6-89vi, mean +0.1, SD 2.5. 2.8% of random draws of as many other route-months have an SD that large. Held-out routes (cameras not yet started at the switch): mean -1.1 pp, SD 3.8 (9 routes) against SD 2.9 in other months. Checks, frozen selection, primary / held-out: same-dataset months only (>= 6 a side) no interval (1 route(s)) / -0.2% [-1.0, +0.6] (15); same-dataset, >= 2 a side +0.4% [-1.5, +2.9] / -0.4% [-1.2, +0.3]; level jump at the switch removed per stretch +1.9% [-0.8, +4.9] / -0.9% [-2.1, +0.2]. Set B cannot be compared within one dataset over the full first year: only its first two post months (2024-11..12) are in 58t6-89vi."
+ },
+ "warning_selection_status": {
+  "routes_with_warning_counts": 29,
+  "routes_missing_warning_counts": [],
+  "partial": false,
+  "window": "issued records with first_occurrence in [s, f): the warning months, e = -2 and -1 for every route here (s = f - 2); the reference month b = s - 1 (e = -3) has no camera records by construction (SPEC 3)"
+ },
+ "excluded": {
+  "primary": {
+   "BX41+": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "Q43": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "BX19": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "B62": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "B42": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "B25": "a priori: usable months pre 0, post 12 (need 6 each): stretch data start 2023-01",
+   "BX35": "a priori: usable months pre 2, post 12 (need 6 each): stretch data start 2023-01",
+   "BX36": "a priori: usable months pre 4, post 10 (need 6 each): stretch data start 2023-01",
+   "Q58": "a priori: usable months pre 5, post 9 (need 6 each): stretch data start 2023-01",
+   "Q54": "a priori: usable months pre 9, post 5 (need 6 each): ACE start 2024-06 ends the ABLE event",
+   "M101": "a priori: usable months pre 9, post 2 (need 6 each): CBD route: months from 2025-01 dropped",
+   "S46": "a priori: usable months pre 0, post 12 (need 6 each): frozen break(s) 2023-09,2024-09"
+  },
+  "heldout": {
+   "M2": "a priori: usable months pre 6, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "M4": "a priori: usable months pre 6, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "M42": "a priori: usable months pre 6, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "Q6": "a priori: usable months pre 0, post 12 (need 6 each): frozen break(s) 2025-06,2025-07,2025-08,2025-09",
+   "M57": "a priori: usable months pre 0, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "Q17": "a priori: usable months pre 3, post 8 (need 6 each): frozen break(s) 2025-06,2025-07,2025-08,2025-09",
+   "Q27": "a priori: usable months pre 3, post 8 (need 6 each): frozen break(s) 2025-06,2025-07,2025-08,2025-09",
+   "Q60": "a priori: usable months pre 0, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "M31": "a priori: usable months pre 0, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "M7": "a priori: usable months pre 0, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "Q10": "a priori: usable months pre 6, post 5 (need 6 each): stretch data end 2026-11",
+   "Q80": "a priori: usable months pre 6, post 5 (need 6 each): stretch data end 2026-11",
+   "Q8": "a priori: usable months pre 7, post 4 (need 6 each): stretch data end 2026-11",
+   "B103": "a priori: usable months pre 9, post 3 (need 6 each): stretch data end 2026-11",
+   "B38": "a priori: usable months pre 9, post 3 (need 6 each): stretch data end 2026-11",
+   "BX11": "a priori: usable months pre 9, post 3 (need 6 each): stretch data end 2026-11",
+   "BX17": "a priori: usable months pre 9, post 3 (need 6 each): stretch data end 2026-11",
+   "B8": "a priori: usable months pre 9, post 2 (need 6 each): stretch data end 2026-11",
+   "B9": "a priori: usable months pre 9, post 2 (need 6 each): stretch data end 2026-11",
+   "BX21": "a priori: usable months pre 9, post 2 (need 6 each): stretch data end 2026-11",
+   "Q101": "a priori: usable months pre 0, post 0 (need 6 each): CBD route: months from 2025-01 dropped",
+   "Q25": "a priori: usable months pre 9, post 1 (need 6 each): stretch data end 2026-11",
+   "Q63": "a priori: usable months pre 9, post 1 (need 6 each): stretch data end 2026-11",
+   "Q66": "a priori: usable months pre 9, post 1 (need 6 each): stretch data end 2026-11",
+   "B1": "a priori: usable months pre 9, post 0 (need 6 each): stretch data end 2026-11",
+   "B6": "a priori: usable months pre 9, post 0 (need 6 each): stretch data end 2026-11",
+   "Q65": "a priori: usable months pre 9, post 0 (need 6 each): stretch data end 2026-11",
+   "S61": "a priori: usable months pre 9, post 0 (need 6 each): stretch data end 2026-11"
+  }
+ },
+ "violation_windows_truncated": [
+  "B12",
+  "B15"
+ ],
+ "labels": {
+  "B26": {
+   "own": "B26",
+   "borrowed": "B25"
+  },
+  "B35": {
+   "own": "B35",
+   "borrowed": "S46"
+  },
+  "B41": {
+   "own": "B41",
+   "borrowed": ""
+  },
+  "BX28": {
+   "own": "BX28;BX28-BX38",
+   "borrowed": "BX38"
+  },
+  "BX38": {
+   "own": "BX38;BX28-BX38",
+   "borrowed": "BX28"
+  },
+  "B82+": {
+   "own": "B82+;B82",
+   "borrowed": ""
+  },
+  "BX6+": {
+   "own": "BX6+;BX6",
+   "borrowed": ""
+  },
+  "M60+": {
+   "own": "M60+",
+   "borrowed": "M101"
+  },
+  "M79+": {
+   "own": "M79+",
+   "borrowed": ""
+  },
+  "Q5": {
+   "own": "Q5",
+   "borrowed": ""
+  },
+  "Q53+": {
+   "own": "Q53+",
+   "borrowed": ""
+  },
+  "Q69": {
+   "own": "Q69",
+   "borrowed": ""
+  },
+  "BX5": {
+   "own": "BX5",
+   "borrowed": ""
+  },
+  "M100": {
+   "own": "M100",
+   "borrowed": "M101"
+  },
+  "BX20": {
+   "own": "BX20",
+   "borrowed": ""
+  },
+  "BX3": {
+   "own": "BX3",
+   "borrowed": ""
+  },
+  "BX7": {
+   "own": "BX7",
+   "borrowed": ""
+  },
+  "BX2": {
+   "own": "BX2",
+   "borrowed": ""
+  },
+  "BX22": {
+   "own": "BX22;BX12/BX22",
+   "borrowed": ""
+  },
+  "M116": {
+   "own": "M116",
+   "borrowed": ""
+  },
+  "M96": {
+   "own": "M96",
+   "borrowed": ""
+  },
+  "B11": {
+   "own": "B11",
+   "borrowed": ""
+  },
+  "B63": {
+   "own": "B63",
+   "borrowed": ""
+  },
+  "BX15": {
+   "own": "BX15",
+   "borrowed": ""
+  },
+  "BX9": {
+   "own": "BX9",
+   "borrowed": ""
+  },
+  "B60": {
+   "own": "B60",
+   "borrowed": ""
+  },
+  "B68": {
+   "own": "B68",
+   "borrowed": ""
+  },
+  "B12": {
+   "own": "B12",
+   "borrowed": ""
+  },
+  "B15": {
+   "own": "B15",
+   "borrowed": ""
+  }
+ },
+ "changes_after_freeze": [
+  "Violations are placed by their nearest bus stop's coordinates (kh8p-hcbm bus_stop_latitude/longitude, grouped by stop_id), not by each violation's own coordinates as SPEC section 13 says: a coarser stand-in chosen to keep the query an aggregate (one request per route).",
+  "Details SPEC section 13 left open, fixed here before any result was seen: hours 7-18 Monday-Friday; trip-weighted speeds; stretches present in < 80% of usable months dropped; ties at the median go to 'low'; mile-weighted D_r (unweighted as a check); >= 6 usable months each side; shared-corridor labels of kh8p-hcbm (see 'labels') counted when within 150 m of the route's stretches.",
+  "Checks added before any result: pre-period placebo, dose-response slope, unweighted D_r, own-labels-only, direction-pooled assignment, no-ACE-censor (adds Q54).",
+  "Fixed after the first look at per-route numbers (a bug, not a choice): the 80% presence rule first counted the warning months e = -3..-1, which enter no mean; it now counts only e = -12..-4 and 0..11.",
+  "Checks added after the first look at per-route numbers (so not part of the headline): stretches whose monthly road distance varies by more than 10% dropped (M79+'s western terminal stretch changed path twice inside its window, 0.858 -> 0.510 -> 0.945 mi, and alone drove M79+'s D_r); a 300 m cut-off (unassigned shares were high on routes with few timepoints); routes with >= 4 stretches only.",
+  "Added after breaker round 2 (finding 5), with every result already seen: a second selection of 'busy' stretches, reported beside the frozen one, which is kept unchanged. The frozen ranking counts fines in f..f+5, inside the outcome window e = 0..11, so it is partly an outcome (deterrence moves a cleared stretch to 'low'; fines scale with bus trips), which biases D_r toward zero. The new ranking counts issued records in the warning months s..f-1 (e = -2, -1; warning notices are recorded as issued), which enter neither mean, per 1,000 bus trip-miles (weekday 7-18 trips x road miles) instead of per mile. It needed 30 new aggregate kh8p-hcbm queries (one per route, same form, first_occurrence in [s, f)). Also reported: warning months per mile and f..f+5 per trip-mile (to separate the two changes), and every check for both selections, plus one check added after seeing the trip-mile intensities (branch and short-turn stretches with < 25% of the route's median trips dropped: fines placed on them came mostly from buses on the main path, so their own trips understate exposure).",
+  "Added after breaker round 2 (finding 10): the stretch speeds change dataset at 2025-01 (58t6-89vi to kufs-yh3x), inside set B's post window. Reported: the high-minus-low monthly change at the switch against other months and against the same calendar transition a year earlier, and three checks (same-dataset months only, >= 6 and >= 2 a side; each stretch's level jump at the switch removed)."
+ ],
+ "speed_weighting": "trip-weighted (bus_trip_count exists in both stretch datasets); plain means not used",
+ "requests": {
+  "source": "data.ny.gov only (58t6-89vi, kufs-yh3x, kh8p-hcbm), no token, >= 1 s between requests, aggregate SoQL queries one route at a time. User-Agent 'nyc-bus-cameras research' for the first pulls; 'nyc-bus-cameras-study' for the 30 warning-month violation queries (violwarn_*), as the coordinator asked",
+  "cached_query_results": 110,
+  "by_user_agent": {
+   "nyc-bus-cameras research": {
+    "cached_query_results": 80,
+    "first": "2026-12-15T16:20:08Z",
+    "last": "2026-12-15T16:23:55Z"
+   },
+   "nyc-bus-cameras-study": {
+    "cached_query_results": 30,
+    "first": "2026-12-15T17:14:14Z",
+    "last": "2026-12-15T17:14:56Z"
+   }
+  },
+  "pulled_utc_first": "2026-12-15T16:20:08Z",
+  "pulled_utc_last": "2026-12-15T17:14:56Z",
+  "http_429_or_403": false,
+  "stop_file": null,
+  "note": "plus 4 small probe queries (day_of_week values, month range, one test query per dataset) before the first pulls; no error from data.ny.gov",
+  "this_run": {}
+ }
+}

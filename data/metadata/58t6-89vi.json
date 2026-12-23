@@ -1,0 +1,990 @@
+{
+  "id": "58t6-89vi",
+  "name": "MTA Bus Route Segment Speeds: 2023 - 2024",
+  "description": "This dataset provides data on how fast buses are traveling between pairs of subsequent timepoints (the major stops on a bus route) for every bus route in the system. It will provide the average speed in miles per hour between pairs of timepoints, the average travel time in minutes, the road distance in miles, and the number of bus trips for each bus route aggregated by month, day of the week, and hour of day. It also provides the type of bus trip (Local, Limited, SBS, Express, School), the borough of the bus route, the names of the timepoints, their coordinates, and the stop sequence order of the first two timepoints in a pair.",
+  "attribution": "Metropolitan Transportation Authority",
+  "category": "Transportation",
+  "createdAt": 1724878154,
+  "publicationDate": 1724882937,
+  "rowsUpdatedAt": 1737741362,
+  "viewLastModified": 1762207711,
+  "tags": [
+    "new york city transit",
+    "nyct",
+    "bus",
+    "routes",
+    "bus routes",
+    "bus stops",
+    "monthly",
+    "hourly",
+    "journey time",
+    "travel time",
+    "ride time",
+    "speeds",
+    "service",
+    "performance",
+    "timepoints",
+    "coordinates"
+  ],
+  "createdAt_utc": "2024-08-28T20:49:14Z",
+  "publicationDate_utc": "2024-08-28T22:08:57Z",
+  "rowsUpdatedAt_utc": "2025-01-24T17:56:02Z",
+  "viewLastModified_utc": "2025-11-03T22:08:31Z",
+  "custom_fields": {
+    "Dataset Summary": {
+      "Posting Frequency": "Static - Not Updated",
+      "Organization": "New York City Transit, MTA Bus Company",
+      "Contact Information": "OpenData@mtahq.org",
+      "Time Period": "2023-2024",
+      "Coverage": "New York City and parts of Nassau, Hudson and Westchester counties",
+      "Granularity": "Month, hour, timepoint bus stop, direction",
+      "Dataset Owner": "Metropolitan Transportation Authority"
+    },
+    "Additional Resources": {
+      "See Also": "https://metrics.mta.info/"
+    },
+    "Dataset Information": {
+      "Agency": "Metropolitan Transportation Authority"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "MTA_BusRouteSegmentSpeeds_Overview.pdf",
+      "assetId": "a7442c1e-8d29-4232-958b-977686141dd1",
+      "name": "MTA_BusRouteSegmentSpeeds_Overview.pdf"
+    },
+    {
+      "filename": "MTA_BusRouteSegmentSpeeds_DataDictionary.pdf",
+      "assetId": "beb22e83-3ee2-40b1-a91c-885c7ff5c232",
+      "name": "MTA_BusRouteSegmentSpeeds_DataDictionary.pdf"
+    }
+  ],
+  "columns": [
+    {
+      "fieldName": "year",
+      "name": "Year",
+      "dataTypeName": "number",
+      "description": "The year for the data.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "2023",
+      "largest": "2024",
+      "top": [
+        "2024",
+        "2023"
+      ]
+    },
+    {
+      "fieldName": "month",
+      "name": "Month",
+      "dataTypeName": "number",
+      "description": "The month bus speeds are being aggregated to.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "1",
+      "largest": "12",
+      "top": [
+        "8",
+        "6",
+        "1",
+        "12",
+        "9",
+        "11",
+        "5",
+        "3",
+        "2",
+        "4",
+        "10",
+        "7"
+      ]
+    },
+    {
+      "fieldName": "timestamp",
+      "name": "Timestamp",
+      "dataTypeName": "calendar_date",
+      "description": "Timestamp of the year, month, hour of week the data represents in a MM/DD/YYY HH:MM:SS AM/PM format.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "2023-01-01T00:00:00.000",
+      "largest": "2024-12-01T23:00:00.000",
+      "top": [
+        "2024-06-01T15:00:00.000",
+        "2023-08-01T17:00:00.000",
+        "2023-08-01T18:00:00.000",
+        "2023-08-01T16:00:00.000",
+        "2024-06-01T14:00:00.000",
+        "2023-08-01T08:00:00.000",
+        "2024-06-01T16:00:00.000",
+        "2024-08-01T16:00:00.000",
+        "2024-08-01T17:00:00.000",
+        "2024-08-01T18:00:00.000",
+        "2024-08-01T08:00:00.000",
+        "2023-08-01T19:00:00.000",
+        "2024-06-01T17:00:00.000",
+        "2024-06-01T08:00:00.000",
+        "2023-08-01T07:00:00.000",
+        "2024-06-01T18:00:00.000",
+        "2023-08-01T09:00:00.000",
+        "2024-06-01T07:00:00.000",
+        "2023-08-01T15:00:00.000",
+        "2024-01-01T15:00:00.000"
+      ]
+    },
+    {
+      "fieldName": "day_of_week",
+      "name": "Day of Week",
+      "dataTypeName": "text",
+      "description": "The day of the week bus speeds are being aggregated to.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "Friday",
+      "largest": "Wednesday",
+      "top": [
+        "Monday",
+        "Thursday",
+        "Friday",
+        "Wednesday",
+        "Tuesday",
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    {
+      "fieldName": "hour_of_day",
+      "name": "Hour of Day",
+      "dataTypeName": "number",
+      "description": "The hour the data is being aggregated to (0 to 23).",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "0",
+      "largest": "23",
+      "top": [
+        "15",
+        "16",
+        "14",
+        "17",
+        "8",
+        "18",
+        "7",
+        "19",
+        "9",
+        "13",
+        "6",
+        "10",
+        "12",
+        "20",
+        "11",
+        "21",
+        "22",
+        "23",
+        "5",
+        "0"
+      ]
+    },
+    {
+      "fieldName": "route_id",
+      "name": "Route ID",
+      "dataTypeName": "text",
+      "description": "The individual bus route.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "B1",
+      "largest": "X68",
+      "top": [
+        "B6",
+        "B41",
+        "Q85",
+        "M15",
+        "Q36",
+        "Q5",
+        "M101",
+        "Q54",
+        "Q3",
+        "Q27",
+        "S78",
+        "B38",
+        "M11",
+        "B47",
+        "Q58",
+        "B35",
+        "B46",
+        "S46",
+        "B44",
+        "Q17"
+      ]
+    },
+    {
+      "fieldName": "direction",
+      "name": "Direction",
+      "dataTypeName": "text",
+      "description": "The direction of service (N, S, E, W).",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "E",
+      "largest": "W",
+      "top": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ]
+    },
+    {
+      "fieldName": "borough",
+      "name": "Borough",
+      "dataTypeName": "text",
+      "description": "The borough of which the bus route services.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "Bronx",
+      "largest": "Staten Island",
+      "top": [
+        "Queens",
+        "Brooklyn",
+        "Bronx",
+        "Manhattan",
+        "Staten Island",
+        "Other"
+      ]
+    },
+    {
+      "fieldName": "route_type",
+      "name": "Route Type",
+      "dataTypeName": "text",
+      "description": "The type of bus service provided: Express, Local, Limited, SBS (Select Bus Service), School (School service is service on a variant path associated with a school).",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "Express",
+      "largest": "School Limited",
+      "top": [
+        "Local",
+        "Express",
+        "Limited",
+        "SBS",
+        "School",
+        "School Limited"
+      ]
+    },
+    {
+      "fieldName": "stop_order",
+      "name": "Stop Order",
+      "dataTypeName": "number",
+      "description": "The stop sequence order of the first timepoint of the pair.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "1",
+      "largest": "124",
+      "top": [
+        "1",
+        "9",
+        "13",
+        "6",
+        "7",
+        "8",
+        "17",
+        "5",
+        "16",
+        "10",
+        "12",
+        "11",
+        "20",
+        "15",
+        "14",
+        "19",
+        "18",
+        "24",
+        "27",
+        "22"
+      ]
+    },
+    {
+      "fieldName": "timepoint_stop_id",
+      "name": "Timepoint Stop ID",
+      "dataTypeName": "number",
+      "description": "The stop id of the first of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "100014",
+      "largest": "992055",
+      "top": [
+        "501414",
+        "552993",
+        "505264",
+        "500081",
+        "500074",
+        "503967",
+        "400124",
+        "302947",
+        "403777",
+        "500433",
+        "103674",
+        "200534",
+        "403418",
+        "500010",
+        "905002",
+        "400329",
+        "303324",
+        "400363",
+        "500507",
+        "400518"
+      ]
+    },
+    {
+      "fieldName": "timepoint_stop_name",
+      "name": "Timepoint Stop Name",
+      "dataTypeName": "text",
+      "description": "The name of the first of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11653745",
+      "null": "2352",
+      "smallest": "101 AV /94 ST",
+      "largest": "ZEREGA AV/CASTLE HILL AV",
+      "top": [
+        "ELTINGVILLE/TRANSIT CENTER",
+        "HILLSIDE AV/187 ST",
+        "HILLSIDE AV/179 ST SUBWAY",
+        "VICTORY BL / BAY ST",
+        "BAY ST/VICTORY BL",
+        "FULTON ST/BOND ST",
+        "CASTLETON AV/JEWETT AV",
+        "MAIN ST/39 AV",
+        "MERRICK BL/LINDEN BL",
+        "ARCHER AV /160 ST",
+        "MERRICK BL/BAISLEY BL",
+        "3 AV/E 23 ST",
+        "ARCHER AV/PARSONS BL",
+        "QUEENS BL /59 AV",
+        "RICHMOND AV/VICTORY BL",
+        "HOFFMAN DR /WOODHAVEN BL",
+        "BAINBRIDGE AV/E 206 ST",
+        "MAIN ST/ROOSEVELT AV",
+        "ROOSEVELT AV/MAIN ST",
+        "E 23 ST/BROADWAY"
+      ]
+    },
+    {
+      "fieldName": "timepoint_stop_latitude",
+      "name": "Timepoint Stop Latitude",
+      "dataTypeName": "number",
+      "description": "The latitude of the first of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11653745",
+      "null": "2352",
+      "smallest": "40.502981",
+      "largest": "40.932045",
+      "top": [
+        "40.712541",
+        "40.637518",
+        "40.733152",
+        "40.702782",
+        "40.70257",
+        "40.714768",
+        "40.720728",
+        "40.701551",
+        "40.772446",
+        "40.689709",
+        "40.78573",
+        "40.702433",
+        "40.875965",
+        "40.612471",
+        "40.78548",
+        "40.71208",
+        "40.714481",
+        "40.637675",
+        "40.74124",
+        "40.618788"
+      ]
+    },
+    {
+      "fieldName": "timepoint_stop_longitude",
+      "name": "Timepoint Stop Longitude",
+      "dataTypeName": "number",
+      "description": "The longitude of the first of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11653745",
+      "null": "2352",
+      "smallest": "-74.25147",
+      "largest": "-73.701868",
+      "top": [
+        "-73.784401",
+        "-73.871078",
+        "-73.798612",
+        "-73.775267",
+        "-73.760265",
+        "-73.790447",
+        "-73.967247",
+        "-73.983099",
+        "-73.948748",
+        "-73.79054",
+        "-73.829432",
+        "-74.129835",
+        "-73.95133",
+        "-73.775904",
+        "-74.076194",
+        "-73.990062",
+        "-73.932852",
+        "-73.971838",
+        "-73.770144",
+        "-73.981154"
+      ]
+    },
+    {
+      "fieldName": "next_timepoint_stop_id",
+      "name": "Next Timepoint Stop ID",
+      "dataTypeName": "number",
+      "description": "The stop id of the second of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "100014",
+      "largest": "992055",
+      "top": [
+        "501414",
+        "905046",
+        "804052",
+        "505264",
+        "500074",
+        "981010",
+        "503967",
+        "400124",
+        "500081",
+        "500433",
+        "302947",
+        "403418",
+        "905002",
+        "904005",
+        "500010",
+        "200534",
+        "303222",
+        "982152",
+        "400363",
+        "505227"
+      ]
+    },
+    {
+      "fieldName": "next_timepoint_stop_name",
+      "name": "Next Timepoint Stop Name",
+      "dataTypeName": "text",
+      "description": "The name of the second of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11654057",
+      "null": "2040",
+      "smallest": "101 AV /94 ST",
+      "largest": "ZEREGA AV/CASTLE HILL AV",
+      "top": [
+        "ELTINGVILLE/TRANSIT CENTER",
+        "HILLSIDE AV/179 ST SUBWAY",
+        "HILLSIDE AV/187 ST",
+        "ST GEORGE FERRY/ST GEORGE FERRY",
+        "VICTORY BL / BAY ST",
+        "BAINBRIDGE AV/E 206 ST",
+        "FULTON ST/BOND ST",
+        "BAY ST/VICTORY BL",
+        "MERRICK BL/LINDEN BL",
+        "CASTLETON AV/JEWETT AV",
+        "MAIN ST/39 AV",
+        "E 57 ST/LEXINGTON AV",
+        "ARCHER AV /160 ST",
+        "MERRICK BL/BAISLEY BL",
+        "3 AV/E 23 ST",
+        "ARCHER AV/PARSONS BL",
+        "QUEENS BL /59 AV",
+        "HOFFMAN DR /WOODHAVEN BL",
+        "39 AV/MAIN ST",
+        "165 ST / 165 ST TERM"
+      ]
+    },
+    {
+      "fieldName": "next_timepoint_stop_latitude",
+      "name": "Next Timepoint Stop Latitude",
+      "dataTypeName": "number",
+      "description": "The latitude of the second of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11654057",
+      "null": "2040",
+      "smallest": "40.502981",
+      "largest": "40.933637",
+      "top": [
+        "40.712541",
+        "40.637518",
+        "40.560931",
+        "40.707654",
+        "40.702782",
+        "40.70257",
+        "40.720728",
+        "40.76053",
+        "40.701551",
+        "40.772446",
+        "40.714768",
+        "40.702433",
+        "40.689709",
+        "40.78548",
+        "40.637675",
+        "40.701298",
+        "40.71208",
+        "40.714481",
+        "40.612471",
+        "40.619715"
+      ]
+    },
+    {
+      "fieldName": "next_timepoint_stop_longitude",
+      "name": "Next Timepoint Stop Longitude",
+      "dataTypeName": "number",
+      "description": "The longitude of the second of a pair of timepoint bus stops bus speeds are being measured between.",
+      "non_null": "11654057",
+      "null": "2040",
+      "smallest": "-74.25147",
+      "largest": "-73.701382",
+      "top": [
+        "-73.784401",
+        "-74.171352",
+        "-73.795238",
+        "-73.798612",
+        "-73.760265",
+        "-73.968299",
+        "-73.790447",
+        "-73.967247",
+        "-73.775267",
+        "-73.79054",
+        "-73.983099",
+        "-73.95133",
+        "-74.076194",
+        "-73.802996",
+        "-73.775904",
+        "-74.129835",
+        "-73.93353",
+        "-73.795441",
+        "-73.971838",
+        "-73.830801"
+      ]
+    },
+    {
+      "fieldName": "road_distance",
+      "name": "Road Distance",
+      "dataTypeName": "number",
+      "description": "The roadway distance in miles between the pair of timepoint bus stops.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "0.022",
+      "largest": "26.126",
+      "top": [
+        "1.2119999999999997",
+        "1.039",
+        "1.162",
+        "0.43900000000000006",
+        "0.7549999999999999",
+        "1.234",
+        "1.396",
+        "1.907",
+        "1.026",
+        "0.496",
+        "1.39",
+        "1.213",
+        "1.323",
+        "0.9340000000000002",
+        "1.096",
+        "1.069",
+        "0.915",
+        "1.228",
+        "0.6139999999999999",
+        "0.5739999999999998"
+      ]
+    },
+    {
+      "fieldName": "average_travel_time",
+      "name": "Average Travel Time",
+      "dataTypeName": "number",
+      "description": "The average travel time in minutes for all bus trips on a bus route between the pair of subsequent timepoint bus stops for a particular hour of day, day of week, and month.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "0.033318",
+      "largest": "89.966640",
+      "top": [
+        "3.000000",
+        "6.000000",
+        "9.000000",
+        "4.999998",
+        "6.300000",
+        "6.450000",
+        "5.100000",
+        "6.750000",
+        "6.150000",
+        "5.550000",
+        "4.999980",
+        "4.950000",
+        "6.600000",
+        "1.999980",
+        "7.500000",
+        "7.350000",
+        "7.050000",
+        "5.250000",
+        "4.800000",
+        "5.000004"
+      ]
+    },
+    {
+      "fieldName": "average_road_speed",
+      "name": "Average Road Speed",
+      "dataTypeName": "number",
+      "description": "The average speed in miles per hour for all bus trips on a bus route between the pair of subsequent timepoint bus stops for a particular hour of day, day of week, and month.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "0.16000000000000422",
+      "largest": "39.99940741618643",
+      "top": [
+        "2.38",
+        "4.886666666666667",
+        "5.3500000000000005",
+        "6.2760251041004125",
+        "16.54",
+        "7.230072300723006",
+        "6.275999999999996",
+        "6.2759874480250994",
+        "7.329999999999999",
+        "10.7",
+        "24.81",
+        "10.700000000000001",
+        "7.33",
+        "17.34",
+        "9.6",
+        "25.97999999999999",
+        "6.275992827436765",
+        "26.010260102601023",
+        "18.24",
+        "5.35"
+      ]
+    },
+    {
+      "fieldName": "bus_trip_count",
+      "name": "Bus Trip Count",
+      "dataTypeName": "number",
+      "description": "The number of bus trips on the specific bus route between the pair of subsequent timepoint bus stops for a particular hour of day, day of week, and month.",
+      "non_null": "11656097",
+      "null": "0",
+      "smallest": "1",
+      "largest": "110",
+      "top": [
+        "8",
+        "4",
+        "12",
+        "10",
+        "15",
+        "7",
+        "11",
+        "5",
+        "14",
+        "16",
+        "19",
+        "9",
+        "20",
+        "3",
+        "18",
+        "6",
+        "23",
+        "13",
+        "24",
+        "22"
+      ]
+    },
+    {
+      "fieldName": "timepoint_stop_georeference",
+      "name": "Timepoint Stop Georeference",
+      "dataTypeName": "point",
+      "description": "Open Data platform-generated geocoding information from supplied coordinates or address components. Point-type location is the centroid of the address components provided and does not reflect a specific point unless coordinates or the street address component are provided. Point-type location is supplied in \"POINT ( )\" format.",
+      "non_null": "11653745",
+      "null": "2352",
+      "smallest": null,
+      "largest": null,
+      "top": [
+        {
+          "coordinates": [
+            -73.784401,
+            40.712541
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.871078,
+            40.733152
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.798612,
+            40.702782
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.775267,
+            40.714768
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.760265,
+            40.720728
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.790447,
+            40.701551
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.967247,
+            40.772446
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.983099,
+            40.689709
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.948748,
+            40.78573
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.79054,
+            40.702433
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.829432,
+            40.875965
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.129835,
+            40.612471
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.95133,
+            40.78548
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.775904,
+            40.714481
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.076194,
+            40.637675
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.990062,
+            40.74124
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.932852,
+            40.618788
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.971838,
+            40.762858
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.770144,
+            40.684112
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.981154,
+            40.753191
+          ],
+          "type": "Point"
+        }
+      ]
+    },
+    {
+      "fieldName": "next_timepoint_stop_georeference",
+      "name": "Next Timepoint Stop Georeference",
+      "dataTypeName": "point",
+      "description": "Open Data platform-generated geocoding information from supplied coordinates or address components. Point-type location is the centroid of the address components provided and does not reflect a specific point unless coordinates or the street address component are provided. Point-type location is supplied in \"POINT ( )\" format.",
+      "non_null": "11654057",
+      "null": "2040",
+      "smallest": null,
+      "largest": null,
+      "top": [
+        {
+          "coordinates": [
+            -73.784401,
+            40.712541
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.171352,
+            40.560931
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.795238,
+            40.707654
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.798612,
+            40.702782
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.760265,
+            40.720728
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.968299,
+            40.76053
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.790447,
+            40.701551
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.967247,
+            40.772446
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.775267,
+            40.714768
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.79054,
+            40.702433
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.983099,
+            40.689709
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.95133,
+            40.78548
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.076194,
+            40.637675
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.802996,
+            40.701298
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.775904,
+            40.714481
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.129835,
+            40.612471
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.93353,
+            40.619715
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.795441,
+            40.707223
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.971838,
+            40.762858
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.830801,
+            40.760255
+          ],
+          "type": "Point"
+        }
+      ]
+    }
+  ],
+  "pulled_utc": "2026-12-15T15:59:49Z"
+}

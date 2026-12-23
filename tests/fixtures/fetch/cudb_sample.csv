@@ -1,0 +1,7 @@
+month,borough,day_type,trip_type,route_id,period,total_operating_time,total_mileage,average_speed
+2019-01-01T00:00:00.000,Queens,1,LCL/LTD,Q44+,Peak,10,60,6
+2019-01-01T00:00:00.000,Queens,1,SBS,Q44+,Peak,90,840,9.333333
+2019-01-01T00:00:00.000,Queens,1,SBS,Q44+,Off-Peak,100,1000,10
+2019-01-01T00:00:00.000,Queens,2,SBS,Q44+,Peak,50,500,10
+2019-02-01T00:00:00.000,Queens,1,SBS,Q44+,Peak,80,800,10
+2019-01-01T00:00:00.000,Manhattan,1,LCL/LTD,M15,Peak,20,100,5

@@ -1,0 +1,102 @@
+route_label,programme,first_fine,issued,in_warning_window
+,no dated programme,,5199,0
+B103,ACE on ACE-only routes (all types),2026-09-11,1738,1103
+B11,ACE on ACE-only routes (all types),2026-01-09,5665,473
+B12,ACE on ACE-only routes (all types),2026-05-15,18448,3618
+B15,ACE on ACE-only routes (all types),2026-06-12,16492,4806
+B25,"ABLE (bus lane, ABLE routes)",2023-02-10,26319,1547
+B25,"ACE on ABLE routes (double parking, bus stop)",2024-11-29,28591,3297
+B26,"ABLE (bus lane, ABLE routes)",2023-11-24,283,10
+B26,"ACE on ABLE routes (double parking, bus stop)",2024-11-29,23672,3689
+B35,ACE on ACE-only routes (all types),2024-11-15,145412,12521
+B38,ACE on ACE-only routes (all types),2026-09-11,10429,7218
+B41,ACE on ACE-only routes (all types),2024-11-15,126883,14720
+B42,"ABLE (bus lane, ABLE routes)",2023-02-10,7062,405
+B42,"ACE on ABLE routes (double parking, bus stop)",2024-11-15,5894,574
+B44+,"ABLE (bus lane, ABLE routes)",2019-12-29,44966,627
+B44+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,110809,7543
+B46+,"ABLE (bus lane, ABLE routes)",2020-04-19,85647,556
+B46+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,87434,7797
+B60,ACE on ACE-only routes (all types),2026-02-06,16498,1490
+B62,"ABLE (bus lane, ABLE routes)",2023-02-10,353,14
+B62,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,33206,4257
+B63,ACE on ACE-only routes (all types),2026-01-09,7426,197
+B68,ACE on ACE-only routes (all types),2026-02-06,15875,96
+B8,ACE on ACE-only routes (all types),2026-10-16,2610,2610
+B82,ACE on ACE-only routes (all types),2024-11-29,17,0
+B82+,ACE on ACE-only routes (all types),2024-11-29,130534,17731
+B9,ACE on ACE-only routes (all types),2026-10-16,1852,1852
+BX11,ACE on ACE-only routes (all types),2026-09-11,8387,6439
+BX12+,"ABLE (bus lane, ABLE routes)",2023-01-17,95285,5914
+BX12+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,83769,8571
+BX12/BX22,ACE on ACE-only routes (all types),2025-12-12,1,0
+BX15,ACE on ACE-only routes (all types),2026-01-09,9197,1147
+BX17,ACE on ACE-only routes (all types),2026-09-11,5795,4299
+BX19,"ABLE (bus lane, ABLE routes)",2023-01-27,40259,2454
+BX19,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,290945,37245
+BX2,ACE on ACE-only routes (all types),2025-12-12,24989,4182
+BX20,ACE on ACE-only routes (all types),2025-11-14,19215,5248
+BX21,ACE on ACE-only routes (all types),2026-10-16,5733,5733
+BX22,ACE on ACE-only routes (all types),2025-12-12,14424,2891
+BX28,ACE on ACE-only routes (all types),2024-11-15,64101,11719
+BX28-BX38,ACE on ACE-only routes (all types),2024-11-15,4831,0
+BX3,ACE on ACE-only routes (all types),2025-11-14,39484,8932
+BX35,"ABLE (bus lane, ABLE routes)",2023-06-30,14477,1657
+BX35,"ACE on ABLE routes (double parking, bus stop)",2024-11-15,60041,11262
+BX36,"ABLE (bus lane, ABLE routes)",2023-08-11,20078,1938
+BX36,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,197815,20426
+BX38,ACE on ACE-only routes (all types),2024-11-15,20655,6019
+BX41+,"ABLE (bus lane, ABLE routes)",2023-01-17,120072,6918
+BX41+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,59583,6215
+BX5,ACE on ACE-only routes (all types),2025-07-26,5064,756
+BX6,ACE on ACE-only routes (all types),2024-11-29,246,0
+BX6+,ACE on ACE-only routes (all types),2024-11-29,107927,19880
+BX7,ACE on ACE-only routes (all types),2025-11-14,27240,6722
+BX9,ACE on ACE-only routes (all types),2026-01-09,4687,532
+M100,ACE on ACE-only routes (all types),2025-07-26,134470,24161
+M101,ACE on ACE-only routes (all types),2024-11-15,322877,35825
+M116,ACE on ACE-only routes (all types),2025-12-12,21996,3610
+M14+,"ABLE (bus lane, ABLE routes)",2020-01-20,28942,156
+M14+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,13915,1036
+M15+,"ABLE (bus lane, ABLE routes)",2019-12-06,216903,4680
+M15+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,132715,9716
+M2,ACE on ACE-only routes (all types),2025-07-18,37060,9813
+M23+,"ABLE (bus lane, ABLE routes)",2020-10-09,5895,14
+M23+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,6617,430
+M31,ACE on ACE-only routes (all types),2026-06-12,3611,835
+M34+,"ABLE (bus lane, ABLE routes)",2020-10-09,4580,52
+M34+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,10813,1062
+M4,ACE on ACE-only routes (all types),2025-07-18,19339,5549
+M42,ACE on ACE-only routes (all types),2025-07-26,10922,1498
+M57,ACE on ACE-only routes (all types),2026-02-06,6452,1061
+M60+,ACE on ACE-only routes (all types),2024-11-29,83931,21216
+M7,ACE on ACE-only routes (all types),2026-07-10,31892,12935
+M79+,ACE on ACE-only routes (all types),2024-11-29,34996,5856
+M86+,"ABLE (bus lane, ABLE routes)",2020-10-09,2642,21
+M86+,"ACE on ABLE routes (double parking, bus stop)",2024-11-29,38870,5321
+M96,ACE on ACE-only routes (all types),2025-12-12,2893,468
+Q10/Q80,ACE on ACE-only routes (all types),2026-07-10,12592,4667
+Q101,ACE on ACE-only routes (all types),2026-10-16,324,324
+Q17,ACE on ACE-only routes (all types),2026-04-17,6610,1820
+Q25,ACE on ACE-only routes (all types),2026-11-13,541,541
+Q27,ACE on ACE-only routes (all types),2026-04-17,13759,3581
+Q43,"ABLE (bus lane, ABLE routes)",2023-01-27,23626,1694
+Q43,"ACE on ABLE routes (double parking, bus stop)",2024-11-15,51243,7062
+Q44+,"ABLE (bus lane, ABLE routes)",2022-12-02,65941,5152
+Q44+,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,102735,10852
+Q44?+,"ABLE (bus lane, ABLE routes)",2022-12-02,3,0
+Q5,ACE on ACE-only routes (all types),2024-11-29,40823,6947
+Q53+,ACE on ACE-only routes (all types),2024-11-29,52546,7249
+Q54,"ABLE (bus lane, ABLE routes)",2024-01-07,22016,5855
+Q54,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,70023,6237
+Q58,"ABLE (bus lane, ABLE routes)",2023-09-12,9104,758
+Q58,"ACE on ABLE routes (double parking, bus stop)",2024-08-19,72660,11405
+Q6,ACE on ACE-only routes (all types),2025-11-14,25393,3642
+Q60,ACE on ACE-only routes (all types),2026-05-15,10373,1639
+Q63,ACE on ACE-only routes (all types),2026-11-13,379,379
+Q66,ACE on ACE-only routes (all types),2026-11-13,40,40
+Q69,ACE on ACE-only routes (all types),2024-11-29,6580,711
+Q8,ACE on ACE-only routes (all types),2026-08-14,12113,6935
+S46,ACE on ACE-only routes (all types),2024-11-15,34254,11570
+S79+,"ABLE (bus lane, ABLE routes)",2022-12-30,3177,276
+S79+,"ACE on ABLE routes (double parking, bus stop)",2024-11-15,24073,3502

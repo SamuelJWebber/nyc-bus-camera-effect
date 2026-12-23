@@ -1,0 +1,101 @@
+part,route,street,rules,lane_boroughs,lane_years,fixed_camera,n_segments,example,verdict,note
+random,Q52+,WOODHAVEN BLVD,GL,Queens,2015;2016;2017;2019,True,4,CROSS BAY BL/E 16 RD -> QUEENS BL /59 AV,correct,Woodhaven SBS corridor; DOT labels the lanes Q52
+random,B2,FLATBUSH AV,N,Brooklyn,2024,False,4,AV S/FLATBUSH AV -> FLATBUSH AV/AV U,correct,"both timepoints on Flatbush Av (Av S to Av U, toward Kings Plaza)"
+random,Q2,HILLSIDE AV,N,Queens,1969;2025,True,5,HILLSIDE AV/169 ST -> HILLSIDE AV/179 ST,correct,every timepoint pair on Hillside Av
+random,Q53+,WOODHAVEN BLVD,GL,Queens,2015;2016;2017;2019,True,4,CROSS BAY BL/E 16 RD -> QUEENS BL /59 AV,correct,Woodhaven SBS corridor
+random,Q114,ARCHER AV,N,Queens,1988;1993;2011;2021,True,2,GUY R BREWER BL /ARCHER AV -> ARCHER AV /160 ST,correct,both timepoints on Archer Av (Guy R Brewer Blvd to 160 St)
+random,BX36,181 ST,G,Manhattan,2011;2021,True,2,UNIVERSITY AV/ W 175 ST -> W 179 ST/BROADWAY,correct,Washington Bridge and W 181 St to the GWB terminal; DATES.md lists BX36 for the busway
+random,Q20,MAIN ST,N,Queens,2015;2021,True,6,MAIN ST/UNION TPKE -> MAIN ST/60 AV,correct,every timepoint pair on Main St
+random,S48,VICTORY BLVD,G,Staten Island,1963,False,4,FOREST AV/VICTORY BL -> ST GEORGE FERRY/ST GEORGE FERRY,correct,Forest Av/Victory Blvd to St George runs down Victory Blvd; lanes near St George
+random,M106,5 AV,GN,Manhattan,2015,True,4,E 96 ST/5 AV -> MADISON AV/E 106 ST,correct,5 Av/E 106 St to 5 Av/98 St
+random,M15+,2 AV,GLN,Manhattan,1982;2010;2024,True,4,E 126 ST/2 AV -> 2 AV/E 96 ST,correct,southbound on 2nd Ave
+random,Q17,MAIN ST,G,Queens,2015;2021,True,4,KISSENA BL/HORACE HARDING EXP -> 39 AV/MAIN ST,correct,a few blocks of Main St in Flushing; but the touched lanes run ~1.3 km further south than the Q17 does before it turns onto Kissena Blvd (extent overstated)
+random,BX3,UNIVERSITY AV,N,Bronx,2022;2023,False,8,UNIVERSITY AV/W 174 ST -> UNIVERSITY AV/W BURNSIDE AV,correct,University Av route
+random,S79+,HYLAN BLVD,GLN,Staten Island,2012;2020,True,10,NEW DORP LA/MILL RD -> HYLAN BL/NORWAY AV,correct,Hylan SBS corridor
+random,M5,6 AV,N,Manhattan,1982;2009,False,4,6 AV/W 31 ST -> AV OF THE AMERICAS/W 42 ST,correct,northbound on 6th Ave in Midtown
+random,Q77,HILLSIDE AV,GN,Queens,1969;2025,True,7,HILLSIDE AV/FRANCIS LEWIS BL -> HILLSIDE AV/179 ST SUBWAY,correct,timepoints on Hillside Av
+waiting_flag_setting,B103,FULTON ST,G,Brooklyn,1984,True,1,TILLARY ST / CADMAN PLZ E -> 4 AV/PACIFIC ST,wrong,"G rule; B103 reaches Cadman Plaza by Livingston St/Boerum Pl, not the Fulton Mall one block north (the only fixed-camera street of B103)"
+waiting_flag_setting,B25,FULTON ST,GN,Brooklyn,1984;2004;2018,True,12,TILLARY ST / CADMAN PLZ E -> FULTON ST/BOND ST,correct,Fulton St route
+waiting_flag_setting,B26,FULTON ST,GN,Brooklyn,1984;2004;2018,True,9,FULTON ST/BOND ST -> FULTON ST/CARLTON AV,correct,Fulton St route
+waiting_flag_setting,B35,CHURCH AV,GN,Brooklyn,2019,True,12,CHURCH AV/MC DONALD AV -> CHURCH AV/CONEY ISLAND AV,correct,Church Av route
+waiting_flag_setting,B38,FULTON ST,G,Brooklyn,1984;2004,True,8,TILLARY ST / CADMAN PLZ E -> FULTON ST/BOND ST,unsure,G rule; downtown loop may use the Fulton Mall or Livingston St
+waiting_flag_setting,B41,FLATBUSH AV,N,Brooklyn,2011;2024;2025,False,8,FLATBUSH AV/KINGS PLAZA -> FLATBUSH AV/TROY AV,correct,Flatbush Av route
+waiting_flag_setting,B41,FULTON ST,G,Brooklyn,1984,True,2,FLATBUSH AV/ATLANTIC AV -> TILLARY ST/CADMAN PZ W,wrong,"G rule; B41 enters Downtown Brooklyn on Livingston St, not the Fulton Mall one block north (B41's only fixed-camera street)"
+waiting_flag_setting,B41,LIVINGSTON ST,G,Brooklyn,1988;2010;2023,False,2,FLATBUSH AV/ATLANTIC AV -> TILLARY ST/CADMAN PZ W,correct,Livingston St into Downtown Brooklyn
+waiting_flag_setting,B42,ROCKAWAY PKWY,N,Brooklyn,2010,True,3,ROCKAWAY PY/SHORE PY SR N -> ROCKAWAY PKWY/SUBWAY STATION,correct,Rockaway Pkwy shuttle
+waiting_flag_setting,B44+,BEDFORD AV,GL,Brooklyn,2013,True,2,NOSTRAND AV/AV H -> BEDFORD AV/FLUSHING AV,correct,southbound on Bedford Av; DOT labels B44
+waiting_flag_setting,B44+,NOSTRAND AV,GLN,Brooklyn,2013;2015,True,17,NOSTRAND AV/AV X -> NOSTRAND AV/AV U,correct,Nostrand Av SBS
+waiting_flag_setting,B44+,ROGERS AV,GL,Brooklyn,2013,True,4,NOSTRAND AV/AV H -> BEDFORD AV/FLUSHING AV,correct,southbound on Rogers Av; DOT labels B44
+waiting_flag_setting,B46+,UTICA AV,GLN,Brooklyn,1999;2001;2014;2015;2016;2019,True,10,KINGS PLAZA -> UTICA AV/AV N,correct,Utica Av SBS
+waiting_flag_setting,B6,GLENWOOD RD,N,Brooklyn,2018,True,3,GLENWOOD RD/NOSTRAND AV -> GLENWOOD RD/E 98 ST,correct,both timepoints on Glenwood Rd
+waiting_flag_setting,B62,JAY ST,G,Brooklyn,2020,True,1,GOLD ST/YORK ST -> SMITH ST/LIVINGSTON ST,unsure,"G rule, York St to Smith/Livingston St; Jay St busway plausible, not confirmed"
+waiting_flag_setting,B82+,KINGS HWY,GL,Brooklyn,2018,True,3,ROCKAWAY PKWY/SUBWAY STATION -> CROPSEY AV/BAY 37 ST,correct,Kings Hwy SBS; DOT labels B82
+waiting_flag_setting,B82+,PENNSYLVANIA AV,L,Brooklyn,2018,True,2,SEAVIEW AV / PENNSYLVANIA AV -> ROCKAWAY PKWY/SUBWAY STATION,correct,DOT labels B82
+waiting_flag_setting,B82+,ROCKAWAY PKWY,L,Brooklyn,2010,True,1,SEAVIEW AV/PENNSYLVANIA AV -> E 98 ST/ROCKAWAY PKWY,correct,DOT labels B82
+waiting_flag_setting,B9,FLATBUSH AV,GN,Brooklyn,2024,False,4,FLATBUSH AV/AV P -> Kings Plaza (B9 term),correct,Flatbush Av/Av P to Kings Plaza
+waiting_flag_setting,BX11,WASHINGTON BR,G,Bronx,2023,False,4,BROADWAY/W 179 ST -> EDWARD L GRANT HY/UNIVERSITY AV,correct,crosses the Washington Bridge to the GWB terminal
+waiting_flag_setting,BX12+,207 ST,L,Manhattan,2008,True,2,AMEDOLA PL/WILKINSON AV -> BROADWAY/W 207th ST,correct,Inwood terminal on W 207 St; DOT labels BX12
+waiting_flag_setting,BX12+,FORDHAM RD,GL,Bronx,2002;2008,True,4,BROADWAY/ISHAM ST -> WESTCHESTER AV/BRUCKNER BLVD,correct,Fordham Rd SBS; DOT labels BX12
+waiting_flag_setting,BX12+,PELHAM PKWY,G,Bronx,2013;2023,False,4,BROADWAY/ISHAM ST -> WESTCHESTER AV/BRUCKNER BLVD,correct,"Bx12 SBS continues on Pelham Pkwy (2023 lanes, not labelled by DOT)"
+waiting_flag_setting,BX19,149 ST,G,Bronx,2020,True,4,W 145 ST/BROADWAY -> E 149 ST/BERGEN AV,correct,145 St Bridge to E 149 St
+waiting_flag_setting,BX22,FORDHAM RD,GN,Bronx,2002;2008,True,8,BRONX PARK E/PELHAM PY -> E FORDHAM RD/THIRD AV,correct,Pelham Pkwy to Fordham Rd at 3 Av
+waiting_flag_setting,BX28,GUN HILL RD,GN,Bronx,2023,False,10,E GUN HILL RD/WHITE PLAINS RD -> E GUN HILL RD/HERING AV,correct,Gun Hill Rd route
+waiting_flag_setting,BX3,UNIVERSITY AV,N,Bronx,2022;2023,False,8,UNIVERSITY AV/W 174 ST -> UNIVERSITY AV/W BURNSIDE AV,correct,University Av route
+waiting_flag_setting,BX35,EDWARD L GRANT HWY,G,Bronx,2020,False,4,EDWARD L GRANT HY/UNIVERSITY AV -> E 167 ST/RIVER AV,correct,167 St/Edward L Grant Hwy route
+waiting_flag_setting,BX35,WASHINGTON BR,G,Bronx,2023,False,2,EDWARD L GRANT HWY/UNIVERSITY AV -> W 179 ST/BROADWAY,correct,crosses the Washington Bridge
+waiting_flag_setting,BX36,181 ST,G,Manhattan,2011;2021,True,2,UNIVERSITY AV/ W 175 ST -> W 179 ST/BROADWAY,correct,Washington Bridge and W 181 St to the GWB terminal; DATES.md lists BX36 for the busway
+waiting_flag_setting,BX36,WHITE PLAINS RD,G,Bronx,2021,False,6,WHITE PLAINS RD/WESTCHESTER AV -> OLMSTEAD AV/SEWARD AV,unsure,"G rule near Westchester Av; plausible, not confirmed"
+waiting_flag_setting,BX38,GUN HILL RD,GN,Bronx,2023,False,8,E GUN HILL RD/WHITE PLAINS RD -> E GUN HILL RD/HERING AV,correct,Gun Hill Rd route
+waiting_flag_setting,BX41+,WEBSTER AV,GL,Bronx,2013;2019,True,8,3 AVE/E 148 ST -> WEBSTER AV/EAST FORDHAM RD,correct,Webster Av SBS
+waiting_flag_setting,BX5,STORY AV,GN,Bronx,2021,False,6,SOUTHERN BL/E 163 St -> STORY AV/ROSEDALE AV,correct,Story Av route
+waiting_flag_setting,BX6+,161 ST,GL,Bronx,2017,True,4,RIVERSIDE DR W/157-10 RIVERSIDE DR W -> E 163 ST/SOUTHERN BLVD,correct,161 St SBS; DOT labels BX6
+waiting_flag_setting,BX6+,163 ST,L,Bronx,2017,True,2,RIVERSIDE DR W/157-10 RIVERSIDE DR W -> E 163 ST/SOUTHERN BLVD,correct,DOT labels BX6
+waiting_flag_setting,BX9,FORDHAM RD,GN,Bronx,2002;2008,True,4,SOUTHERN BL/E 189 ST -> E FORDHAM RD/THIRD AV,correct,Southern Blvd to Fordham Rd
+waiting_flag_setting,M101,125 ST,GN,Manhattan,2014;2015,True,4,E 125 ST/3 AV -> W 125 ST/AMSTERDAM AV,correct,125 St crosstown leg
+waiting_flag_setting,M101,3 AV,GN,Manhattan,1982;1990;2014;2023;2025,True,14,ASTOR PL/3 AV -> 3 AV/E 23 ST,correct,3rd Ave
+waiting_flag_setting,M101,LEXINGTON AV,GN,Manhattan,1982;2001;2011;2019;2022,True,10,LEXINGTON AV/E 100 ST -> LEXINGTON AV/96 ST,correct,Lexington Ave
+waiting_flag_setting,M14+,14 ST,GLN,Manhattan,2019;2020,True,9,8 AV/BLEECKER ST -> E 14 ST/IRVING PL,correct,14th St
+waiting_flag_setting,M14+,ALLEN ST,L,Manhattan,2019,True,1,DELANCEY ST/COLUMBIA ST -> E 14 ST/IRVING PL,correct,DOT labels these lanes M14 (not checked further)
+waiting_flag_setting,M15+,1 AV,GN,Manhattan,1982;2010;2022,True,8,1 AV/E 1 ST -> 1 AV/E 14 ST,correct,northbound on 1st Ave
+waiting_flag_setting,M15+,2 AV,GLN,Manhattan,1982;2010;2024,True,4,E 126 ST/2 AV -> 2 AV/E 96 ST,correct,southbound on 2nd Ave
+waiting_flag_setting,M15+,ALLEN ST,GL,Manhattan,2019;2024,True,3,ALLEN ST/E HOUSTON ST -> SOUTH FERRY/TERMINAL,correct,Allen St south of Houston St
+waiting_flag_setting,M2,5 AV,GN,Manhattan,1983;1991;2015;2018,True,8,MADISON AV/E 95 ST -> CENTRAL PK N/5 AV,correct,southbound 5th Ave
+waiting_flag_setting,M2,MADISON AV,N,Manhattan,1981;1982;2012,True,4,MADISON AV/E 28 ST -> MADISON AV/E 57 ST,correct,northbound Madison Ave
+waiting_flag_setting,M23+,23 ST,GLN,Manhattan,2016,True,8,12 AV/W 23 ST -> W 23 ST/AV OF THE AMERICAS,correct,23rd St SBS
+waiting_flag_setting,M34+,34 ST,GN,Manhattan,1986;2008;2015,True,10,W 34 ST/12 AV -> W 34 ST/7 AV,correct,34th St SBS
+waiting_flag_setting,M4,5 AV,GN,Manhattan,1983;1991;2015;2018,True,8,MADISON AV/E 95 ST -> CENTRAL PK N/5 AV,correct,southbound 5th Ave
+waiting_flag_setting,M4,MADISON AV,N,Manhattan,1981;1982;2012,True,4,MADISON AV/E 32 ST -> MADISON AV/E 57 ST,correct,northbound Madison Ave
+waiting_flag_setting,M42,42 ST,GN,Manhattan,1982;2019,True,14,12 AV/42 ST -> W 42 ST/8 AV,correct,42nd St crosstown
+waiting_flag_setting,M60+,125 ST,L,Manhattan,2014;2015,True,2,BROADWAY/W 106 ST -> E 125 ST/LEXINGTON AV,correct,125th St; DOT labels M60 (rule L)
+waiting_flag_setting,M86+,5 AV,L,Manhattan,1991,True,1,E 86 ST/5 AV -> W 87 ST/WEST END AV,unsure,"DOT labels a 5th Ave lane M86, but the M86 crosses 5th Ave rather than running on it"
+waiting_flag_setting,M86+,86 ST,G,Manhattan,2015,True,1,W 86 ST/WEST END AV -> E 84 ST/5 AV,correct,86th St SBS
+waiting_flag_setting,M96,96 ST,GN,Manhattan,2024,False,12,W 96 ST/WEST END AV -> W 96 ST/BROADWAY,correct,96th St crosstown
+waiting_flag_setting,Q17,HILLSIDE AV,N,Queens,1969;2025,True,1,HILLSIDE AV/178 ST -> HILLSIDE AV/187 ST,correct,both timepoints on Hillside Av
+waiting_flag_setting,Q17,MAIN ST,G,Queens,2015;2021,True,4,KISSENA BL/HORACE HARDING EXP -> 39 AV/MAIN ST,correct,a few blocks of Main St in Flushing; but the touched lanes run ~1.3 km further south than the Q17 does before it turns onto Kissena Blvd (extent overstated)
+waiting_flag_setting,Q25,MAIN ST,G,Queens,2015;2021,True,8,KISSENA BL/JEWEL AV -> MAIN ST/ROOSEVELT AV,correct,Kissena Blvd into Main St in Flushing; extent overstated like Q17
+waiting_flag_setting,Q27,MAIN ST,N,Queens,2015;2021,True,3,39 AV/MAIN ST -> 38 AV/MAIN ST,correct,both timepoints on Main St
+waiting_flag_setting,Q43,HILLSIDE AV,GN,Queens,1969;2025,True,18,ARCHER AV/SUTPHIN BL -> HILLSIDE AV/180 ST,correct,Hillside Av route
+waiting_flag_setting,Q43,JAMAICA AV,G,Queens,1993;2011;2021,True,3,ARCHER AV/SUTPHIN BL -> HILLSIDE AV/180 ST,unsure,G rule near Jamaica Center; Archer Av or Jamaica Av
+waiting_flag_setting,Q44+,ARCHER AV,L,Queens,1988;1993;2011;2021,True,2,MERRICK BL/ARCHER AV -> MAIN ST/39 AV,correct,DOT labels Q44
+waiting_flag_setting,Q44+,HILLSIDE AV,L,Queens,2015,True,1,MAIN ST/63 AV -> MERRICK BL/ARCHER AV,correct,DOT labels Q44
+waiting_flag_setting,Q44+,JAMAICA AV,L,Queens,1993;2021,True,1,MAIN ST/39 AV -> MERRICK BLVD/ARCHER AV,correct,DOT labels Q44
+waiting_flag_setting,Q44+,MAIN ST,LN,Queens,2015;2021,True,5,MAIN ST/MELBOURNE AV -> MAIN ST/39 AV,correct,Main St SBS and busway
+waiting_flag_setting,Q44+,SUTPHIN BLVD,L,Queens,2015,True,1,MAIN ST/63 AV -> MERRICK BL/ARCHER AV,correct,DOT labels Q44
+waiting_flag_setting,Q5,MERRICK BLVD,N,Queens,2020,True,27,MERRICK BL/104 AV -> MERRICK BL/LINDEN BL,correct,Merrick Blvd route
+waiting_flag_setting,Q53+,BROADWAY,GL,Queens,2019,True,4,QUEENS BL /59 AV -> 61 ST/ROOSEVELT AV,correct,Broadway to Woodside
+waiting_flag_setting,Q53+,CONNECTOR,L,Queens,2016;2017;2019,False,1,QUEENS BL /59 AV -> 61 ST/ROOSEVELT AV,correct,DOT labels Q53
+waiting_flag_setting,Q53+,CROSS BAY BLVD,GL,Queens,2017,True,4,CROSS BAY BL/E 16 RD -> QUEENS BL /59 AV,correct,Cross Bay Blvd to the Rockaways
+waiting_flag_setting,Q53+,HOFFMAN DR,L,Queens,2017,True,1,ROOSEVELT AV/61 ST -> HOFFMAN DR /WOODHAVEN BL,correct,DOT labels Q53
+waiting_flag_setting,Q53+,QUEENS BLVD,L,Queens,2016;2017;2019,True,2,CROSS BAY BLVD/E 16 RD -> QUEENS BLVD/59 AV,correct,DOT labels Q53
+waiting_flag_setting,Q53+,ROCKAWAY BEACH BLVD,L,Queens,2019,True,1,CROSS BAY BLVD/W 18 RD -> BEACH 116 ST/ROCKAWAY BEACH BL,correct,DOT labels Q53
+waiting_flag_setting,Q53+,WOODHAVEN BLVD,GL,Queens,2015;2016;2017;2019,True,4,CROSS BAY BL/E 16 RD -> QUEENS BL /59 AV,correct,Woodhaven SBS corridor
+waiting_flag_setting,Q54,JAMAICA AV,N,Queens,1993;2011;2021,True,8,JAMAICA AV/138 ST -> JAMAICA AV/147 PL,correct,Jamaica Av route
+waiting_flag_setting,Q58,FRESH POND RD,N,Queens,2019,True,7,FRESH POND RD/PUTNAM AV -> FRESH POND RD/BLEECKER ST,correct,Fresh Pond Rd
+waiting_flag_setting,Q6,JAMAICA AV,G,Queens,1993;2011;2021,True,3,SUTPHIN BLVD/ARCHER AV -> 168 ST/JAMAICA BUS TERMINAL,correct,Jamaica Center; DATES.md lists Q6 for the Jamaica Av busway
+waiting_flag_setting,Q6,SUTPHIN BLVD,N,Queens,2015,True,3,SUTPHIN BL/ROCKAWAY BL -> SUTPHIN BL /ARCHER AV,correct,Sutphin Blvd route
+waiting_flag_setting,Q60,QUEENS BLVD,N,Queens,2016;2017;2019;2023,True,12,QUEENS BL/60 ST -> QUEENS BL/WOODHAVEN BL,correct,Queens Blvd route
+waiting_flag_setting,Q63,NORTHERN BLVD,GN,Queens,2023,False,4,NORTHERN BLVD/54 ST -> NORTHERN BLVD/JUNCTION BLVD,correct,both timepoints on Northern Blvd
+waiting_flag_setting,Q66,NORTHERN BLVD,GN,Queens,2023,False,13,NORTHERN BL/WOODSIDE AV -> NORTHERN BL/82 ST,correct,Northern Blvd route
+waiting_flag_setting,Q69,21 ST,G,Queens,2022,False,1,44 DR/21 ST -> DITMARS BL/31 ST,correct,21st St route (DATES.md: 21st St lanes for Q69)
+waiting_flag_setting,Q8,JAMAICA AV,G,Queens,1993;2011;2021,True,1,SUTPHIN BLVD/ARCHER AV -> 168 ST/JAMAICA BUS TERMINAL,correct,Jamaica Center; DATES.md lists Q8 for the Jamaica Av busway
+waiting_flag_setting,S79+,HYLAN BLVD,GLN,Staten Island,2012;2020,True,10,NEW DORP LA/MILL RD -> HYLAN BL/NORWAY AV,correct,Hylan SBS corridor
