@@ -48,6 +48,8 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
 | sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
 | commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
+| 16:12:01 and 16:12:48 UTC, 47 seconds apart | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)"; "The gap is 47 s" | `git log` shows the same times |
+| the first ten camera routes, in the design run | `SPEC.md` | section 4, "Design sample" | "the first ten ABLE routes" | none |
 | months 0 to 11 | CS | `config.post_window` | [0, 11] | none |
 | "yes" needs at least +2% | `SPEC.md` | section 9 | "S_post >= +2%" | none |
 | "no" needs the interval inside -2% to +2% | `SPEC.md` | section 9 | "inside -2% .. +2%" | none |

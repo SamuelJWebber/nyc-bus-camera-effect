@@ -52,6 +52,16 @@ PATHS: dict[str, Path] = {
 DEFAULT_OUT = ROOT / "dist" / "index.html"
 COMMAND = "PYTHONPATH=src python3 -m nbc.page"
 SPEC_FROZEN_COMMIT = "c3b8e5c"  # the commit that froze SPEC v1 (git log -- SPEC.md); not a result
+FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/heldout first appear
+ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same
+    f"<p><strong>Spec before result: what the evidence is.</strong> The design was frozen in commit "
+    f"{SPEC_FROZEN_COMMIT} at 16:12:01 UTC on 2026-12-15, and the first confirmation results appear in commit "
+    f"{FIRST_RESULT_COMMIT} at 16:12:48 UTC, 47 seconds later. The only evidence of that order in the repository "
+    "is the order of the commits and their times; it does not show when the runs were started. At the freeze the "
+    "results folder held the design run (the first ten camera routes, which are not in the verdict) and "
+    "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
+    "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
+    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’.</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
 
@@ -801,7 +811,7 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
         src += (" (power: <code>power_placebo_step</code>; the before-period test is applied to each set, the two "
                 "placebos are assumed to pass, so ‘yes’ is an upper bound)")
     return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
-            + "".join(paras)
+            + "".join(paras) + ORDER_NOTE
             + '<div class="tablewrap scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
               'First year of fines</th><th scope="col">Reading</th></tr></thead>'
             + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings apply the '
