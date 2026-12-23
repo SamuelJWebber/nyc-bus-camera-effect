@@ -26,7 +26,9 @@ retried once and succeeded. No HTTP error came from data.ny.gov.
 ## 1. The six datasets and what their columns mean
 
 The full metadata is in `metadata/<id>.json`: column names, types and descriptions, the dataset
-description, custom fields, and created, updated and published dates (epoch and `_utc`). The text of
+description, custom fields, and created, updated and published dates (epoch and `_utc`). Sample values
+of `vehicle_id` (hashed licence plates) and `violation_id` are left out, and `fetch.py` never saves them
+(since 2026-12-23). The text of
 the MTA's attached Overview and Data Dictionary PDFs is in `metadata/<id>__*.txt`. Those PDFs were
 fetched from `data.ny.gov/api/views/<id>/files/<assetId>`. Rows last updated (`rowsUpdatedAt`): all
 2026-12-11 or 12-12, except 58t6-89vi (static, 2025-01-24).
