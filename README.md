@@ -1,6 +1,6 @@
 # Did New York's bus cameras speed up the buses?
 
-[![tests](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml/badge.svg?branch=claude/run-2026-12-22)](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml)
+[![tests](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml)
 
 **The question.** New York fits buses with cameras that fine vehicles blocking a bus lane or a bus stop, or double parked. When a route got these cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?
 
@@ -100,6 +100,24 @@ Camera dates given to routes that never got cameras, 500 times: 95% of those mad
 ![Screenshot of the top of dist/index.html in its dark theme. Headline: "Did bus cameras speed up New York buses, against routes still waiting for cameras?" Answer under it: "No. In the first year of fines, camera routes' weekday speed moved 0.0% relative to same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%), inside the ±2% band fixed in advance for 'no'." Then a paragraph on the held-out routes of 2025-26 with its cautions, a line saying which 24 routes are compared, and the top of the month-by-month chart with its 95% interval and the ±2% zone.](docs/img/page.png)
 
 *The first screen of `dist/index.html` at 1280 by 900 pixels, taken on 2026-12-22. To open the page from a clone, open `dist/index.html` in a browser straight from disk: it is one file, needs no server and loads nothing from the network (its only outside addresses are six links to the data.ny.gov datasets). The page rounds to one decimal place, so the README's -0.14%, -0.41% and -1.40% appear there as -0.1%, -0.4% and -1.4%.*
+
+## Data sources and terms
+
+The terms were read on 2026-12-23. This is a careful reading, not legal advice. "Seen live" means the terms page was read that day; "unverified" means it was not.
+
+| Source | What is used | What is committed | May it be republished? | Proof |
+|---|---|---|---|---|
+| data.ny.gov, bus speeds ([`cudb-vcni`](https://data.ny.gov/d/cudb-vcni), [`r6db-kkzj`](https://data.ny.gov/d/r6db-kkzj)) | the outcome; the overnight placebo; the congestion-zone share | `data/speeds_route_month.csv.gz` (114,520 rows, nearly the source table), `data/hourly_route_month.csv.gz` (126,236) and `data/route_cbd_share.csv` (336), both aggregates | Yes; the terms have no stand-alone-dataset ban ([OPEN-NY Terms of Use](https://data.ny.gov/download/77gx-ii52)) | seen live |
+| data.ny.gov, speeds by stretch ([`58t6-89vi`](https://data.ny.gov/d/58t6-89vi), [`kufs-yh3x`](https://data.ny.gov/d/kufs-yh3x)) | the check inside routes; which routes share stops; the Queens redesign | `data/route_segments.csv.gz` (8,291), two `data/external/queens_timepoint_*` files (11,565 and 1,132), `results/stretches/per_stretch.csv` (318), aggregates | Yes (same terms) | seen live |
+| data.ny.gov, camera routes ([`ki2b-sg5y`](https://data.ny.gov/d/ki2b-sg5y)) | the camera start dates | `data/treatment.csv` (103 rows, the whole source table) | Yes (same terms) | seen live |
+| data.ny.gov, camera violations ([`kh8p-hcbm`](https://data.ny.gov/d/kh8p-hcbm)) | checks on the start dates; the stretch check; repeat fines | counts only: `data/violations_route_month.csv` (29,644), `data/violations_route_daily_start.csv.gz` (135,142), `data/violations_route_first_last.csv` (210), and the tables in `results/repeat/`. No row carries a plate, a hashed plate or a place | Yes (same terms) | seen live |
+| The MTA's documents and column descriptions for these datasets | what the columns mean | the column descriptions in six `data/metadata/*.json` files; the 12 PDFs are linked in `data/metadata/DOCUMENTS.md`, not committed | Cannot tell: the licence covers "documents" but excludes third-party copyright material | seen live |
+| NYC Open Data, DOT bus lanes ([`ycrg-ses3`](https://data.cityofnewyork.us/d/ycrg-ses3)) | the added checks on fixed-camera streets and new lanes | `data/external/dot_bus_lanes.csv` (all 4,068 source rows, geometry cut to midpoints), `data/external/route_corridor_flags.csv` (280), `results/corridors/segment_matches.csv` (2,965) | Yes: "no restrictions" ([NYC Open Data FAQ](https://www.nyc.gov/opendata/get-started/FAQs)); the dataset's own metadata has an empty licence field | seen live |
+| MTA pages, city pages, news sites | outside dates; what others have found | `data/external/dates.csv` (87 rows), `docs/DATES.md`, `docs/PRIOR-ART.md`: dates, links, short notes | Facts, links: yes (judgement) | unverified: mta.info closed, the news sites' terms not read |
+
+Credit, as a courtesy: Metropolitan Transportation Authority, via data.ny.gov (`ki2b-sg5y`, `cudb-vcni`, `r6db-kkzj`, `58t6-89vi`, `kufs-yh3x`, `kh8p-hcbm`), pulled 15 December 2026; NYC Department of Transportation, Bus Lanes - Local Streets, via NYC Open Data (`ycrg-ses3`). The tables here are reworked by the author; the agencies do not endorse them.
+
+This repository's licence does not cover third-party data: the data above stay under their sources' terms. No licence file has been added yet.
 
 ## Tests
 

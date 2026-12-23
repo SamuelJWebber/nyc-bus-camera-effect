@@ -151,6 +151,15 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | 95% fall between -0.81% and +0.82% | R | `R10_placebo_in_space.fake_post_pct_quantiles["0.025"]`, `["0.975"]` | -0.81, 0.82 | the 2.5th and 97.5th percentiles hold the middle 95% |
 | the real -0.02% | R | `R10_placebo_in_space.real_post_pct` | -0.02 | none |
 
+## Data sources and terms
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| 114,520; 126,236; 336; 8,291; 103; 29,644; 135,142; 210 rows | the files named beside them | number of data rows | the same | counted by `tests/test_terms_table.py` |
+| 11,565; 1,132; 318; 4,068; 280; 2,965; 87 rows | the files named beside them | number of data rows | the same | counted by `tests/test_terms_table.py` |
+| 12 PDFs, six metadata files | `data/metadata/` | rows of `DOCUMENTS.md`; `*.json` | 12; 6 | count |
+| "Yes", "Cannot tell", "seen live", "unverified" | none | a reading of the terms pages on 2026-12-23 | | a judgement, not a figure in a file |
+
 ## Tests
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
