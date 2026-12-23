@@ -330,7 +330,12 @@ def test_other_enforcement_parts_reads_r13_and_queens():
     queens = {"phase_counts_frozen_queens_window_routes": {"1": 34, "2": 15, "none": 5, "unclear": 24},
               "results": {"AB_queens_phase": {"post_e0_11_pct": pp}, "H_queens_phase": {"post_e0_11_pct": pp}}}
     text = re.sub(r"<[^>]+>", " ", " ".join(page.other_enforcement_parts(corr, queens)))
-    assert "Of the 79 waiting routes, 42 run along" in text and "(53 dropped) +0.1%" in text
+    assert "Of the 79 local routes that ever got cameras, 42 run along" in text and "(53 dropped) +0.1%" in text
+    used = {"first_year": {"routes": 55, "fixed_camera_street": 24, "lane_opened_or_changed_since_2018": 29,
+                           "either": 34}}
+    with_used = re.sub(r"<[^>]+>", " ", " ".join(page.other_enforcement_parts(corr, queens, used)))
+    assert "Of the 55 routes that serve as comparison routes in the first year of fines, 24 run along" in with_used
+    assert "(34 of the 55 dropped) +0.1%" in with_used and "42, 41 and 53" in with_used
     assert "the 5 verdict-set routes" in text and "34 in the June phase" in text
     assert page.other_enforcement_parts(None, None) == []
     assert page.other_enforcement_parts({"R13": {"odd": 1}}, {"results": {}}) == []

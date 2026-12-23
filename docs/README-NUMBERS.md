@@ -113,9 +113,9 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | a true 0% read "no" 90.4% of the time | R | `power_placebo_step.steps["+0.0%"].share_no` | 0.904 | x 100 |
 | interval widths 1.71 against 1.90 points | RT; R | verdict 5; `power_placebo_step.median_interval_width_pct_points` | "the median interval on the placebo routes is 1.71 points wide, on the real routes 1.90"; 1.71 | 1.90 is also 1.02 - (-0.88) from V |
 | a true +1.0% read "no" 57.6% of the time | R | `power_placebo_step.steps["+1.0%"].share_no` | 0.576 | x 100 |
-| 53 of the 79 waiting routes | C | `flags.waiting_either`, `flags.waiting_routes` | 53, 79 | none |
+| 55 comparison routes in the first year, 34 of them (62%) on enforced or changed streets | `checks/comparison_routes.json` | `first_year.routes`, `.either`, `.either_pct` | 55, 34, 61.8 | whole percent; made by `python checks/comparison_routes.py`, added 2026-12-23 |
 | lanes opened or changed since 2018 | C | `R13.AB_R13b_no_new_lane_controls.rule` | "opened or changed in 2018 or later" | none |
-| dropping those 53: +0.13% (-0.80% to +1.29%) | C | `R13.AB_R13c_neither.post_pct`, `.n_waiting_dropped` | 0.13, -0.8, 1.29; 53 | none |
+| dropping every such route: +0.13% (-0.80% to +1.29%) | C | `R13.AB_R13c_neither.post_pct`, `.n_waiting_dropped` | 0.13, -0.8, 1.29; 53 | none |
 | before-and-after on camera routes -0.11% | R | `mta_style_before_after_AB_pct` | -0.11 | none |
 | never-camera routes -0.42% | R | `citywide_trend_AB.citywide_trend_pct` | -0.42 | none |
 | +1% over a route can be +5% on a fifth of it | none | arithmetic only | | 1% / (1/5) = 5%; an illustration, not a result (RT, last paragraph) |
@@ -128,14 +128,15 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | 30% or more of timepoints shared | R | `R11.rule` | ">= 30% of a route's timepoint stops are timepoints of another camera route" | none |
-| 79 waiting routes become 65 | R | `R11.waiting_routes_before`, `.waiting_routes_after` | 79, 65 | none |
+| the pool of 79, which becomes 65; 14 of it dropped | R | `R11.waiting_routes_before`, `.waiting_routes_after` | 79, 65 | 79 - 65 = 14; the same 14 in `checks/comparison_routes.json`, `pool.shares_30pct_of_stops` |
+| 11, 24, 29 and 34 of the 55 | `checks/comparison_routes.json` | `first_year.shares_30pct_of_stops`, `.fixed_camera_street`, `.lane_opened_or_changed_since_2018`, `.either` | 11, 24, 29, 34 | none |
 | -0.10%, -0.97% to +0.90% | R | `R11.result.summaries_pct.post` | -0.1, -0.97, 0.9 | none |
 | 3 months: -0.07%, -0.91% to +0.93%, no | R | `sens.AB.control_anticipation.months_3` | -0.07, -0.91, 0.93, "no" | none |
 | 6 months: -0.02%, -0.86% to +0.97%, no | R | `sens.AB.control_anticipation.months_6` | -0.02, -0.86, 0.97, "no" | none |
 | 12 months: -0.23%, -1.00% to +0.59%, no | R | `sens.AB.control_anticipation.months_12` | -0.23, -1.0, 0.59, "no" | none |
-| fixed-camera streets, 42 routes: 0.00%, -0.86% to +1.10%, no | C | `R13.AB_R13a_no_fixed_camera_controls.post_pct`, `.n_waiting_dropped`, `.class` | 0.0, -0.86, 1.1; 42; "no" | none |
-| lanes since 2018, 42 routes: -0.01%, -0.90% to +1.06%, no | C | `R13.AB_R13b_no_new_lane_controls` (same fields) | -0.01, -0.9, 1.06; 42; "no" | none |
-| either, 53 routes: +0.13%, -0.80% to +1.29%, no | C | `R13.AB_R13c_neither` (same fields) | 0.13, -0.8, 1.29; 53; "no" | none |
+| fixed-camera streets, 42 of the pool: 0.00%, -0.86% to +1.10%, no | C | `R13.AB_R13a_no_fixed_camera_controls.post_pct`, `.n_waiting_dropped`, `.class` | 0.0, -0.86, 1.1; 42; "no" | none |
+| lanes since 2018, 42 of the pool: -0.01%, -0.90% to +1.06%, no | C | `R13.AB_R13b_no_new_lane_controls` (same fields) | -0.01, -0.9, 1.06; 42; "no" | none |
+| either, 53 of the pool: +0.13%, -0.80% to +1.29%, no | C | `R13.AB_R13c_neither` (same fields) | 0.13, -0.8, 1.29; 53; "no" | none |
 | level: +0.32%, -0.41% to +1.19%, no | R | `sens.AB.pretrend.post_minus_pre_level` | 0.32, -0.41, 1.19, "no" | none |
 | trend -24 to -4: +0.04%, -1.29% to +1.58%, no | R | `sens.AB.pretrend["linear_trend_fit_e-24_to_-4"]` | 0.04, -1.29, 1.58, "no" | none |
 | trend -12 to -4: -0.43%, -2.60% to +1.94%, cannot tell | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |

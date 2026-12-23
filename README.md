@@ -64,7 +64,7 @@ The 0.0% pools two groups that point in different directions, and neither is a c
 
 - **It does not show the cameras do nothing.** The interval reaches +1.0%, so a gain of up to about one percent is consistent with the data. The outside reviewer planted a true +1% in the raw speeds and the same rule then read "cannot tell" (`docs/REDTEAM-2026-12-15.md`, verdict 5): the "no" is about one point from "cannot tell".
 - **The rule misses small gains and often misses the +2% it asks for.** Camera dates were given 500 times to routes that never got cameras, with a made-up effect added. A true +2.0% read "yes" at most 46.8% of the time and a true +2.5% at most 86.6%. A true 0% read "no" 90.4% of the time, and a true +1.0% still read "no" 57.6% of the time (`results/robust/summary.json`, post hoc). "At most" because the placebos are assumed to pass, and because the made-up sets' intervals are narrower than the real one (1.71 against 1.90 points, both widths from the outside reviewer's report).
-- **The strongest objection, not settled.** The comparison routes are not unenforced: 53 of the 79 waiting routes run on streets with city fixed cameras or on bus lanes opened or changed since 2018. They also share drivers with the camera routes. Any deterrence that spreads citywide lands on both sides and is subtracted, so this design measures "bus-mounted cameras added to a route", not "camera enforcement against none". Dropping those 53 routes from the comparison gives +0.13% (-0.80% to +1.29%) (post hoc). A plain before-and-after on the camera routes, with no comparison routes, gives -0.11%, against -0.42% on routes that never got cameras; that limits a hidden shared effect only if nothing else slowed the city in those months, which was not tested.
+- **The strongest objection, not settled.** The comparison routes are not unenforced: 55 routes serve as comparison routes in the first year of fines, and 34 of those 55 (62%) run on streets with city fixed cameras or on bus lanes opened or changed since 2018 (`checks/comparison_routes.json`, a count added on 2026-12-23 after an outside review). They also share drivers with the camera routes. Any deterrence that spreads citywide lands on both sides and is subtracted, so this design measures "bus-mounted cameras added to a route", not "camera enforcement against none". Dropping every such route from the comparison gives +0.13% (-0.80% to +1.29%) (post hoc). A plain before-and-after on the camera routes, with no comparison routes, gives -0.11%, against -0.42% on routes that never got cameras; that limits a hidden shared effect only if nothing else slowed the city in those months, which was not tested.
 - **A whole-route average can hide a local effect.** A +1% gain over a whole route can be +5% on a fifth of it. The one test that looks inside routes, stretch by stretch, cannot tell: +0.69% (-1.28% to +3.21%) for high-fine stretches against low-fine ones (post hoc).
 - **One reasonable adjustment turns the answer to "cannot tell".** Fitting a straight line through months -12 to -4 and carrying it forward gives -0.43% (-2.60% to +1.94%). The two other adjustments tried keep "no" (post hoc; see the table below).
 - **Nothing past the first year**, nothing on weekends, ridership, reliability or bus-stop blocking, and nothing on why the MTA's own before-and-after figures differ beyond what `dist/index.html` sets out.
@@ -73,15 +73,17 @@ The 0.0% pools two groups that point in different directions, and neither is a c
 
 All post hoc (run after the frozen result was known) and all on both groups together unless a row says otherwise. Proof level "seen on the data".
 
+Four rows below drop waiting routes. The pool they drop from is the 79 local routes that ever got cameras; 55 of those 79 serve as comparison routes in the first year of fines, and each row says how many of the 55 it drops (`checks/comparison_routes.json`).
+
 | Check | Change | 95% interval | Reading | File |
 |---|---|---|---|---|
-| Waiting routes that share 30% or more of their timepoint stops with a camera route (so run largely on the same streets) dropped (79 waiting routes become 65) | -0.10% | -0.97% to +0.90% | no | `results/robust/summary.json` |
+| Waiting routes that share 30% or more of their timepoint stops with a camera route (so run largely on the same streets) dropped (11 of the 55; 14 of the pool of 79, which becomes 65) | -0.10% | -0.97% to +0.90% | no | `results/robust/summary.json` |
 | Waiting routes must be 3 months or more from their own cameras | -0.07% | -0.91% to +0.93% | no | same |
 | ... 6 months or more | -0.02% | -0.86% to +0.97% | no | same |
 | ... 12 months or more | -0.23% | -1.00% to +0.59% | no | same |
-| Waiting routes on fixed-camera streets dropped (42 routes) | 0.00% | -0.86% to +1.10% | no | `results/corridors/summary.json` |
-| Waiting routes on bus lanes opened or changed since 2018 dropped (42 routes) | -0.01% | -0.90% to +1.06% | no | same |
-| Either of the two dropped (53 routes) | +0.13% | -0.80% to +1.29% | no | same |
+| Waiting routes on fixed-camera streets dropped (24 of the 55; 42 of the pool of 79) | 0.00% | -0.86% to +1.10% | no | `results/corridors/summary.json` |
+| Waiting routes on bus lanes opened or changed since 2018 dropped (29 of the 55; 42 of the pool of 79) | -0.01% | -0.90% to +1.06% | no | same |
+| Either of the two dropped (34 of the 55; 53 of the pool of 79) | +0.13% | -0.80% to +1.29% | no | same |
 | After-period minus before-period level | +0.32% | -0.41% to +1.19% | no | `results/robust/summary.json` |
 | Straight-line trend fitted on months -24 to -4 removed | +0.04% | -1.29% to +1.58% | no | same |
 | Straight-line trend fitted on months -12 to -4 removed | -0.43% | -2.60% to +1.94% | cannot tell | same |
@@ -115,6 +117,7 @@ python -m pytest -q tests/
 | `results/verdict.json` | Every verdict and the numbers behind it |
 | `results/confirm/`, `results/heldout/` | The frozen runs: monthly estimates, per-route cells, summaries |
 | `results/robust/`, `corridors/`, `queens_phase/`, `repeat/`, `stretches/` | Checks added after the freeze |
+| `checks/` | `comparison_routes.py` and its output: which waiting routes the headline compares against (added 2026-12-23, after review; a count, not an estimate) |
 | `dist/index.html` | The full write-up as one self-contained page; open it from disk |
 | `src/nbc/` | The code: `estimator.py`, `study.py`, `run.py`, `verdict.py`, the post-freeze checks, `fetch.py`, `page.py` |
 | `data/` | The committed inputs and `data/README.md`, which describes each file and query |
