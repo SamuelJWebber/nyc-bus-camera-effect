@@ -295,7 +295,7 @@ def pull_metadata(datasets: Iterable[str] = DATASETS, attachments: bool = True) 
             continue
         for a in trimmed.get("attachments") or []:
             dest = raw_dir("attachments") / d / a["filename"]
-            txt = META / f"{d}__{Path(a['filename']).stem}.txt"
+            txt = dest.with_suffix(".txt")  # stays in data/raw: the documents are linked, not committed
             if not dest.exists():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 b = http_get(

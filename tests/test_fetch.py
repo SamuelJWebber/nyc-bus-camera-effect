@@ -279,6 +279,17 @@ def test_trim_metadata_never_saves_samples_of_identifier_columns():
         assert not fetch.is_identifier(public)
 
 
+def test_mta_documents_are_linked_not_committed():
+    assert list(fetch.META.glob("*.txt")) == []
+    table = (fetch.META / "DOCUMENTS.md").read_text(encoding="utf-8")
+    n = 0
+    for p in sorted(fetch.META.glob("*.json")):
+        for a in json.loads(p.read_text(encoding="utf-8"))["attachments"]:
+            assert f"/api/views/{p.stem}/files/{a['assetId']}" in table, a["filename"]
+            n += 1
+    assert n == 12 and len(re.findall(r"`[0-9a-f]{64}`", table)) == 12
+
+
 def test_committed_metadata_holds_no_vehicle_or_fine_identifier():
     seen = []
     for p in sorted(fetch.META.glob("*.json")):

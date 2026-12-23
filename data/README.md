@@ -28,9 +28,8 @@ retried once and succeeded. No HTTP error came from data.ny.gov.
 The full metadata is in `metadata/<id>.json`: column names, types and descriptions, the dataset
 description, custom fields, and created, updated and published dates (epoch and `_utc`). Sample values
 of `vehicle_id` (hashed licence plates) and `violation_id` are left out, and `fetch.py` never saves them
-(since 2026-12-23). The text of
-the MTA's attached Overview and Data Dictionary PDFs is in `metadata/<id>__*.txt`. Those PDFs were
-fetched from `data.ny.gov/api/views/<id>/files/<assetId>`. Rows last updated (`rowsUpdatedAt`): all
+(since 2026-12-23). The MTA's attached Overview and Data Dictionary PDFs are listed with links in
+`metadata/DOCUMENTS.md`; their text was removed from this repository on 2026-12-23. Rows last updated (`rowsUpdatedAt`): all
 2026-12-11 or 12-12, except 58t6-89vi (static, 2025-01-24).
 
 ### ki2b-sg5y: MTA Bus Automated Camera Enforced Routes: Beginning October 2019
@@ -138,7 +137,7 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
 | `violations_route_first_last.csv` | kh8p-hcbm | 210 | 83 route labels (one of them null) x type |
 | `violations_route_daily_start.csv.gz` | kh8p-hcbm | 135,142 | 99 route-program windows on 34 implementation dates |
 | `route_segments.csv.gz` | 58t6-89vi, kufs-yh3x | 8,291 | 2023-10 (4,173 segments, 345 routes); 2025-10 (4,118, 355 routes) |
-| `metadata/` | all six | 6 json + 12 txt | metadata as of the pull |
+| `metadata/` | all six | 6 json + `DOCUMENTS.md` | metadata as of the pull; links to the MTA's 12 PDFs |
 | `manifest.json` | — | — | machine-readable query, time and row count for each file |
 
 ### treatment.csv
