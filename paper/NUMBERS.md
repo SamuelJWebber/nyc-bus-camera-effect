@@ -76,8 +76,8 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | -12 to -4 | "Flat" means that the interval for months -12 to -4 includes zero. (and 3 more) | `config.pre_window` | [-12, -4] | set by rule |  |
 | 95% interval; middle 95% | The 95% interval runs from -0.9% to +1.0%. (and 4 more) | `runs.AB_primary` | percentile interval | set by rule | the 95% level: `SPEC.md` section 8 |
 | +1.7%; +0.5% to +2.9% | A standard regression with route and month effects gives +1.7% (+0.5% to +2.9%) on the main routes. | `runs.AB_naive_twfe_static.coef`, `.lo`, `.hi` | 0.01674, 0.00456, 0.02892 | seen on the data | 100 * (exp(x) - 1), one decimal; labelled biased |
-| -0.17% to +0.19% | They run from -0.17% to +0.19%, all "no" | `runs.AB_R1_never_too`, `AB_R4_covid_dropped`, `AB_R5_balanced_m12_p11`, `AB_R6_no_coopened_lanes`, `AB_R7_no_borough`, `AB_R8_date_at_camera_start`, `AB_R12_v0_mileage_splits`: `summaries_pct.post` | the seven rows of Table 2 | seen on the data | the text of each row is checked by `checks/paper_numbers.py` |
-| -0.11%, -0.94% to +0.81%; +0.03%, -0.88% to +1.15% | table rows: Peak hours; Off-peak hours | `runs.AB_peak`, `runs.AB_offpeak`: `summaries_pct.post` | -0.11, -0.94, 0.81; 0.03, -0.88, 1.15 | seen on the data |  |
+| -0.17% to +0.19% | They run from -0.17% to +0.19%, all "no" | `runs.AB_R1_never_too`, `AB_R4_covid_dropped`, `AB_R5_balanced_m12_p11`, `AB_R6_no_coopened_lanes`, `AB_R7_no_borough`, `AB_R8_date_at_camera_start`, `AB_R12_v0_mileage_splits`: `summaries_pct.post` | lowest -0.17 (R5), highest 0.19 (R7); R4 -0.02 and R12 -0.14 are also in section 4.5 | seen on the data | `REGISTERED.md` has all seven |
+| -0.11%, -0.94% to +0.81%; +0.03%, -0.88% to +1.15% | Peak hours alone give; off-peak hours | `runs.AB_peak`, `runs.AB_offpeak`: `summaries_pct.post` | -0.11, -0.94, 0.81; 0.03, -0.88, 1.15 | seen on the data |  |
 
 ## `results/design/summary.json`
 
@@ -219,7 +219,7 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 |---|---|---|---|---|---|
 | 5% | The MTA, as reported by Streetsblog (2025), compared speeds before and after on its camera routes and gave a gain of 5%. (and 1 more) | New York table, row 1 | "+5% citywide on camera routes" | unverified | another author's figure; page opened |
 | 2022; 2023 | NYC DOT (2025) counted bus-lane camera tickets for 2022 and 2023. | New York table, row 3 | "(covers 2022-23)" | unverified | another author's figure; PDF opened |
-| 5% | The NYC Comptroller (2025) reviewed the bus system and repeated the MTA's 5%. | New York table, row 4 | "Review; repeats MTA's 5%" | unverified | another author's figure; PDF opened |
+| 5% | The NYC Comptroller (2025) repeated the 5%. | New York table, row 4 | "Review; repeats MTA's 5%" | unverified | another author's figure; PDF opened |
 | 15 camera routes; three | Hook and Weinstock (2025) compared morning-peak speeds on 15 camera routes in three separate months and found no gain. | New York table, row 5 | "Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes" | unverified | another author's figure; PDF opened |
 | 2024 | They had no comparison routes, and they dated some routes to 2024 that had carried cameras for years. [4] | New York table, row 5 | "it treats the June 2024 ACE start as the camera start on routes that had ABLE since 2019-23" | unverified | another author's figure; PDF opened |
 | 43; six; 4-5% | Dataneers (2025), a student team, set 43 camera routes against six others and saw a gain of around 4-5%. | "Closest New York work", item 1 | "43 ACE routes against 6 non-ACE comparison routes" | unverified | another author's figure; "around a 4-5% gain" is in the same item; page opened |
@@ -235,4 +235,4 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | 1e-9 | In every other table each number must match to within 1e-9. | `TOL` | 1e-9 | set by rule | absolute up to size 1, relative above |
-| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 61 values or rows from the recomputed files in the paper's text |
+| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 55 values or rows from the recomputed files in the paper's text |

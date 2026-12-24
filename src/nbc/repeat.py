@@ -6,7 +6,7 @@ Three steps, each runnable on its own from the repository root:
     PYTHONPATH=src python3 -m nbc.repeat compact    # -> cache/violations/compact.parquet
     PYTHONPATH=src python3 -m nbc.repeat compute    # -> results/repeat/
 
-Pull rules (RULES.md and the manager's brief): only data.ny.gov dataset kh8p-hcbm, CSV endpoint, User-Agent
+Pull rules: only data.ny.gov dataset kh8p-hcbm, CSV endpoint, User-Agent
 exactly "nyc-bus-cameras research", no token, no sign-in, about 1 s between requests, one month at a time with
 $select of five columns, paged with $limit/$offset and $order=:id. On the first HTTP 429 or 403 every request
 stops, cache/STOP-DATA-NY-GOV is written with the time and the error, and PullStopped is raised; nothing

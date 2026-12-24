@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SamuelJWebber/nyc-bus-cameras/actions/workflows/tests.yml)
 
-**[Read the paper](paper/paper.md)** · [reproduce it](#reproduce-it) · [the page](#the-page) · [where every number comes from](docs/README-NUMBERS.md)
+**[Read the paper](paper/paper.md)** ([PDF](paper/paper.pdf)) · [reproduce it](#reproduce-it) · [the page](#the-page) · [where every number comes from](docs/README-NUMBERS.md)
 
 **The question.** New York fits buses with cameras that fine vehicles blocking a bus lane or a bus stop, or double parked. When a route got these cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?
 
@@ -110,9 +110,9 @@ Camera dates given to routes that never got cameras, 500 times: 95% of those mad
 
 ## The page
 
-![Screenshot of the top of dist/index.html in its dark theme. Headline: "Did bus cameras speed up New York buses, against routes still waiting for cameras?" Answer under it: "No. In the first year of fines, camera routes' weekday speed moved 0.0% relative to same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%), inside the ±2% band fixed in advance for 'no'." Then a paragraph on the held-out routes of 2025-26 with its cautions, a line saying which 24 routes are compared, and the top of the month-by-month chart with its 95% interval and the ±2% zone.](docs/img/page.png)
+![Screenshot of the top of dist/index.html in its dark theme. Headline: "Did bus cameras speed up New York buses, against routes still waiting for cameras?" Under it the answer, "No", with 0.0% (95% interval -0.9% to +1.0%); one paragraph on how far to trust it; the three results listed at the top of this README (-0.87%, +1.08%, +1.04%, with intervals); links to the full list and the paper; and the month-by-month chart, whose line stays close to zero inside a band marked "no effect zone (±2%), fixed in advance".](docs/img/page.png)
 
-*The first screen of `dist/index.html` at 1280 by 900 pixels, taken on 2026-12-22. To open the page from a clone, open `dist/index.html` in a browser straight from disk: it is one file, needs no server and loads nothing from the network (its only outside addresses are six links to the data.ny.gov datasets). The page rounds to one decimal place, so the README's -0.14% and -1.40% appear there as -0.1% and -1.4%; the average over months 0 to 6 is given to two places in both.*
+*The first screen of `dist/index.html` at 1280 by 900 pixels, taken on 2026-12-23. To open the page from a clone, open `dist/index.html` in a browser straight from disk: it is one file, needs no server and loads nothing from the network (its only outside addresses are six links to the data.ny.gov datasets).*
 
 ## Data sources and terms
 
@@ -160,5 +160,3 @@ python -m pytest -q tests/
 | `REGISTERED.md` | Every comparison, group, window and check fixed in advance, with its number |
 | `docs/ERRATA.md` | Where the frozen `SPEC.md` or an old report says something the files do not bear out |
 | `docs/` (rest) | Outside date sources, live spot checks, prior art, two earlier reports by AI sessions asked to break the result ("breaker") |
-| `PUBLIC-READINESS.md` | What would have to change before this repository could be public |
-| `HANDOFF.md`, `RUN-2026-12-23.md`, `RUN-2026-12-22.md`, `RUN-2026-12-15.md` | Working notes: current state and the three runs that built this |

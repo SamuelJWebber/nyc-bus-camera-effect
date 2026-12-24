@@ -18,9 +18,20 @@ def test_nobody_says_the_interval_rules_out_one_percent_itself():
     hi = json.loads((ROOT / "results/verdict.json").read_text(encoding="utf-8"))["verdict_set_A_plus_B"][
         "post_e0_11_pct"]["hi"]
     assert hi > 1.0  # so +1% itself is inside the interval
-    for rel in ("README.md", "HANDOFF.md", "dist/index.html", "src/nbc/page.py"):
+    for rel in ("README.md", "paper/paper.md", "dist/index.html", "src/nbc/page.py"):
         assert not re.search(r"\+1(\.0)?% or more", _read(rel)), rel
     assert "rules out a gain of more than about +1%" in _read("README.md")
+
+
+def test_nothing_a_public_reader_gets_names_a_working_note():
+    """SPEC.md is frozen and names one; docs/ERRATA.md says so. Working notes themselves are not in the public copy."""
+    notes = re.compile(r"\b(BRIEF|RULES|HANDOFF|PUBLIC-READINESS)\.md\b|\bRUN-20\d\d|dist/screens")
+    files = [ROOT / "README.md", ROOT / "REGISTERED.md", ROOT / "reproduce.py", ROOT / "dist/index.html"]
+    files += [f for d in ("docs", "paper", "src", "checks", "tools", "data") for f in (ROOT / d).rglob("*")
+              if f.suffix in (".md", ".py", ".json")]
+    assert len(files) > 25
+    for f in files:
+        assert not notes.search(f.read_text(encoding="utf-8")), f.relative_to(ROOT)
 
 
 def test_readme_and_page_state_the_evidence_for_spec_before_result():

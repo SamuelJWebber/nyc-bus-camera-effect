@@ -580,7 +580,7 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None) -> st
             f'<p class="who">Three results fixed in advance that this number does not show:</p>'
             f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
             f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
-            f'<a href="../paper/paper.md">The paper</a></p>')
+            f'<a href="../paper/paper.md">The paper</a> (<a href="../paper/paper.pdf">PDF</a>)</p>')
 
 
 def rule_verdicts(verdict: dict) -> dict[str, str]:
@@ -1057,7 +1057,7 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
                   f"cameras for years, so it is labelled biased and not used.")
     return (
         '<section id="mta" aria-labelledby="h-mta"><h2 id="h-mta">Why the MTA’s number differs</h2>'
-        '<p>The MTA’s +5% (quoted in the note that started this project, <code>BRIEF.md</code>, and in press reports of an MTA board presentation; this project '
+        '<p>The MTA’s +5% (quoted in press reports of an MTA board presentation; this project '
         'did not see the MTA’s own calculation) is a before/after on camera routes alone. A before/after counts '
         'everything that moved bus speeds in those months — season, traffic, the recovery from the pandemic, new '
         f'bus lanes — as the cameras’ doing. On the first ten camera routes (2019–22) a before/after gives '

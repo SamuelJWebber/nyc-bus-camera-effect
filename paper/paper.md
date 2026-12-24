@@ -24,9 +24,8 @@
 
 A search on 15 December 2026, logged in `docs/PRIOR-ART.md`, found no study of New York's bus cameras that compares camera routes with routes still waiting for them and allows for their different start dates. It found none that runs either of the two false-alarm tests used here. That is not proof that none exists: some sites refused to open. Figures below are the authors' own and were not checked.
 
-- **The MTA, as reported by Streetsblog (2025)**, compared speeds before and after on its camera routes and gave a gain of 5%. It used no comparison routes. [1]
+- **The MTA, as reported by Streetsblog (2025)**, compared speeds before and after on its camera routes and gave a gain of 5%. It used no comparison routes. [1] The NYC Comptroller (2025) repeated the 5%. [3]
 - **NYC DOT (2025)** counted bus-lane camera tickets for 2022 and 2023. It did not estimate what cameras did to speed, and said their share of the gains from wider bus projects is hard to separate out. [2]
-- **The NYC Comptroller (2025)** reviewed the bus system and repeated the MTA's 5%. It had no comparison routes. [3]
 - **Hook and Weinstock (2025)** compared morning-peak speeds on 15 camera routes in three separate months and found no gain. They had no comparison routes, and they dated some routes to 2024 that had carried cameras for years. [4]
 - **Dataneers (2025)**, a student team, set 43 camera routes against six others and saw a gain of around 4-5%. It ran no statistical test, and two of the six are camera routes themselves, one from May 2025 and one from October 2026. [5]
 - **TJ-Team (2025)**, another student team, set one camera route, the M101, against two parallel routes and found +1.8%. It has one camera route and no month-by-month comparison. [6]
@@ -62,9 +61,7 @@ The main result covers 24 routes in two groups.
 
 ### 4.2 Which routes they are compared with
 
-A comparison route must pass three tests. It is in the same borough. It is not an express route. And its own cameras, warning period included, start after the month being compared. So every comparison route is one that will get cameras but does not have them yet. A camera route needs at least 3 of them in a month, or that month is left empty. In the first year each comparison uses 5 to 16 routes, with a median of 13.
-
-One camera route, S46 on Staten Island, has no estimate. Its borough has too few waiting routes, and its last month before cameras falls inside a fare-free trial that no comparison may cross. That leaves 23 routes.
+A comparison route must pass three tests. It is in the same borough. It is not an express route. And its own cameras, warning period included, start after the month being compared. A camera route needs at least 3 of them in a month, or that month is left empty. In the first year each comparison uses 5 to 16 routes, with a median of 13. One camera route, S46 on Staten Island, has no estimate. Its borough has too few waiting routes, and its last month before cameras falls inside a fare-free trial that no comparison may cross. That leaves 23 routes.
 
 ### 4.3 How the estimate is made
 
@@ -84,8 +81,6 @@ Because every month counts equally, a route with more months counts for more. Of
 
 ### 4.4 The rule
 
-The rule was set before the result.
-
 - **Yes:** a gain of at least +2%, an interval that excludes zero, a flat before-period, and two false-alarm tests that pass.
 - **No:** the whole interval lies between -2% and +2%.
 - **Cannot tell:** anything else.
@@ -96,7 +91,7 @@ The rule was set before the result.
 
 The question, the groups, the comparison rule, the estimator, the headline window and the thresholds were frozen in `SPEC.md`, sections 1 to 16. The open choices, such as the minimum of 3 comparison routes, were settled on the first ten camera routes. Those ten are not in the result.
 
-**Two choices were made after seeing what they did to those ten.** Months of the COVID period stay in: the ten read -1.80% with them and +0.63% (-0.06% to +1.38%) without. The first draft's rule for cutting a route's series was replaced, because it cut 151 of 364 routes. Table 2 shows the main result both ways.
+**Two choices were made after seeing what they did to those ten.** Months of the COVID period stay in: the ten read -1.80% with them and +0.63% (-0.06% to +1.38%) without. The first draft's rule for cutting a route's series was replaced, because it cut 151 of 364 routes. The main result reads "no" either way: -0.02% without the COVID months, -0.14% with the old rule.
 
 **The evidence is the order of the commits.** The design was frozen in commit `c3b8e5c` at 16:12:01 UTC on 15 December 2026. The first confirmation results appear in commit `c15366e` at 16:12:48 UTC, 47 seconds later. The order and times of the commits are the only evidence of that order in the repository. They do not show when the runs were started. In the public copy of this repository the history was rewritten to remove working notes and sample identifiers; commit order and commit times are unchanged, and commit ids differ from the private original.
 
@@ -112,7 +107,7 @@ The analysis and code were produced by the author working with AI coding assista
 
 ![Line chart of the monthly estimate, from 24 months before the first fine to 20 after. The line stays within about 1.2 points of zero in every month. The shaded 95% interval includes zero in every month from the first fine on.](../docs/img/event-study.png)
 
-*Figure 1. Weekday bus speed on camera routes against same-borough routes still waiting for cameras, by month since the first fine. Zero means the two moved together. The band is the 95% interval; the dashed lines mark +2% and -2%. The chart rests on 23 routes at month 0, 13 at month 11 and 3 at month 20. Drawn from `results/confirm/att_AB_primary.csv` and `results/verdict.json`.*
+*Figure 1. Weekday bus speed on camera routes against same-borough routes still waiting for cameras, by month since the first fine. Zero means the two moved together. The band is the 95% interval; the dashed lines mark +2% and -2%. The chart rests on 23 routes at month 0, 13 at month 11 and 3 at month 20.*
 
 *Table 1. Change in weekday speed against waiting routes, average of the first year of fines. From `results/verdict.json`; seen on the data.*
 
@@ -125,7 +120,7 @@ The analysis and code were produced by the author working with AI coding assista
 
 ### 5.2 The tests fixed in advance pass
 
-*Table 2. Checks and other versions fixed in advance, both groups together. From `results/verdict.json` and `results/confirm/summary.json`; seen on the data.*
+*Table 2. Checks fixed in advance, both groups together. From `results/verdict.json`; seen on the data.*
 
 | Check | Change | 95% interval | Result |
 |---|---|---|---|
@@ -133,19 +128,10 @@ The analysis and code were produced by the author working with AI coding assista
 | Every date moved 12 months early | +0.18% | -0.59% to +0.93% | passes |
 | Speeds from 1 to 5 a.m., 15 routes | +0.94% | -0.48% to +2.44% | passes |
 | Daytime speeds, same file and routes | +0.78% | -0.63% to +2.15% | shown beside the night row |
-| Peak hours | -0.11% | -0.94% to +0.81% | no |
-| Off-peak hours | +0.03% | -0.88% to +1.15% | no |
-| Never-camera routes also used for comparison | -0.06% | -0.85% to +0.77% | no |
-| COVID period (March 2020 to June 2021) left out | -0.02% | -0.88% to +1.02% | no |
-| Only routes with every month from -12 to 11 | -0.17% | -1.35% to +1.32% | no |
-| Routes with a new bus lane near the same time left out | +0.01% | -0.97% to +1.18% | no |
-| Comparison routes from any borough | +0.19% | -0.61% to +1.11% | no |
-| Month 0 is the camera start, not the first fine | +0.12% | -0.67% to +1.04% | no |
-| The first draft's rule for cutting series | -0.14% | -1.03% to +0.87% | no |
 
 For the two false-alarm tests, passing means that the interval includes zero. The night test is weak: its interval is wide, and it covers only 15 routes, because the hourly data start in January 2023.
 
-The last seven rows of Table 2 are the other ways of making the comparison that `SPEC.md` named in advance. They run from -0.17% to +0.19%, all "no". `REGISTERED.md` has the same rows for each group. It also names one comparison that was planned and not run, inside the congestion zone only.
+Peak hours alone give -0.11% (-0.94% to +0.81%) and off-peak hours +0.03% (-0.88% to +1.15%). Seven other ways of making the comparison were named in advance: with never-camera routes added, without the COVID period, only routes with a full first year, without routes that got a new bus lane near the same time, with any borough, from the camera start instead of the first fine, and with the first draft's cutting rule. They run from -0.17% to +0.19%, all "no". `REGISTERED.md` gives each one, also by group. It names one planned comparison that was not run, inside the congestion zone only.
 
 ### 5.3 The two groups differ, and neither settles the question alone
 
@@ -167,7 +153,7 @@ This is not an independent repeat. Before they got cameras, these routes were pa
 
 This marks where a route runs. It does not show that a street was enforced in the month compared: the city's list has no start date for each street's cameras, and some began during the study. Routes were matched to streets by computer. In a hand check by the matching's own author, 2 of 85 matches that set a flag were wrong and 5 were unsure.
 
-Dropping those routes from the comparison barely moves the estimate:
+Dropping those routes from the comparison barely moves the estimate (Table 3).
 
 *Table 3. The main result with other comparison routes. All added later; seen on the data. From `results/corridors/summary.json` and, for the last two rows, `results/robust/summary.json`.*
 
@@ -208,9 +194,7 @@ So the design would usually have caught +2.5% and would often have missed the +2
 
 With no effect added, 95% of these made-up results fall between -0.81% and +0.82%. The real -0.02% is ordinary among them.
 
-## 6. What this does not show
-
-Worst first.
+## 6. What this does not show, worst first
 
 - **It does not compare enforcement with no enforcement. This is the strongest objection, and it is not settled.** Many comparison routes run on streets with some enforcement already, and they share drivers with the camera routes. Any deterrence that spread across the city would land on both sides and be subtracted. Table 3 does not answer this: a driver who grows careful everywhere is careful on the remaining routes too. Speeds did not rise on routes that never got cameras (-0.42%). That limits a hidden shared gain only if nothing else slowed the city in those months, which was not tested. A separate AI review session (section 4.6) left this objection standing.
 - **It does not show that cameras do nothing.** A gain of up to about one percent fits the data. When that session planted a true +1% in the camera routes' speeds, the rule read "cannot tell". So the "no" is about one point from "cannot tell".
@@ -227,13 +211,11 @@ python -m pip install -e ".[dev]"
 python reproduce.py
 ```
 
-The second command recomputes the results in a temporary copy of the repository and compares them with the committed files. It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page, and it runs the tests. It prints one line per step, PASS or FAIL, with the time taken. It uses only files in the repository and makes no network request.
-
-The verdict file must come back byte for byte. In every other table each number must match to within 1e-9. The command also checks that the results quoted in this paper are the ones in the files.
+The second command recomputes the results in a temporary copy of the repository and compares them with the committed files. It makes no network request. The verdict file must come back byte for byte; in every other table each number must match to within 1e-9. It also checks that the results quoted in this paper are the ones in the files, and it runs the tests.
 
 Two AI review sessions checked the main result in their own way. One reran it and reports the same match (`docs/REDTEAM-2026-12-15.md`, verdict 3). Another rebuilt the estimate from the text of the specification, without this project's code, and matched all 835 route-by-month values (`docs/BREAKER-ROUND1.md`). Their scripts are not in the repository.
 
-**What the command does not recompute.** The test inside routes needs stretch speeds and violation counts that are not committed. The data tables themselves come from the agencies' sites, which revise them.
+**Not recomputed:** the test inside routes, which needs stretch speeds and violation counts that are not committed, and the data tables themselves, which come from the agencies' sites and are revised there.
 
 **Reuse.** The code is under the MIT licence, and the text and figures are under CC BY 4.0. Neither covers the agencies' data (section 3).
 
@@ -241,13 +223,13 @@ Two AI review sessions checked the main result in their own way. One reran it an
 
 Links are as given in `docs/PRIOR-ART.md`, which records references 1 to 7 as opened on 15 December 2026. Reference 8 is cited for the method and was not opened for this paper.
 
-1. Streetsblog NYC, "Freeze Frame: Bus-mounted cameras are speeding up buses in and out of bus lanes", 25 March 2025. https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes
-2. NYC DOT, "New York City Bus Lane Camera Enforcement - 2024 Report", 2025. https://www.nyc.gov/html/dot/downloads/pdf/bus-lane-camera-report.pdf
-3. NYC Comptroller, "Behind Schedule: How New York City's Bus System is Leaving Riders Behind", April 2025. https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf
-4. Walter Hook and Annie Weinstock, People-Oriented Cities, "How Much Faster Are We Moving?", spring 2025. https://img1.wsimg.com/blobby/go/87d8897e-0526-4b64-8769-54eb32823548/How-Much-Faster-Are-We-Moving%20-%20Final.pdf
-5. Dataneers, Macaulay Honors College and MTA Datathon, "ACE", fall 2025. https://mhc-datathon.github.io/Dataneers/ACE
-6. TJ-Team, "Hunter on Time", Macaulay Honors College and MTA Datathon, September 2025 (README read). https://github.com/MHC-Datathon/TJ-Team
-7. González and Silva, "JUE insight: Efficiency of bus priority infrastructure", Journal of Urban Economics 146 (2025), 103751. https://economia.uc.cl/wp-content/uploads/2026/08/1-s2.0-S0094119025000166-main.pdf
-8. Callaway, B. and Sant'Anna, P. H. C. (2021), "Difference-in-Differences with multiple time periods", Journal of Econometrics 225(2), 200-230. https://doi.org/10.1016/j.jeconom.2020.12.001
+1. Streetsblog NYC, "[Freeze Frame: Bus-mounted cameras are speeding up buses in and out of bus lanes](https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes)", 25 March 2025.
+2. NYC DOT, "[New York City Bus Lane Camera Enforcement - 2024 Report](https://www.nyc.gov/html/dot/downloads/pdf/bus-lane-camera-report.pdf)", 2025.
+3. NYC Comptroller, "[Behind Schedule: How New York City's Bus System is Leaving Riders Behind](https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf)", April 2025.
+4. Walter Hook and Annie Weinstock, People-Oriented Cities, "[How Much Faster Are We Moving?](https://img1.wsimg.com/blobby/go/87d8897e-0526-4b64-8769-54eb32823548/How-Much-Faster-Are-We-Moving%20-%20Final.pdf)", spring 2025.
+5. Dataneers, Macaulay Honors College and MTA Datathon, "[ACE](https://mhc-datathon.github.io/Dataneers/ACE)", fall 2025.
+6. TJ-Team, "[Hunter on Time](https://github.com/MHC-Datathon/TJ-Team)", Macaulay Honors College and MTA Datathon, September 2025 (README read).
+7. González and Silva, "[JUE insight: Efficiency of bus priority infrastructure](https://economia.uc.cl/wp-content/uploads/2026/08/1-s2.0-S0094119025000166-main.pdf)", Journal of Urban Economics 146 (2025), 103751.
+8. Callaway, B. and Sant'Anna, P. H. C. (2021), "[Difference-in-Differences with multiple time periods](https://doi.org/10.1016/j.jeconom.2020.12.001)", Journal of Econometrics 225(2), 200-230.
 
 **Data credit.** Metropolitan Transportation Authority, via data.ny.gov (`ki2b-sg5y`, `cudb-vcni`, `r6db-kkzj`, `58t6-89vi`, `kufs-yh3x`, `kh8p-hcbm`), pulled 15 December 2026; NYC Department of Transportation, Bus Lanes - Local Streets, via NYC Open Data (`ycrg-ses3`). The tables are reworked by the author; the agencies do not endorse them.

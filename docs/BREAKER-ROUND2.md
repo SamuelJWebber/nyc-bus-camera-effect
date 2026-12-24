@@ -4,7 +4,7 @@
 > reviewer; no person other than the author has reviewed this study. Note added 2026-12-23; the text below is unchanged.
 
 The breaker built none of this. Scope: the chart page (`dist/index.html`, `src/nbc/page.py`), within-route stretches,
-repeat offenders, and the claims in `RUN-2026-12-15.md` and SPEC "Changes after freeze". Round 1 is not repeated.
+repeat offenders, and the claims in that day's working note and SPEC "Changes after freeze". Round 1 is not repeated.
 
 **Bottom line.** Nothing here touches the speed headline (0.0% [-0.9%, +1.0%], "no"). Every number on the page matches
 its results file; the page rebuilds byte-identical (bar the timestamp), makes no requests and logs no errors. What is

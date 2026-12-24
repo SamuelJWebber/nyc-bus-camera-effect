@@ -70,10 +70,12 @@ def expected() -> list[tuple[str, list[str]]]:
         interval(f"{S}: {key}", d["est_pct"], d["lo_pct"], d["hi_pct"])
     r = registered.runs()
     ways = registered.other_ways(r)
-    ways |= {f"{h} hours": r[f"AB_{h}"]["summaries_pct"]["post"] for h in ("peak", "offpeak")}
-    for key, d in ways.items():
-        interval(f"results/confirm/summary.json: {key}", d["est"], d["lo"], d["hi"])
-    low, high = (f(ways[key]["est"] for key, *_ in registered.OTHER_WAYS) for f in (min, max))
+    for h in ("peak", "offpeak"):
+        d = r[f"AB_{h}"]["summaries_pct"]["post"]
+        interval(f"results/confirm/summary.json: {h} hours", d["est"], d["lo"], d["hi"])
+    out.append(("results/confirm/summary.json: R4 and R12", [
+        f"{pct(ways['R4']['est'])} without the COVID months, {pct(ways['R12']['est'])} with the old rule"]))
+    low, high = (f(d["est"] for d in ways.values()) for f in (min, max))
     out.append(("results/confirm/summary.json: section 12", [f"run from {pct(low)} to {pct(high)}, all \"no\""]))
     d = get("results/design/summary.json", "runs", "design_R4_covid_dropped", "summaries_pct", "post")
     interval("results/design/summary.json: design_R4_covid_dropped", d["est"], d["lo"], d["hi"])
