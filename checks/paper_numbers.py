@@ -17,6 +17,9 @@ from functools import reduce
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "checks"))
+import registered  # noqa: E402  the runs named in SPEC.md section 12
+
 V, R, C, S = ("results/verdict.json", "results/robust/summary.json", "results/corridors/summary.json",
               "results/stretches/summary.json")
 AB, A, B, H = "verdict_set_A_plus_B", "set_A_ABLE_2022_23", "set_B_ACE_2024_new_routes", "held_out_ACE_2025_26"
@@ -62,8 +65,18 @@ def expected() -> list[tuple[str, list[str]]]:
     for rel, *path in INTERVALS:
         d = get(rel, *path)
         interval(f"{rel}: {'.'.join(path)}", d["est"], d["lo"], d["hi"])
-    d = get(S, "primary_warning_selection", "headline_D_mile_weighted")
-    interval(f"{S}: primary_warning_selection", d["est_pct"], d["lo_pct"], d["hi_pct"])
+    for key in ("primary", "primary_warning_selection"):
+        d = get(S, key, "headline_D_mile_weighted")
+        interval(f"{S}: {key}", d["est_pct"], d["lo_pct"], d["hi_pct"])
+    r = registered.runs()
+    ways = registered.other_ways(r)
+    ways |= {f"{h} hours": r[f"AB_{h}"]["summaries_pct"]["post"] for h in ("peak", "offpeak")}
+    for key, d in ways.items():
+        interval(f"results/confirm/summary.json: {key}", d["est"], d["lo"], d["hi"])
+    low, high = (f(ways[key]["est"] for key, *_ in registered.OTHER_WAYS) for f in (min, max))
+    out.append(("results/confirm/summary.json: section 12", [f"run from {pct(low)} to {pct(high)}, all \"no\""]))
+    d = get("results/design/summary.json", "runs", "design_R4_covid_dropped", "summaries_pct", "post")
+    interval("results/design/summary.json: design_R4_covid_dropped", d["est"], d["lo"], d["hi"])
     d = get("results/confirm/summary.json", "runs", "AB_naive_twfe_static")
     interval("results/confirm/summary.json: AB_naive_twfe_static", *(from_log(d[k]) for k in ("coef", "lo", "hi")), 1)
 

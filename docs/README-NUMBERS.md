@@ -9,7 +9,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 **C** = `results/corridors/summary.json`; **S** = `results/stretches/summary.json`;
 **CS** = `results/confirm/summary.json`; **ATT** = `results/confirm/att_AB_primary.csv`;
 **ATTH** = `results/heldout/att_H_primary.csv`; **RT** = `docs/REDTEAM-2026-12-15.md`;
-**B22** = `RUN-2026-12-22.md` (section "Soundness check"). RT was written by an AI session, "the red-team session" in the README. The README calls the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
+RT was written by an AI session, "the red-team session" in the README. The README calls the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
 `sensitivity_after_breaker_round1`.
 
 ## The answer line and the chart
@@ -30,6 +30,15 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | 23 routes at month 0 | ATT | `n_events` at e = 0 | 23 | none |
 | 13 at month 11 | ATT | `n_events` at e = 11 | 13 | none |
 | falling to 3 in the second year | ATT | `n_events` at e = 20 (last row with an estimate) | 3 | none |
+
+**Results fixed in advance.** `REGISTERED.md` is written from the result files by `checks/registered.py` (its `--check`
+compares them). The README's first screen and "Chosen after seeing numbers" quote these:
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| stretches as fixed in advance: +1.04% (-0.82% to +3.48%) | S | `primary.headline_D_mile_weighted` | 1.04, -0.82, 3.48 | 2 places |
+| with the old rule for cutting series: -0.14% | CS | `runs.AB_R12_v0_mileage_splits.summaries_pct.post.est` | -0.14 | none |
+| the ten design routes: -1.80% with COVID months, +0.63% without | `results/design/summary.json` | `runs.design_primary`, `runs.design_R4_covid_dropped`: `summaries_pct.post.est` | -1.8, 0.63 | 9 and 6 routes with estimates |
 
 ## How it was done
 
@@ -65,11 +74,9 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
-| 19 s, 12 s and 3 s | B22 | "Soundness check", rerun line | 18.7 s, 11.6 s, 3.2 s | whole seconds. A measurement on one laptop on 2026-12-22, written down in the state file; no committed result file holds it and the README says so |
-| seen on 2026-12-22, Python 3.12, pandas 3.1.2 | B22 | same | 2026-12-22, Python 3.12.10, pandas 3.1.2 | none |
-| 112 CSV files | `results/confirm/`, `results/heldout/` | `*.csv` in the two folders | 84 and 28 | 84 + 28 = 112 |
-| within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up. From a rerun on one laptop whose output sits in an ignored folder; the README says so. The red-team session's report (RT, verdict 3) gives the same bound |
-| the red-team session's report counts 99 CSV files; the two folders hold 112 (moved here from the answer line in round 2) | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
+| each number within 1e-9 | `reproduce.py` | `TOL` | 1e-9 | absolute up to size 1, relative above |
+| 7.6 million records | `data/manifest.json` | `data/violation_counts_route_month.csv`, `records` | 7597185 | 1 place |
+| the red-team session's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is that session's own count, on commit 8f54d25; 84 + 28 = 112 |
 
 ## The result in full
 
@@ -169,6 +176,5 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | 214 tests pass, none skipped | `RUN-2026-12-23.md` | "Tests" | 214 passed, 0 skipped | rerun: the two commands in the README's Tests section |
 | 69 s, one Windows laptop, Python 3.12, 2026-12-23 | `RUN-2026-12-23.md` | "Tests" | 68.60 s | whole seconds. A measurement, not a committed figure; the README says so |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
-| the workflow's last run: 202 tests, none skipped | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; held-out -0.1%, -0.9% to +0.7%, 19 of 45, 8, 4, 1 route, 40%; -0.4%, -1.4% to +0.5%; 8 routes, -1.4%, -2.2% to -0.7%; 24, 11, 13, 23 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, R and ATTH | headline block of the page | the same values as the rows above for -0.02%, -0.14%, -0.41%, -1.40% and their intervals and route counts | the page rounds to 1 place; no number is in the screenshot that is not already in the README |
 | 1280 by 900 pixels, 2026-12-22; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-22 |

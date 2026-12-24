@@ -76,12 +76,16 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | -12 to -4 | "Flat" means that the interval for months -12 to -4 includes zero. (and 3 more) | `config.pre_window` | [-12, -4] | set by rule |  |
 | 95% interval; middle 95% | The 95% interval runs from -0.9% to +1.0%. (and 4 more) | `runs.AB_primary` | percentile interval | set by rule | the 95% level: `SPEC.md` section 8 |
 | +1.7%; +0.5% to +2.9% | A standard regression with route and month effects gives +1.7% (+0.5% to +2.9%) on the main routes. | `runs.AB_naive_twfe_static.coef`, `.lo`, `.hi` | 0.01674, 0.00456, 0.02892 | seen on the data | 100 * (exp(x) - 1), one decimal; labelled biased |
+| -0.17% to +0.19% | They run from -0.17% to +0.19%, all "no" | `runs.AB_R1_never_too`, `AB_R4_covid_dropped`, `AB_R5_balanced_m12_p11`, `AB_R6_no_coopened_lanes`, `AB_R7_no_borough`, `AB_R8_date_at_camera_start`, `AB_R12_v0_mileage_splits`: `summaries_pct.post` | the seven rows of Table 2 | seen on the data | the text of each row is checked by `checks/paper_numbers.py` |
+| -0.11%, -0.94% to +0.81%; +0.03%, -0.88% to +1.15% | table rows: Peak hours; Off-peak hours | `runs.AB_peak`, `runs.AB_offpeak`: `summaries_pct.post` | -0.11, -0.94, 0.81; 0.03, -0.88, 1.15 | seen on the data |  |
 
 ## `results/design/summary.json`
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | +3.5%; first ten | On the first ten camera routes, which started in 2019 to 2022, it gives +3.5%. | `runs.design_naive_before_after.estimate`, `.n_events` | 0.034016, 10 | seen on the data | 100 * (exp(x) - 1), one decimal |
+| +0.63%; -0.06% to +1.38% | the ten read -1.80% with them and +0.63% (-0.06% to +1.38%) without | `runs.design_R4_covid_dropped.summaries_pct.post` | 0.63, -0.06, 1.38 | seen on the data | 6 of the 10 routes left |
+| 151 of 364 | it cut 151 of 364 routes | `SPEC.md`, section 7, "Settled (both rules above)" | "the 25% rule cut 151 of 364 routes" | seen on the data | the author's run, output not committed |
 
 ## `results/robust/summary.json`
 
@@ -136,8 +140,9 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| +0.69%; -1.28% to +3.21% | It cannot tell: +0.69% (-1.28% to +3.21%), on 12 routes, added later. | `primary_warning_selection.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 0.6917, -1.2825, 3.2128 | seen on the data | two decimals; added later (post hoc) |
-| 12 routes | It cannot tell: +0.69% (-1.28% to +3.21%), on 12 routes, added later. | `primary_warning_selection.n_routes` | 12 | seen on the data |  |
+| +1.04%; -0.82% to +3.48% | Inside routes: +1.04% (-0.82% to +3.48%), cannot tell. (and 1 more) | `primary.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 1.04, -0.82, 3.48 | seen on the data | as fixed in advance |
+| +0.69%; -1.28% to +3.21% | A second way of picking the stretches, by warnings, was added after that was seen and gives +0.69% (-1.28% to +3.21%). | `primary_warning_selection.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 0.6917, -1.2825, 3.2128 | seen on the data | two decimals; added later (post hoc) |
+| 12 routes | The one test inside routes, on 12 routes, compares the stretches | `primary.n_routes` | 12 | seen on the data |  |
 
 ## `checks/comparison_routes.json`
 
@@ -230,4 +235,4 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | 1e-9 | In every other table each number must match to within 1e-9. | `TOL` | 1e-9 | set by rule | absolute up to size 1, relative above |
-| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 49 values or rows from the recomputed files in the paper's text |
+| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 61 values or rows from the recomputed files in the paper's text |

@@ -10,14 +10,15 @@
 
 **That rules out a gain of more than about +1%. It does not show that the gain was zero.** The +1% is the top of the interval, and it depends on choices. Other choices of comparison routes put it between +0.6% and +1.3%. Removing a trend from the months before cameras puts it as high as +1.9%.
 
-Four things to know before using the 0.0%:
+**How far to trust it.** It is computed from public records, by a method committed 47 seconds before the first results. It measures bus-mounted cameras added to a route, not enforcement against no enforcement: 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018. That objection is not settled. No person other than the author has reviewed this.
 
-- **It measures bus-mounted cameras added to a route, not enforcement against no enforcement.** In that first year, 55 routes serve as comparison routes. Of those, 34 (62%) run on streets with fixed city cameras, or on bus lanes opened or changed since 2018. If cameras changed driving across the whole city, this method would not see it. That objection is not settled.
-- **It pools two groups that point in different directions.** The routes of 2022-23 come out at -0.87% and those of 2024 at +1.08%. Neither is a clean reading on its own (Table 1 has the intervals).
-- **Routes set aside for a later check show no gain over their first six months or so either.** That check is thin, and it shares data with the main result.
-- **The method was committed before the first results by 47 seconds.** The order and times of the commits are the only evidence of that order in the repository.
+**Three results fixed in advance that the 0.0% does not show:**
 
-The result is seen on the data: it is computed from public records, not from a simulation.
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower".** They were not flat before cameras, so this is not a clean reading.
+- **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
+- **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few; a whole-route average can hide a local gain.
+
+[Everything fixed in advance, with its result](../REGISTERED.md): `REGISTERED.md`.
 
 ## 2. What others have done
 
@@ -73,7 +74,7 @@ One camera route, S46 on Staten Island, has no estimate. Its borough has too few
 4. Average over camera routes, month by month, from 24 months before the first fine to 24 after.
 5. The headline is the plain average of months 0 to 11.
 
-Speeds are compared as logarithms, so changes are proportional, and are turned back into percentages at the end. This is a difference-in-differences event study in the style of Callaway and Sant'Anna (2021). [8]
+Speeds are compared as logarithms, so changes are proportional, and are turned back into percentages at the end. This is a difference-in-differences event study, a simplified version of the one by Callaway and Sant'Anna (2021). [8] It differs in three ways: comparison routes come only from the same borough and only from routes that got cameras later; no route traits are adjusted for; and the interval is for the average, not for all months at once.
 
 Because every month counts equally, a route with more months counts for more. Of the 23 routes, 13 reach month 11. A route leaves the estimate when a second camera programme starts on it, when a redesign or congestion pricing cuts its series, or when fewer than 3 comparison routes are left. Counting every route equally instead gives -0.20% (-1.24% to +0.85%), added later.
 
@@ -94,6 +95,8 @@ The rule was set before the result.
 ### 4.5 What was fixed in advance, and what shows it
 
 The question, the groups, the comparison rule, the estimator, the headline window and the thresholds were frozen in `SPEC.md`, sections 1 to 16. The open choices, such as the minimum of 3 comparison routes, were settled on the first ten camera routes. Those ten are not in the result.
+
+**Two choices were made after seeing what they did to those ten.** Months of the COVID period stay in: the ten read -1.80% with them and +0.63% (-0.06% to +1.38%) without. The first draft's rule for cutting a route's series was replaced, because it cut 151 of 364 routes. Table 2 shows the main result both ways.
 
 **The evidence is the order of the commits.** The design was frozen in commit `c3b8e5c` at 16:12:01 UTC on 15 December 2026. The first confirmation results appear in commit `c15366e` at 16:12:48 UTC, 47 seconds later. The order and times of the commits are the only evidence of that order in the repository. They do not show when the runs were started. In the public copy of this repository the history was rewritten to remove working notes and sample identifiers; commit order and commit times are unchanged, and commit ids differ from the private original.
 
@@ -122,7 +125,7 @@ The analysis and code were produced by the author working with AI coding assista
 
 ### 5.2 The tests fixed in advance pass
 
-*Table 2. Checks on both groups together. From `results/verdict.json`; seen on the data.*
+*Table 2. Checks and other versions fixed in advance, both groups together. From `results/verdict.json` and `results/confirm/summary.json`; seen on the data.*
 
 | Check | Change | 95% interval | Result |
 |---|---|---|---|
@@ -130,8 +133,19 @@ The analysis and code were produced by the author working with AI coding assista
 | Every date moved 12 months early | +0.18% | -0.59% to +0.93% | passes |
 | Speeds from 1 to 5 a.m., 15 routes | +0.94% | -0.48% to +2.44% | passes |
 | Daytime speeds, same file and routes | +0.78% | -0.63% to +2.15% | shown beside the night row |
+| Peak hours | -0.11% | -0.94% to +0.81% | no |
+| Off-peak hours | +0.03% | -0.88% to +1.15% | no |
+| Never-camera routes also used for comparison | -0.06% | -0.85% to +0.77% | no |
+| COVID period (March 2020 to June 2021) left out | -0.02% | -0.88% to +1.02% | no |
+| Only routes with every month from -12 to 11 | -0.17% | -1.35% to +1.32% | no |
+| Routes with a new bus lane near the same time left out | +0.01% | -0.97% to +1.18% | no |
+| Comparison routes from any borough | +0.19% | -0.61% to +1.11% | no |
+| Month 0 is the camera start, not the first fine | +0.12% | -0.67% to +1.04% | no |
+| The first draft's rule for cutting series | -0.14% | -1.03% to +0.87% | no |
 
-Passing means that the interval includes zero. The night test is weak: its interval is wide, and it covers only 15 routes, because the hourly data start in January 2023.
+For the two false-alarm tests, passing means that the interval includes zero. The night test is weak: its interval is wide, and it covers only 15 routes, because the hourly data start in January 2023.
+
+The last seven rows of Table 2 are the other ways of making the comparison that `SPEC.md` named in advance. They run from -0.17% to +0.19%, all "no". `REGISTERED.md` has the same rows for each group. It also names one comparison that was planned and not run, inside the congestion zone only.
 
 ### 5.3 The two groups differ, and neither settles the question alone
 
@@ -201,7 +215,7 @@ Worst first.
 - **It does not compare enforcement with no enforcement. This is the strongest objection, and it is not settled.** Many comparison routes run on streets with some enforcement already, and they share drivers with the camera routes. Any deterrence that spread across the city would land on both sides and be subtracted. Table 3 does not answer this: a driver who grows careful everywhere is careful on the remaining routes too. Speeds did not rise on routes that never got cameras (-0.42%). That limits a hidden shared gain only if nothing else slowed the city in those months, which was not tested. A separate AI review session (section 4.6) left this objection standing.
 - **It does not show that cameras do nothing.** A gain of up to about one percent fits the data. When that session planted a true +1% in the camera routes' speeds, the rule read "cannot tell". So the "no" is about one point from "cannot tell".
 - **One reasonable adjustment turns the answer to "cannot tell".** Carrying forward a straight line fitted to months -12 to -4 gives -0.43% (-2.60% to +1.94%). Two other adjustments keep "no": subtracting the before-period level gives +0.32% (-0.41% to +1.19%), and a line fitted to months -24 to -4 gives +0.04% (-1.29% to +1.58%). All were added later.
-- **A whole-route average can hide a local gain.** A gain of 5% on a fifth of a route is 1% over the whole route. The one test inside routes compares the stretches that drew more warnings with the stretches that drew fewer. It cannot tell: +0.69% (-1.28% to +3.21%), on 12 routes, added later.
+- **A whole-route average can hide a local gain.** A gain of 5% on a fifth of a route is 1% over the whole route. The one test inside routes, on 12 routes, compares the stretches that drew more fines with those that drew fewer. It cannot tell: +1.04% (-0.82% to +3.48%). A second way of picking the stretches, by warnings, was added after that was seen and gives +0.69% (-1.28% to +3.21%).
 - **Cameras and new bus lanes can arrive together.** This design cannot separate them. Five of the main routes had lanes opened or changed in the year of their first fine or the year before. They come out at +0.87% (-0.24% to +2.47%), too few routes to say more (added later).
 - **Some routes show almost no fines.** The B62 and the B26 do for most of their first year. For the B26 this may be a matter of labels, because its shared street is filed under the B25. Without the two the change is +0.04% (-0.88% to +1.16%), added later.
 - **It says little about later years and nothing about other outcomes.** The second year rests on 13 routes, falling to 3. Its average is -0.16% (-1.99% to +1.52%) and it has no verdict. Weekends, ridership, reliability and blocked bus stops were not studied.

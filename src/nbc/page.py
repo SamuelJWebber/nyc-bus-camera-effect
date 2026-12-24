@@ -557,6 +557,32 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     return answer, held, who
 
 
+def first_screen(verdict: dict, stretches: dict | None, used: dict | None) -> str:
+    """Under the answer: one line on trust, then the three results fixed in advance that a reader of the headline alone
+    would miss, the least flattering first. Everything else fixed in advance is in REGISTERED.md."""
+    def num(d):
+        return f"{fmt_pct(d['est'], 2)} ({fmt_ci(d['lo'], d['hi'], 2)})"
+
+    a, b = verdict["set_A_ABLE_2022_23"], verdict["set_B_ACE_2024_new_routes"]
+    flat = "" if a["pre_flat"] else " They were not flat before cameras."
+    fy = (used or {}).get("first_year") or {}
+    enforced = (f" {fmt_int(fy['either'])} of the {fmt_int(fy['routes'])} comparison routes run on streets with fixed "
+                f"city cameras or bus lanes changed since 2018, an objection that is not settled." if fy else "")
+    items = [f"<strong>Routes of 2022{NDASH}23 alone:</strong> {num(a['post_e0_11_pct'])}, ‘{esc(a['verdict'])}’.{flat}",
+             f"<strong>Routes of 2024 alone:</strong> {num(b['post_e0_11_pct'])}, ‘{esc(b['verdict'])}’."]
+    d = get(stretches, "primary", "headline_D_mile_weighted")
+    if d:
+        inside = {k: d[f"{k}_pct"] for k in ("est", "lo", "hi")}
+        reads = ", cannot tell" if inside["lo"] <= 0 <= inside["hi"] else ""
+        items.append(f"<strong>Inside routes,</strong> stretches with many fines against few: {num(inside)}{reads}.")
+    return (f'<p class="who" id="trust"><strong>How far to trust it.</strong> The method was committed 47 seconds before the '
+            f'first results.{enforced} No person other than the author has reviewed this.</p>'
+            f'<p class="who">Three results fixed in advance that this number does not show:</p>'
+            f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
+            f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
+            f'<a href="../paper/paper.md">The paper</a></p>')
+
+
 def rule_verdicts(verdict: dict) -> dict[str, str]:
     """The brief's rule (SPEC section 9) recomputed from each set's numbers in verdict.json."""
     out = {}
@@ -2027,9 +2053,7 @@ def build_html() -> tuple[str, list[str]]:
 </div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>
 <p class="answer" id="answer">{answer}</p>
-<p class="held" id="held-out">{held}</p>
-<p class="who">{who}</p>
-<p class="who"><a href="../paper/paper.md">The paper</a> has the method, the checks and the limits in full. Made with AI coding assistants; no person other than the author has reviewed it.</p>
+{first_screen(verdict, stretches, load_json(PATHS["comparison_routes"]))}
 </header>
 
 <figure aria-labelledby="fig-title">
@@ -2055,6 +2079,8 @@ alike. Hover, tap, or focus the chart and use the arrow keys to read each month.
 <p class="caption">{esc(ref_txt)}{esc(ends)}{esc(h_txt)}</p>
 {table_view(ab, h, ref)}
 </figure>
+<p class="held" id="held-out">{held}</p>
+<p class="who">{who}</p>
 
 {sureness_section(verdict, robust)}
 {checks_section(verdict, confirm, robust)}

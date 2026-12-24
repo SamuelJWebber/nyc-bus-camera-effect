@@ -1,6 +1,7 @@
 """Wording fixed on 2026-12-23 after an AI review session: what the interval rules out, and how spec came before result."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -40,11 +41,34 @@ def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
         assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
 
 
-def test_the_numbers_in_the_paper_are_the_ones_in_the_files():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("paper_numbers", ROOT / "checks" / "paper_numbers.py")
+def _check(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "checks" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def test_first_screens_show_the_three_results_and_link_the_full_list():
+    reg = _check("registered")
+    assert reg.OUT.read_text(encoding="utf-8") == reg.build()
+    assert all(-2 < d["lo"] and d["hi"] < 2 for d in reg.other_ways(reg.runs()).values())  # each reads "no"
+    v = reg.load("results/verdict.json")
+    st = reg.load("results/stretches/summary.json")["primary"]["headline_D_mile_weighted"]
+    want = [reg.ci(v["set_A_ABLE_2022_23"]["post_e0_11_pct"]), reg.ci(v["set_B_ACE_2024_new_routes"]["post_e0_11_pct"]),
+            reg.ci({k: st[f"{k}_pct"] for k in ("est", "lo", "hi")})]
+    tops = {"README": _read("README.md").split("![Line chart")[0],
+            "page": _read("dist/index.html").replace("\u2212", "-").split("month by month")[0],
+            "paper": _read("paper/paper.md").split("## 2.")[0]}
+    for where, text in tops.items():
+        at = [text.index(x) for x in want]
+        assert at == sorted(at), where  # the least flattering first
+        for part in ("no, slower", "cannot tell", "not flat before cameras", "Everything fixed in advance, with its result",
+                     "47 seconds before the first results", "o person other than the author has reviewed"):
+            assert part in text, (where, part)
+
+
+def test_the_numbers_in_the_paper_are_the_ones_in_the_files():
+    mod = _check("paper_numbers")
     text = (ROOT / "paper" / "paper.md").read_text(encoding="utf-8")
     assert len(mod.expected()) > 40 and mod.missing(text) == []
     assert len(mod.missing(text.replace("+0.13% | -0.80% to +1.29%", "+0.14% | -0.80% to +1.29%"))) == 1
