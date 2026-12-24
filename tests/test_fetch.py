@@ -1,5 +1,7 @@
 """Fixture tests for nbc.fetch parsing / dedup / collapsing helpers. No network."""
 
+import json
+import re
 from pathlib import Path
 
 import pytest
@@ -258,6 +260,46 @@ def test_trim_metadata_keeps_columns_and_dates():
     assert t["columns"][0]["top"] == ["1", "2"]
     assert t["rowsUpdatedAt_utc"].endswith("Z")
     assert t["attachments"][0]["filename"] == "a.pdf"
+
+
+def test_trim_metadata_never_saves_samples_of_identifier_columns():
+    def col(field, name):
+        return {"fieldName": field, "name": name, "cachedContents": {
+            "non_null": 5, "null": 1, "smallest": "SECRET-1", "largest": "SECRET-9", "top": [{"item": "SECRET-5"}]}}
+
+    private = [col("vehicle_id", "Vehicle ID"), col("violation_id", "Violation ID"), col("plate", "Plate"),
+               col("x1", "License Plate"), col("summons_number", "Summons Number")]
+    t = fetch.trim_metadata({"id": "kh8p-hcbm", "columns": private + [col("bus_route_id", "Bus Route ID")]})
+    assert "SECRET" not in json.dumps(t["columns"][:-1])
+    for c in t["columns"][:-1]:
+        assert c["top"] == [] and c["smallest"] is None and c["largest"] is None and c["non_null"] == 5
+        assert c["note"] == fetch.SAMPLES_WITHHELD
+    assert t["columns"][-1]["top"] == ["SECRET-5"] and "note" not in t["columns"][-1]
+    for public in ("violation_type", "violation_status", "stop_id", "route_id", "timepoint_stop_id"):
+        assert not fetch.is_identifier(public)
+
+
+def test_mta_documents_are_linked_not_committed():
+    assert list(fetch.META.glob("*.txt")) == []
+    table = (fetch.META / "DOCUMENTS.md").read_text(encoding="utf-8")
+    n = 0
+    for p in sorted(fetch.META.glob("*.json")):
+        for a in json.loads(p.read_text(encoding="utf-8"))["attachments"]:
+            assert f"/api/views/{p.stem}/files/{a['assetId']}" in table, a["filename"]
+            n += 1
+    assert n == 12 and len(re.findall(r"`[0-9a-f]{64}`", table)) == 12
+
+
+def test_committed_metadata_holds_no_vehicle_or_fine_identifier():
+    seen = []
+    for p in sorted(fetch.META.glob("*.json")):
+        text = p.read_text(encoding="utf-8")
+        assert not re.search(r"(?<![0-9A-Za-z])[0-9a-fA-F]{40,}(?![0-9A-Za-z])", text), f"long hash in {p.name}"
+        for c in json.loads(text)["columns"]:
+            if fetch.is_identifier(c["fieldName"]):
+                seen.append(c["fieldName"])
+                assert c["top"] == [] and c["smallest"] is None and c["largest"] is None, (p.name, c["fieldName"])
+    assert sorted(seen) == ["vehicle_id", "violation_id"]
 
 
 # --- csv helpers ------------------------------------------------------------

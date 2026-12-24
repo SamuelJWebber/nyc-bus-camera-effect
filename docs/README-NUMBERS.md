@@ -48,6 +48,8 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
 | sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
 | commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
+| 16:12:01 and 16:12:48 UTC, 47 seconds apart | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)"; "The gap is 47 s" | `git log` shows the same times |
+| the first ten camera routes, in the design run | `SPEC.md` | section 4, "Design sample" | "the first ten ABLE routes" | none |
 | months 0 to 11 | CS | `config.post_window` | [0, 11] | none |
 | "yes" needs at least +2% | `SPEC.md` | section 9 | "S_post >= +2%" | none |
 | "no" needs the interval inside -2% to +2% | `SPEC.md` | section 9 | "inside -2% .. +2%" | none |
@@ -113,9 +115,9 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | a true 0% read "no" 90.4% of the time | R | `power_placebo_step.steps["+0.0%"].share_no` | 0.904 | x 100 |
 | interval widths 1.71 against 1.90 points | RT; R | verdict 5; `power_placebo_step.median_interval_width_pct_points` | "the median interval on the placebo routes is 1.71 points wide, on the real routes 1.90"; 1.71 | 1.90 is also 1.02 - (-0.88) from V |
 | a true +1.0% read "no" 57.6% of the time | R | `power_placebo_step.steps["+1.0%"].share_no` | 0.576 | x 100 |
-| 53 of the 79 waiting routes | C | `flags.waiting_either`, `flags.waiting_routes` | 53, 79 | none |
+| 55 comparison routes in the first year, 34 of them (62%) on enforced or changed streets | `checks/comparison_routes.json` | `first_year.routes`, `.either`, `.either_pct` | 55, 34, 61.8 | whole percent; made by `python checks/comparison_routes.py`, added 2026-12-23 |
 | lanes opened or changed since 2018 | C | `R13.AB_R13b_no_new_lane_controls.rule` | "opened or changed in 2018 or later" | none |
-| dropping those 53: +0.13% (-0.80% to +1.29%) | C | `R13.AB_R13c_neither.post_pct`, `.n_waiting_dropped` | 0.13, -0.8, 1.29; 53 | none |
+| dropping every such route: +0.13% (-0.80% to +1.29%) | C | `R13.AB_R13c_neither.post_pct`, `.n_waiting_dropped` | 0.13, -0.8, 1.29; 53 | none |
 | before-and-after on camera routes -0.11% | R | `mta_style_before_after_AB_pct` | -0.11 | none |
 | never-camera routes -0.42% | R | `citywide_trend_AB.citywide_trend_pct` | -0.42 | none |
 | +1% over a route can be +5% on a fifth of it | none | arithmetic only | | 1% / (1/5) = 5%; an illustration, not a result (RT, last paragraph) |
@@ -128,14 +130,15 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | 30% or more of timepoints shared | R | `R11.rule` | ">= 30% of a route's timepoint stops are timepoints of another camera route" | none |
-| 79 waiting routes become 65 | R | `R11.waiting_routes_before`, `.waiting_routes_after` | 79, 65 | none |
+| the pool of 79, which becomes 65; 14 of it dropped | R | `R11.waiting_routes_before`, `.waiting_routes_after` | 79, 65 | 79 - 65 = 14; the same 14 in `checks/comparison_routes.json`, `pool.shares_30pct_of_stops` |
+| 11, 24, 29 and 34 of the 55 | `checks/comparison_routes.json` | `first_year.shares_30pct_of_stops`, `.fixed_camera_street`, `.lane_opened_or_changed_since_2018`, `.either` | 11, 24, 29, 34 | none |
 | -0.10%, -0.97% to +0.90% | R | `R11.result.summaries_pct.post` | -0.1, -0.97, 0.9 | none |
 | 3 months: -0.07%, -0.91% to +0.93%, no | R | `sens.AB.control_anticipation.months_3` | -0.07, -0.91, 0.93, "no" | none |
 | 6 months: -0.02%, -0.86% to +0.97%, no | R | `sens.AB.control_anticipation.months_6` | -0.02, -0.86, 0.97, "no" | none |
 | 12 months: -0.23%, -1.00% to +0.59%, no | R | `sens.AB.control_anticipation.months_12` | -0.23, -1.0, 0.59, "no" | none |
-| fixed-camera streets, 42 routes: 0.00%, -0.86% to +1.10%, no | C | `R13.AB_R13a_no_fixed_camera_controls.post_pct`, `.n_waiting_dropped`, `.class` | 0.0, -0.86, 1.1; 42; "no" | none |
-| lanes since 2018, 42 routes: -0.01%, -0.90% to +1.06%, no | C | `R13.AB_R13b_no_new_lane_controls` (same fields) | -0.01, -0.9, 1.06; 42; "no" | none |
-| either, 53 routes: +0.13%, -0.80% to +1.29%, no | C | `R13.AB_R13c_neither` (same fields) | 0.13, -0.8, 1.29; 53; "no" | none |
+| fixed-camera streets, 42 of the pool: 0.00%, -0.86% to +1.10%, no | C | `R13.AB_R13a_no_fixed_camera_controls.post_pct`, `.n_waiting_dropped`, `.class` | 0.0, -0.86, 1.1; 42; "no" | none |
+| lanes since 2018, 42 of the pool: -0.01%, -0.90% to +1.06%, no | C | `R13.AB_R13b_no_new_lane_controls` (same fields) | -0.01, -0.9, 1.06; 42; "no" | none |
+| either, 53 of the pool: +0.13%, -0.80% to +1.29%, no | C | `R13.AB_R13c_neither` (same fields) | 0.13, -0.8, 1.29; 53; "no" | none |
 | level: +0.32%, -0.41% to +1.19%, no | R | `sens.AB.pretrend.post_minus_pre_level` | 0.32, -0.41, 1.19, "no" | none |
 | trend -24 to -4: +0.04%, -1.29% to +1.58%, no | R | `sens.AB.pretrend["linear_trend_fit_e-24_to_-4"]` | 0.04, -1.29, 1.58, "no" | none |
 | trend -12 to -4: -0.43%, -2.60% to +1.94%, cannot tell | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |
@@ -148,13 +151,22 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | 95% fall between -0.81% and +0.82% | R | `R10_placebo_in_space.fake_post_pct_quantiles["0.025"]`, `["0.975"]` | -0.81, 0.82 | the 2.5th and 97.5th percentiles hold the middle 95% |
 | the real -0.02% | R | `R10_placebo_in_space.real_post_pct` | -0.02 | none |
 
+## Data sources and terms
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| 114,520; 126,236; 336; 8,291; 103; 29,644; 135,142; 210 rows | the files named beside them | number of data rows | the same | counted by `tests/test_terms_table.py` |
+| 11,565; 1,132; 318; 4,068; 280; 2,965; 87 rows | the files named beside them | number of data rows | the same | counted by `tests/test_terms_table.py` |
+| 12 PDFs, six metadata files | `data/metadata/` | rows of `DOCUMENTS.md`; `*.json` | 12; 6 | count |
+| "Yes", "Cannot tell", "seen live", "unverified" | none | a reading of the terms pages on 2026-12-23 | | a judgement, not a figure in a file |
+
 ## Tests
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 202 tests pass | B22 | "Test count" | 202 passed, 0 skipped, locally and in the workflow run named there | rerun: the two commands in the README's Tests section |
-| 46 s on the first run, one Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds. A measurement, not a committed figure; the README says so |
+| 214 tests pass, none skipped | `RUN-2026-12-23.md` | "Tests" | 214 passed, 0 skipped | rerun: the two commands in the README's Tests section |
+| 69 s, one Windows laptop, Python 3.12, 2026-12-23 | `RUN-2026-12-23.md` | "Tests" | 68.60 s | whole seconds. A measurement, not a committed figure; the README says so |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
-| nothing is skipped there | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
+| the workflow's last run: 202 tests, none skipped | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; held-out -0.1%, -0.9% to +0.7%, 19 of 45, 8, 4, 1 route, 40%; -0.4%, -1.4% to +0.5%; 8 routes, -1.4%, -2.2% to -0.7%; 24, 11, 13, 23 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, R and ATTH | headline block of the page | the same values as the rows above for -0.02%, -0.14%, -0.41%, -1.40% and their intervals and route counts | the page rounds to 1 place; no number is in the screenshot that is not already in the README |
 | 1280 by 900 pixels, 2026-12-22; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-22 |

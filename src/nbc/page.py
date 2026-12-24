@@ -46,11 +46,22 @@ PATHS: dict[str, Path] = {
     "corridors_summary": RESULTS / "corridors" / "summary.json",
     "queens_summary": RESULTS / "queens_phase" / "summary.json",
     "manifest": ROOT / "data" / "manifest.json",
+    "comparison_routes": ROOT / "checks" / "comparison_routes.json",
     "spec": ROOT / "SPEC.md",
 }
 DEFAULT_OUT = ROOT / "dist" / "index.html"
 COMMAND = "PYTHONPATH=src python3 -m nbc.page"
 SPEC_FROZEN_COMMIT = "c3b8e5c"  # the commit that froze SPEC v1 (git log -- SPEC.md); not a result
+FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/heldout first appear
+ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same
+    f"<p><strong>Spec before result: what the evidence is.</strong> The design was frozen in commit "
+    f"{SPEC_FROZEN_COMMIT} at 16:12:01 UTC on 2026-12-15, and the first confirmation results appear in commit "
+    f"{FIRST_RESULT_COMMIT} at 16:12:48 UTC, 47 seconds later. The only evidence of that order in the repository "
+    "is the order of the commits and their times; it does not show when the runs were started. At the freeze the "
+    "results folder held the design run (the first ten camera routes, which are not in the verdict) and "
+    "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
+    "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
+    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’.</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
 
@@ -657,7 +668,7 @@ def checks_section(verdict: dict, confirm: dict, robust: dict | None = None) -> 
     if isinstance(r11, dict):
         d = get(r11, "result", "summaries_pct", "post")
         b, a = r11.get("waiting_routes_before"), r11.get("waiting_routes_after")
-        extra = f" ({fmt_int(b)} → {fmt_int(a)} waiting routes; run after the freeze)" if is_num(b) and is_num(a) else ""
+        extra = f" ({fmt_int(b)} → {fmt_int(a)} in the pool of local routes that ever got cameras; run after the freeze)" if is_num(b) and is_num(a) else ""
         other.append(row(f"R11: waiting routes that share a corridor with a camera route dropped{extra}", d,
                          nroutes_of(r11.get("result")), band_cell(d)))
 
@@ -800,7 +811,7 @@ def sureness_section(verdict: dict, robust: dict | None) -> str:
         src += (" (power: <code>power_placebo_step</code>; the before-period test is applied to each set, the two "
                 "placebos are assumed to pass, so ‘yes’ is an upper bound)")
     return ('<section id="sure" aria-labelledby="h-sure"><h2 id="h-sure">How sure is the ‘no’?</h2>'
-            + "".join(paras)
+            + "".join(paras) + ORDER_NOTE
             + '<div class="tablewrap scroll"><table class="sure"><thead><tr><th scope="col">Test</th><th scope="col">'
               'First year of fines</th><th scope="col">Reading</th></tr></thead>'
             + f'<tbody>{"".join(rows)}</tbody></table></div><p class="small">{src}. Readings apply the '
@@ -1378,12 +1389,13 @@ def robust_section(path: Path, robust: dict | None, verdict: dict) -> str:
                 f"<p><strong>Shared corridors.</strong> A waiting route that runs along a camera route\u2019s street "
                 f"could be sped up by that route\u2019s cameras, which would hide an effect. Dropping waiting routes "
                 f"that share corridors with camera routes (rule: {esc(r11.get('rule', 'as in the file'))}; "
-                f"{fmt_int(b)} \u2192 {fmt_int(a)} waiting routes) gives {fmt_pct(d.get('est'))} "
+                f"{fmt_int(b)} \u2192 {fmt_int(a)} in the pool of local routes that ever got cameras) gives {fmt_pct(d.get('est'))} "
                 f"(95% interval {fmt_ci(d.get('lo'), d.get('hi'))}), against {fmt_pct(get(verdict, 'verdict_set_A_plus_B', 'post_e0_11_pct', 'est'))} "
                 f"with all of them.</p>")
     except Exception:
         return optional_section(path, "robust", "Placebo in space and shared corridors")
-    parts += other_enforcement_parts(load_json(PATHS["corridors_summary"]), load_json(PATHS["queens_summary"]))
+    parts += other_enforcement_parts(load_json(PATHS["corridors_summary"]), load_json(PATHS["queens_summary"]),
+                                     load_json(PATHS["comparison_routes"]))
     note = robust.get("spec_note")
     if isinstance(note, str):
         parts.append('<p class="small">In this note, R10 is the placebo in space and R11 the shared-corridor '
@@ -1396,9 +1408,10 @@ def _pp(d) -> str:
     return f"{fmt_pct(d['est'])} ({fmt_ci(d['lo'], d['hi'])})"
 
 
-def other_enforcement_parts(corr: dict | None, queens: dict | None) -> list[str]:
+def other_enforcement_parts(corr: dict | None, queens: dict | None, used: dict | None = None) -> list[str]:
     """R13 (DOT fixed cameras and bus lanes on waiting routes) and the per-route Queens redesign breaks, both added
-    after the freeze; empty if the files are missing or laid out differently."""
+    after the freeze; empty if the files are missing or laid out differently. `used` is
+    checks/comparison_routes.json: how many of these routes really serve as comparison routes."""
     parts = []
     r13 = get(corr, "R13", default={}) or {}
     a, b, c = (get(r13, k, "post_pct") for k in ("AB_R13a_no_fixed_camera_controls", "AB_R13b_no_new_lane_controls",
@@ -1409,12 +1422,26 @@ def other_enforcement_parts(corr: dict | None, queens: dict | None) -> list[str]
             n = r13.get("waiting_routes")
             na, nb, nc = (get(r13, k, "n_waiting_dropped") for k in (
                 "AB_R13a_no_fixed_camera_controls", "AB_R13b_no_new_lane_controls", "AB_R13c_neither"))
-            txt = (f"<p><strong>Waiting routes with other enforcement.</strong> Of the {fmt_int(n)} waiting routes, "
-                   f"{fmt_int(na)} run along a street with NYC DOT’s fixed bus-lane cameras and {fmt_int(nb)} "
-                   f"along DOT bus lanes opened or changed since 2018 (matched from DOT’s bus-lane file and its "
-                   f"camera list; checked by hand, about 2 in 85 matches wrong). Dropping them as comparisons: "
+            fy = get(used, "first_year", default={}) or {}
+            u, ua, ub, uc = (fy.get(k) for k in ("routes", "fixed_camera_street",
+                                                 "lane_opened_or_changed_since_2018", "either"))
+            if all(is_num(x) for x in (u, ua, ub, uc)):
+                who = (f"Of the {fmt_int(u)} routes that serve as comparison routes in the first year of fines, "
+                       f"{fmt_int(ua)} run along a street with NYC DOT’s fixed bus-lane cameras, {fmt_int(ub)} "
+                       f"along DOT bus lanes opened or changed since 2018, and {fmt_int(uc)} along at least one "
+                       f"of the two. In the whole pool of {fmt_int(n)} local routes that ever got cameras, used "
+                       f"or not, the counts are {fmt_int(na)}, {fmt_int(nb)} and {fmt_int(nc)}")
+                dropped = f"{fmt_int(uc)} of the {fmt_int(u)} dropped"
+            else:
+                who = (f"Of the {fmt_int(n)} local routes that ever got cameras, {fmt_int(na)} run along a street "
+                       f"with NYC DOT’s fixed bus-lane cameras and {fmt_int(nb)} along DOT bus lanes opened or "
+                       f"changed since 2018")
+                dropped = f"{fmt_int(nc)} dropped"
+            txt = (f"<p><strong>Waiting routes with other enforcement.</strong> {who} (matched from DOT’s bus-lane "
+                   f"file and its camera list; checked by hand, about 2 in 85 matches wrong). Dropping them as "
+                   f"comparisons: "
                    f"without fixed-camera routes {_pp(a)}; without new-lane routes {_pp(b)}; without either "
-                   f"({fmt_int(nc)} dropped) {_pp(c)}. All stay inside the ±{BAND:.0f}% band.")
+                   f"({dropped}) {_pp(c)}. All stay inside the ±{BAND:.0f}% band.")
             if isinstance(dn, dict) and isinstance(dr, dict) and isinstance(dn.get("post_pct"), dict):
                 txt += (f" On the camera side, the {fmt_int(dn.get('n_treated_routes_with_post_estimates'))} "
                         f"verdict-set routes whose bus lanes opened or changed in the year of their first fine or "

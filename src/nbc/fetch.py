@@ -25,6 +25,7 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import sys
 import time
 from collections import defaultdict
@@ -234,8 +235,21 @@ META_KEEP = [
 ]
 
 
+# Columns whose values stand for one vehicle, person or fine. The portal's metadata lists sample values of every
+# column ("top", "smallest", "largest"); for these columns the samples are real records (vehicle_id is a hashed
+# licence plate, which can be reversed by trying every plate), so they are never saved.
+IDENTIFIER_RE = re.compile(r"vehicle|plate|licen[cs]e|registration|owner|driver|person|summons|"
+                           r"(^|_)vin($|_)|^(violation|record|unique)_?(id|key|number)$", re.I)
+SAMPLES_WITHHELD = "sample values not saved: this column identifies one vehicle, person or fine"
+
+
+def is_identifier(field_name: str | None) -> bool:
+    return bool(IDENTIFIER_RE.search(field_name or ""))
+
+
 def trim_metadata(full: dict) -> dict:
-    """Keep the parts of /api/views/<id>.json a reader needs (names, descriptions, dates)."""
+    """Keep the parts of /api/views/<id>.json a reader needs (names, descriptions, dates). Sample values of
+    identifier columns (see IDENTIFIER_RE) are dropped."""
     out = {k: full.get(k) for k in META_KEEP}
     for k in ("createdAt", "publicationDate", "rowsUpdatedAt", "viewLastModified"):
         if isinstance(full.get(k), (int, float)):
@@ -248,6 +262,9 @@ def trim_metadata(full: dict) -> dict:
     cols = []
     for c in full.get("columns", []):
         cc = c.get("cachedContents") or {}
+        private = is_identifier(c.get("fieldName")) or is_identifier(c.get("name"))
+        if private:
+            cc = {k: v for k, v in cc.items() if k in ("non_null", "null")}
         cols.append(
             {
                 "fieldName": c.get("fieldName"),
@@ -259,6 +276,7 @@ def trim_metadata(full: dict) -> dict:
                 "smallest": cc.get("smallest"),
                 "largest": cc.get("largest"),
                 "top": [t.get("item") for t in (cc.get("top") or [])][:20],
+                **({"note": SAMPLES_WITHHELD} if private else {}),
             }
         )
     out["columns"] = cols
@@ -277,7 +295,7 @@ def pull_metadata(datasets: Iterable[str] = DATASETS, attachments: bool = True) 
             continue
         for a in trimmed.get("attachments") or []:
             dest = raw_dir("attachments") / d / a["filename"]
-            txt = META / f"{d}__{Path(a['filename']).stem}.txt"
+            txt = dest.with_suffix(".txt")  # stays in data/raw: the documents are linked, not committed
             if not dest.exists():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 b = http_get(
