@@ -1,6 +1,6 @@
 # Prior art: do bus cameras speed up New York buses?
 
-Searched 2026-12-15 by a research worker (Claude Code). "Opened" = the page or PDF itself was read.
+Searched 2026-12-15 by a research worker (Claude Code, an AI session). "Opened" = the page or PDF itself was read.
 "Search summary" = only a search engine's summary or snippet was seen, so the figure may be wrong.
 mta.info was not fetched (the MTA refused this project). Sites that refused us today and were dropped:
 nap.nationalacademies.org (403), a860-gpp.nyc.gov (403, NYC government publications portal),
@@ -21,7 +21,7 @@ single start date (December 2016), 12 routes and fixed intersection cameras, so 
 Borusyak et al. imputation estimator appears only in their yearly regressions. They found no effect of cameras on
 existing bus lanes (upper bound about +4%). So event-study evidence on bus-lane cameras with control routes is not
 new; "first such evidence for New York's staggered route starts, with routes still waiting for cameras as controls,
-and placebos" is. (Corrected 2026-12-15 by the manager after the breaker opened the PDF: an earlier version said
+and placebos" is. (Corrected 2026-12-15 after another AI session, the "breaker", opened the PDF: an earlier version said
 they "already ran exactly this kind of design", which overstated it. Details per the breaker's reading of the
 PDF, docs/BREAKER-ROUND1.md finding 8.)
 
@@ -83,6 +83,12 @@ about **+5%** only where cars were fully excluded. Agency before-afters elsewher
 (SFMTA) with no control. The MTA's +5% is a before-after. So a true NYC effect of 0-3% on a route's monthly
 average is the realistic prior, which sits right on the brief's ±2% "No" band: the study needs tight intervals
 to say anything, and "cannot tell" is a likely honest outcome.
+
+## Method reference
+
+Callaway, B. and Sant'Anna, P. H. C. (2021), Difference-in-Differences with multiple time periods, Journal of
+Econometrics 225(2), 200-230, https://doi.org/10.1016/j.jeconom.2020.12.001. Cited for the estimator's design. Added
+2026-12-23; not opened by the session that added it, so a checker still has to open it.
 
 ## What this means for the study
 

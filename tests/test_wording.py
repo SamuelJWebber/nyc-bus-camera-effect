@@ -1,4 +1,4 @@
-"""Wording an outside review asked for on 2026-12-23: what the interval rules out, and how spec came before result."""
+"""Wording fixed on 2026-12-23 after an AI review session: what the interval rules out, and how spec came before result."""
 from __future__ import annotations
 
 import json
@@ -29,3 +29,22 @@ def test_readme_and_page_state_the_evidence_for_spec_before_result():
                      "The only evidence of that order in", "it does not show when the runs were started",
                      "changed after the freeze"):
             assert part in text, (rel, part)
+
+
+def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
+    from nbc.page import DISCLOSURE
+    for rel in ("README.md", "paper/paper.md", "dist/index.html"):
+        text = _read(rel)
+        assert DISCLOSURE in text, rel
+        assert "history was rewritten to remove working notes and sample identifiers" in text, rel
+        assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
+
+
+def test_the_numbers_in_the_paper_are_the_ones_in_the_files():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("paper_numbers", ROOT / "checks" / "paper_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = (ROOT / "paper" / "paper.md").read_text(encoding="utf-8")
+    assert len(mod.expected()) > 40 and mod.missing(text) == []
+    assert len(mod.missing(text.replace("+0.13% | -0.80% to +1.29%", "+0.14% | -0.80% to +1.29%"))) == 1

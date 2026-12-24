@@ -129,7 +129,8 @@ def test_held_out_line_matches_verdict_json(built, verdict):
     hsens = (robust.get("sensitivity_after_breaker_round1") or {}).get("H") or {}
     p06 = hsens.get("post_e0_6") or {}
     if p06:
-        assert pct_str(p06["est"]) in held
+        for k in ("est", "lo", "hi"):  # two places: the low end is -1.45 in the file
+            assert f"{p06[k]:+.2f}%".replace("-", MINUS) in held
     ca6 = (hsens.get("control_anticipation") or {}).get("months_6") or {}
     if ca6:
         assert pct_str(ca6["est"]) in held

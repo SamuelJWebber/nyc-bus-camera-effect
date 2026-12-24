@@ -1,6 +1,6 @@
 # Dates the study must handle
 
-Checked 2026-12-15 by a research worker (Claude Code). Machine-readable version: `data/external/dates.csv`
+Checked 2026-12-15 by a research worker (Claude Code, an AI session). Machine-readable version: `data/external/dates.csv`
 (87 rows: one warning-start row and one first-fine row per camera batch, plus 19 other events).
 "Opened" = page read; "search summary" = only a search engine's summary seen. mta.info was never fetched
 (the MTA refused this project); where only an mta.info press-release title is known, that is marked search summary.

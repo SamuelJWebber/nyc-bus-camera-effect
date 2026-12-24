@@ -53,6 +53,10 @@ DEFAULT_OUT = ROOT / "dist" / "index.html"
 COMMAND = "PYTHONPATH=src python3 -m nbc.page"
 SPEC_FROZEN_COMMIT = "c3b8e5c"  # the commit that froze SPEC v1 (git log -- SPEC.md); not a result
 FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/heldout first appear
+DISCLOSURE = (  # the same sentence as in README.md and paper/paper.md (tests/test_wording.py)
+    "The analysis and code were produced by the author working with AI coding assistants (Anthropic's Claude); "
+    "\"red team\", \"breaker\" and \"review\" in this repository mean separate AI sessions that built none of the "
+    "work and were asked to break it; no person other than the author has reviewed it.")
 ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same
     f"<p><strong>Spec before result: what the evidence is.</strong> The design was frozen in commit "
     f"{SPEC_FROZEN_COMMIT} at 16:12:01 UTC on 2026-12-15, and the first confirmation results appear in commit "
@@ -61,7 +65,10 @@ ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdi
     "results folder held the design run (the first ten camera routes, which are not in the verdict) and "
     "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
     "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
-    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’.</p>")
+    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’. In the public copy of the "
+    "repository the history was rewritten to remove working notes and sample identifiers; commit order and commit "
+    "times are unchanged, and commit ids differ from the private original.</p>"
+    f"<p><strong>Who made this, and who checked it.</strong> {DISCLOSURE}</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
 
@@ -514,8 +521,8 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
         m06 = [int(ev_h[str(e)]) for e in range(0, 7) if is_num(ev_h.get(str(e)))]
         per_m = "5+ routes per month" if m06 and min(m06) >= 5 else f"{fmt_int(min(m06))}+ routes per month" if m06 else "more routes per month"
         caveat_parts.append(
-            f"Over months 0{NDASH}6 ({per_m}), the estimate is {fmt_pct(p06.get('est'))} "
-            f"({fmt_ci(p06.get('lo'), p06.get('hi'))}).")
+            f"Over months 0{NDASH}6 ({per_m}), the estimate is {fmt_pct(p06.get('est'), 2)} "
+            f"({fmt_ci(p06.get('lo'), p06.get('hi'), 2)}).")  # two places: the low end is -1.45, which one place blurs
     ca = hsens.get("control_anticipation") or {}
     ca6 = ca.get("months_6")
     if isinstance(ca6, dict) and is_num(ca6.get("est")):
@@ -823,11 +830,12 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
     hv = verdict.get("held_out_ACE_2025_26", {}) or {}
     rows = []
 
-    def tr(label, d, n, reading=None):
+    def tr(label, d, n, reading=None, dp=1):
         if isinstance(d, dict) and is_num(d.get("est")):
             r_txt = reading or d.get("reading") or band_reading(d)
             rows.append(f'<tr><th scope="row">{esc(label)}</th><td class="num">{fmt_int(n)}</td>'
-                        f'<td class="num">{fmt_pct(d["est"])}<br><span class="ci">{fmt_ci(d.get("lo"), d.get("hi"))}'
+                        f'<td class="num">{fmt_pct(d["est"], dp)}<br><span class="ci">'
+                        f'{fmt_ci(d.get("lo"), d.get("hi"), dp)}'
                         f'</span></td><td>{esc(r_txt)}</td></tr>')
 
     tr("As in the headline (months 0–11)", hv.get("post_e0_11_pct"), n_post(hv))
@@ -838,7 +846,7 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
             names = [t for t in k.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
             tr(f"Without {' and '.join(names) or k}", x, x.get("n_events_post"))
     p06 = sens.get("post_e0_6")
-    tr("Months 0–6 only (5+ routes per month)", p06, get(p06, "n_events_post"))
+    tr("Months 0–6 only (5+ routes per month)", p06, get(p06, "n_events_post"), dp=2)
     ca = sens.get("control_anticipation") or {}
     if isinstance(ca, dict):
         for ck, cv in ca.items():
@@ -2021,6 +2029,7 @@ def build_html() -> tuple[str, list[str]]:
 <p class="answer" id="answer">{answer}</p>
 <p class="held" id="held-out">{held}</p>
 <p class="who">{who}</p>
+<p class="who"><a href="../paper/paper.md">The paper</a> has the method, the checks and the limits in full. Made with AI coding assistants; no person other than the author has reviewed it.</p>
 </header>
 
 <figure aria-labelledby="fig-title">
