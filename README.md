@@ -126,7 +126,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q tests/
 ```
 
-202 tests pass from a fresh clone (46 s on the first run, measured 2026-12-22 on one Windows laptop with Python 3.12; not a committed figure). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, and the page builder. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12); nothing is skipped there.
+214 tests pass and none is skipped (69 s, measured 2026-12-23 on one busy Windows laptop with Python 3.12; not a committed figure). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, and the counts and wording checked after the review of 2026-12-23. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12); its last run, on 2026-12-22, had 202 tests, all passed, none skipped.
 
 ## Where things are
 
@@ -144,4 +144,4 @@ python -m pytest -q tests/
 | `docs/REDTEAM-2026-12-15.md` | The outside reviewer's ("red team") verdicts |
 | `docs/` (rest) | Outside date sources, live spot checks, prior art, two earlier reports by reviewers asked to break the result |
 | `PUBLIC-READINESS.md` | What would have to change before this repository could be public |
-| `HANDOFF.md`, `RUN-2026-12-22.md`, `RUN-2026-12-15.md` | Working notes: current state and the two runs that built this |
+| `HANDOFF.md`, `RUN-2026-12-23.md`, `RUN-2026-12-22.md`, `RUN-2026-12-15.md` | Working notes: current state and the three runs that built this |

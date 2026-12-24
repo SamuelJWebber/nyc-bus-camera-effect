@@ -164,9 +164,9 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 202 tests pass | B22 | "Test count" | 202 passed, 0 skipped, locally and in the workflow run named there | rerun: the two commands in the README's Tests section |
-| 46 s on the first run, one Windows laptop, Python 3.12, 2026-12-22 | B22 | "Test count" | 45.83 s on the first run, Python 3.12.10 | whole seconds. A measurement, not a committed figure; the README says so |
+| 214 tests pass, none skipped | `RUN-2026-12-23.md` | "Tests" | 214 passed, 0 skipped | rerun: the two commands in the README's Tests section |
+| 69 s, one Windows laptop, Python 3.12, 2026-12-23 | `RUN-2026-12-23.md` | "Tests" | 68.60 s | whole seconds. A measurement, not a committed figure; the README says so |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
-| nothing is skipped there | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
+| the workflow's last run: 202 tests, none skipped | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; held-out -0.1%, -0.9% to +0.7%, 19 of 45, 8, 4, 1 route, 40%; -0.4%, -1.4% to +0.5%; 8 routes, -1.4%, -2.2% to -0.7%; 24, 11, 13, 23 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, R and ATTH | headline block of the page | the same values as the rows above for -0.02%, -0.14%, -0.41%, -1.40% and their intervals and route counts | the page rounds to 1 place; no number is in the screenshot that is not already in the README |
 | 1280 by 900 pixels, 2026-12-22; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-22 |
