@@ -107,7 +107,7 @@ The analysis and code were produced by the author working with AI coding assista
 
 ![Line chart of the monthly estimate, from 24 months before the first fine to 20 after. The line stays within about 1.2 points of zero in every month. The shaded 95% interval includes zero in every month from the first fine on.](../docs/img/event-study.png)
 
-*Figure 1. Weekday bus speed on camera routes against same-borough routes still waiting for cameras, by month since the first fine. Zero means the two moved together. The band is the 95% interval; the dashed lines mark +2% and -2%. The chart rests on 23 routes at month 0, 13 at month 11 and 3 at month 20.*
+*Figure 1. Weekday bus speed on camera routes against same-borough routes still waiting for cameras, by month since the first fine. Zero means the two moved together. The band is the 95% interval. The chart rests on 23 routes at month 0, 13 at month 11 and 3 at month 20.*
 
 *Table 1. Change in weekday speed against waiting routes, average of the first year of fines. From `results/verdict.json`; seen on the data.*
 

@@ -139,7 +139,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q tests/
 ```
 
-214 tests pass and none is skipped (69 s, measured 2026-12-23 on one busy Windows laptop with Python 3.12; not a committed figure). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, and the counts and wording fixed on 2026-12-23. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
+229 tests pass and none is skipped (2026-12-23, Windows, Python 3.12). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, the comparison helpers of `reproduce.py`, and the counts and wording of README, page and paper. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
 
 ## Where things are
 

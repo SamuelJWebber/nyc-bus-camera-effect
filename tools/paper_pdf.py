@@ -21,15 +21,16 @@ CHROME = ["chrome", "google-chrome", "chromium", r"C:\Program Files\Google\Chrom
           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
 CSS = """
-@page{size:Letter;margin:19mm 19mm 18mm}
-body{font:11pt/1.36 Georgia,"Times New Roman",serif;color:#111;margin:0}
+@page{size:Letter;margin:17mm 19mm 16mm}
+body{font:11pt/1.32 Georgia,"Times New Roman",serif;color:#111;margin:0}
 h1{font-size:17pt;line-height:1.2;margin:0 0 4pt} h2{font-size:13pt;margin:13pt 0 4pt} h3{font-size:11pt;margin:9pt 0 3pt}
 h1,h2,h3{break-after:avoid} p,ul,ol{margin:0 0 6pt} ul,ol{padding-left:16pt} li{margin:0 0 2.5pt} li p{margin:0}
-table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.25;margin:2pt 0 8pt} tr{break-inside:avoid}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.25;margin:2pt 0 8pt} table,pre,p:has(>em:only-child){break-inside:avoid}
 th,td{border-bottom:.5pt solid #999;padding:2.2pt 6pt 2.2pt 0;text-align:left;vertical-align:top} thead{display:table-header-group}
-code{font:9.3pt Consolas,Menlo,monospace;overflow-wrap:anywhere} pre{background:#f3f3f3;padding:5pt 7pt;margin:0 0 6pt}
-img{width:100%;max-height:88mm;object-fit:contain;display:block} figure{margin:0} figcaption{display:none}
-a{color:#0b4a8f;text-decoration:none;overflow-wrap:anywhere} p:has(>em:only-child){break-after:avoid;font-size:10pt}
+td code{white-space:nowrap} code{font:9.3pt Consolas,Menlo,monospace;overflow-wrap:anywhere} pre{background:#f3f3f3;padding:5pt 7pt;margin:0 0 6pt}
+img{width:100%;max-height:76mm;object-fit:contain;display:block} figure{margin:0} figcaption{display:none}
+a{color:#0b4a8f;text-decoration:none;overflow-wrap:anywhere} p:has(+table){break-after:avoid} table,p:has(>em:only-child){margin-bottom:5pt}
+th,td:not(:first-child):not(:last-child){hyphens:none} td.n{white-space:nowrap}
 """
 
 
@@ -49,6 +50,7 @@ def main() -> int:
     base = SRC.parent.as_uri() + "/"
     # in-repository links mean nothing in a PDF that has left the repository, so only web links stay links
     body = re.sub(r'<a href="(?!https?://)[^"]*">(.*?)</a>', r"\1", body)
+    body = re.sub(r"<td([^>]*)>(?=[-+]?\d[\d.]*%( to [-+][\d.]+%)?</td>)", r'<td class="n"\1>', body)
     page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><base href="{base}"><title>{title}</title>'
             f"<style>{CSS}</style><body>{body}</body></html>")
     with tempfile.TemporaryDirectory(prefix="paper-", ignore_cleanup_errors=True) as tmp:
