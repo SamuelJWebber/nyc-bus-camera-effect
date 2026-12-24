@@ -6,15 +6,15 @@
 
 **The question.** New York fits buses with cameras that fine vehicles blocking a bus lane or a bus stop, or double parked. When a route got these cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?
 
-**The answer.** No, by the rule fixed in advance. In the first year of fines, weekday bus speed on camera routes moved 0.0% against same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%). That rules out a gain of more than about +1%. It does not show the gain was zero.
+**The answer.** No, by the rule fixed in advance. On the 24 routes that got their first cameras in 2022-24 (data to November 2026), weekday bus speed in the first year of fines moved 0.0% against same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%). That rules out a gain of more than about +1%; it does not show the gain was zero. It measures cameras added to a route's buses, not enforcement against no enforcement.
 
 **How far to trust it.** It is computed from public records, by a method committed 47 seconds before the first results; 34 of the 55 comparison routes run on streets with fixed city cameras or bus lanes changed since 2018, an objection that is not settled; and no person other than the author has reviewed it.
 
 **Three results fixed in advance that the 0.0% does not show:**
 
-- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower".** They were not flat before cameras, so this is not a clean reading.
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This is not evidence that cameras slowed buses: these routes already stood 0.92% below their reference month in the year before cameras, and against that level the change is +0.05% (-0.68% to +0.82%, added later).
 - **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
-- **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few; a whole-route average can hide a local gain.
+- **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few.
 
 [Everything fixed in advance, with its result](REGISTERED.md)
 
@@ -78,10 +78,11 @@ The 0.0% pools two groups that point in different directions, and neither is a c
 - **It does not show the cameras do nothing.** The interval reaches +1.0%, so a gain of up to about one percent is consistent with the data. That top depends on choices: the other comparison choices under "Other checks" put it between +0.6% and +1.3%, and removing a before-period trend puts it at up to +1.9%. The red-team session planted a true +1% in the raw speeds and the same rule then read "cannot tell" (`docs/REDTEAM-2026-12-15.md`, verdict 5): the "no" is about one point from "cannot tell".
 - **The rule misses small gains and often misses the +2% it asks for.** Camera dates were given 500 times to routes that never got cameras, with a made-up effect added. A true +2.0% read "yes" at most 46.8% of the time and a true +2.5% at most 86.6%. A true 0% read "no" 90.4% of the time, and a true +1.0% still read "no" 57.6% of the time (`results/robust/summary.json`, post hoc). "At most" because the placebos are assumed to pass, and because the made-up sets' intervals are narrower than the real one (1.71 against 1.90 points, both widths from the red-team session's report).
 - **The strongest objection, not settled.** The comparison routes are not unenforced: 55 routes serve as comparison routes in the first year of fines, and 34 of those 55 (62%) run on streets with city fixed cameras or on bus lanes opened or changed since 2018 (`checks/comparison_routes.json`, a count added on 2026-12-23). They also share drivers with the camera routes. Any deterrence that spreads citywide lands on both sides and is subtracted, so this design measures "bus-mounted cameras added to a route", not "camera enforcement against none". Dropping every such route from the comparison gives +0.13% (-0.80% to +1.29%) (post hoc). A plain before-and-after on the camera routes, with no comparison routes, gives -0.11%, against -0.42% on routes that never got cameras; that limits a hidden shared effect only if nothing else slowed the city in those months, which was not tested.
+- **The camera routes are not a random draw.** The MTA chose which routes got cameras and when. Nothing here shows the early routes would otherwise have moved like the later ones, apart from the before-period test, which the 2022-23 group fails.
 - **A whole-route average can hide a local effect.** A +1% gain over a whole route can be +5% on a fifth of it. The one test that looks inside routes, stretch by stretch, cannot tell: +1.04% (-0.82% to +3.48%) for high-fine stretches against low-fine ones as fixed in advance, and +0.69% (-1.28% to +3.21%) with a second way of picking the stretches, added after the first was seen.
 - **One reasonable adjustment turns the answer to "cannot tell".** Fitting a straight line through months -12 to -4 and carrying it forward gives -0.43% (-2.60% to +1.94%). The two other adjustments tried keep "no" (post hoc; see the table below).
 - **No verdict past the first year.** The second-year average (months 12 to 23) is -0.16% (-1.99% to +1.52%), on 13 routes falling to 3, and the rule defines no verdict for it (`results/verdict.json`).
-- **Not studied:** nothing on weekends, ridership, reliability or bus-stop blocking, and nothing on why the MTA's own before-and-after figures differ beyond what `dist/index.html` sets out.
+- **Not studied:** nothing on weekends, ridership, reliability or bus-stop blocking, and nothing on why the MTA's own figures differ beyond what `dist/index.html` sets out. One comparison named in `SPEC.md` section 2, inside the congestion zone only, was never run.
 
 ## Other checks
 
@@ -139,7 +140,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q tests/
 ```
 
-229 tests pass and none is skipped (2026-12-23, Windows, Python 3.12). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, the comparison helpers of `reproduce.py`, and the counts and wording of README, page and paper. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
+231 tests pass and none is skipped (2026-12-23, Windows, Python 3.12). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, the comparison helpers of `reproduce.py`, and the counts and wording of README, page and paper. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
 
 ## Where things are
 

@@ -48,6 +48,8 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 24 routes | V | `verdict_set_A_plus_B.n_events` | 24 | none |
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
+| data to November 2026 | `data/speeds_route_month.csv.gz` | last `month` | 2026-11-01 | the month's name |
+| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%, added later) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level` | -0.92; 0.05, -0.68, 0.82 | none |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
 | the 24th, S46, has no estimate, for two reasons | `SPEC.md` | section 6, "Settled" note; "Changes after freeze", entry 4 | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate"; "S46's base month (2024-08) sits inside the fare-free-pilot segment that ends at 2024-09" | S46 is the one verdict-set route among them (section 4, set B) |
@@ -174,7 +176,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 229 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 229 passed | none |
+| 231 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 231 passed | none |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; -0.87%, +1.08%, +1.04% and their intervals; 47 seconds; 34 of the 55; 23 and 19 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, S and `checks/comparison_routes.json` | top of the page | the same values as the rows above | none |
 | 1280 by 900 pixels, 2026-12-23; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |

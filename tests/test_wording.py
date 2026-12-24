@@ -68,12 +68,14 @@ def test_first_screens_show_the_three_results_and_link_the_full_list():
     want = [reg.ci(v["set_A_ABLE_2022_23"]["post_e0_11_pct"]), reg.ci(v["set_B_ACE_2024_new_routes"]["post_e0_11_pct"]),
             reg.ci({k: st[f"{k}_pct"] for k in ("est", "lo", "hi")})]
     tops = {"README": _read("README.md").split("![Line chart")[0],
-            "page": _read("dist/index.html").replace("\u2212", "-").split("month by month")[0],
+            "page": _read("dist/index.html").translate({0x2212: "-", 0x2013: "-", 0x2019: "'"})
+            .split("month by month")[0],
             "paper": _read("paper/paper.md").split("## 2.")[0]}
     for where, text in tops.items():
         at = [text.index(x) for x in want]
         assert at == sorted(at), where  # the least flattering first
-        for part in ("no, slower", "cannot tell", "not flat before cameras", "Everything fixed in advance, with its result",
+        for part in ("no, slower", "cannot tell", "by the rule's label.", "This is not evidence that cameras slowed buses",
+                     "in 2022-24 (data to November 2026)", "not enforcement against no enforcement", "Everything fixed in advance, with its result",
                      "47 seconds before the first results", "o person other than the author has reviewed"):
             assert part in text, (where, part)
 
