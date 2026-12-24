@@ -1,6 +1,6 @@
 # data/
 
-Tidied pulls from data.ny.gov (the Socrata SODA API) for nyc-bus-cameras. These are pulls and
+Tidied pulls from data.ny.gov (the Socrata SODA API) for nyc-bus-camera-effect. These are pulls and
 coverage checks only. Nothing here compares speeds before and after cameras, or camera routes
 against other routes.
 

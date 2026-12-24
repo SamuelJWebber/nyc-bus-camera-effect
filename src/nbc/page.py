@@ -68,8 +68,10 @@ ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdi
     "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’. In the public copy of the "
     "repository the history was rewritten: files and sample values were left out (working notes, sample identifiers "
     "and times, the texts of MTA documents, data tables with exact times, old screenshots, earlier prints of the "
-    "paper), and words in files and commit messages were replaced or cut (names, paths, session words, commit ids), in "
-    "the frozen <code>SPEC.md</code> too (a working note's name and a commit id; no rule and no number); commit order and commit times are unchanged, and commit ids differ from the private original.</p>"
+    "paper), commits that only touched left-out files are gone, and words in files and commit messages were replaced or "
+    "cut (names, paths, words from the working sessions, test-run tags, commit ids), in the frozen <code>SPEC.md</code> "
+    "too (a working note's name and a commit id; no rule and no number); the order and times of the commits that remain "
+    "are unchanged, and commit ids differ from the private original.</p>"
     f"<p><strong>Who made this, and who checked it.</strong> {DISCLOSURE}</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
@@ -2081,7 +2083,7 @@ def build_html() -> tuple[str, list[str]]:
 <main>
 <header>
 <div class="topbar">
-<p class="kicker">nyc-bus-camera-effect · event study on data.ny.gov bus speeds</p>
+<p class="kicker">nyc-bus-camera-effect · event study on data.ny.gov bus speeds · Samuel J. Webber, December 2026</p>
 <button type="button" id="theme-toggle" class="btn no-print" aria-pressed="false">Dark theme</button>
 </div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>

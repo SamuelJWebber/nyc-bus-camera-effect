@@ -51,13 +51,14 @@ def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
         plain = re.sub(r"</?(code|strong)>|[`*]", "", text)
         assert ("history was rewritten: files and sample values were left out (working notes, sample identifiers and "
                 "times, the texts of MTA documents, data tables with exact times, old screenshots, earlier prints of th") in plain, rel
-        assert ("words in files and commit messages were replaced or cut (names, paths, session words, commit ids), in "
-                "the frozen SPEC.md too (a working note's name and a commit id; no rule and no number)") in plain, rel
+        assert ("commits that only touched left-out files are gone, and words in files and commit messages were replaced "
+                "or cut (names, paths, words from the working sessions, test-run tags, commit ids), in the frozen SPEC.md "
+                "too (a working note's name and a commit id; no rule and no number)") in plain, rel
         limits = plain[plain.index({"README.md": "What this does not show", "paper/paper.md": "6. What this does not show",
                                     "dist/index.html": "What this can’t tell you"}[rel]):]
         assert ("The rules were committed 47 seconds before the first results. That proves the order in this history, not "
                 "when the runs started.") in limits, rel
-        assert "commit order and commit times are unchanged, and commit ids differ from the private original" in text, rel
+        assert "the order and times of the commits that remain are unchanged, and commit ids differ from the private original" in text, rel
         assert "github.com/SamuelJWebber" not in text, rel
         assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
 
@@ -90,7 +91,8 @@ def test_first_screens_show_the_three_results_and_link_the_full_list():
                      "computed from public records", "o person other than the author has reviewed"):
             assert part in text, (where, part)
         assert "47 seconds" not in text, where  # it shows an order, not a reason to trust the result
-    assert "Samuel J. Webber" in tops["README"] and "Samuel J. Webber" in tops["paper"]
+    assert all("Samuel J. Webber, December 2026" in text for text in tops.values())
+    assert b"/Author (Samuel J. Webber)" in (ROOT / "paper" / "paper.pdf").read_bytes()
     assert "nyc-bus-camera-effect" in tops["page"] and 'name = "nyc-bus-camera-effect"' in _read("pyproject.toml")
 
 
