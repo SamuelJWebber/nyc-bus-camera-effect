@@ -120,7 +120,7 @@ The terms were read on 2026-12-23. This is a careful reading, not legal advice. 
 
 Credit, as a courtesy: Metropolitan Transportation Authority, via data.ny.gov (`ki2b-sg5y`, `cudb-vcni`, `r6db-kkzj`, `58t6-89vi`, `kufs-yh3x`, `kh8p-hcbm`), pulled 15 December 2026; NYC Department of Transportation, Bus Lanes - Local Streets, via NYC Open Data (`ycrg-ses3`). The tables here are reworked by the author; the agencies do not endorse them.
 
-This repository's licence does not cover third-party data: the data above stay under their sources' terms. No licence file has been added yet.
+**Licences.** The code is under the MIT licence (`LICENSE`); the text and figures are under CC BY 4.0 (`LICENSE-TEXT.md`). Neither covers third-party data: the data above stay under their sources' terms.
 
 ## Tests
 

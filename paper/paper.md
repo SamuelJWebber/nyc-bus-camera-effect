@@ -221,6 +221,8 @@ Two AI review sessions checked the main result in their own way. One reran it an
 
 **What the command does not recompute.** The test inside routes needs stretch speeds and violation counts that are not committed. The data tables themselves come from the agencies' sites, which revise them.
 
+**Reuse.** The code is under the MIT licence, and the text and figures are under CC BY 4.0. Neither covers the agencies' data (section 3).
+
 ## 8. References
 
 Links are as given in `docs/PRIOR-ART.md`, which records references 1 to 7 as opened on 15 December 2026. Reference 8 is cited for the method and was not opened for this paper.

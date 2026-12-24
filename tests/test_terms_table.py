@@ -41,6 +41,9 @@ def test_the_violation_tables_carry_no_vehicle_no_place_and_no_time_of_day():
 
 def test_credit_and_licence_sentence():
     sec = _section()
-    assert "This repository's licence does not cover third-party data" in sec
+    assert "MIT licence (`LICENSE`)" in sec and "CC BY 4.0 (`LICENSE-TEXT.md`)" in sec
+    assert "Neither covers third-party data" in sec
+    assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
+    assert "creativecommons.org/licenses/by/4.0/" in (ROOT / "LICENSE-TEXT.md").read_text(encoding="utf-8")
     assert "Metropolitan Transportation Authority, via data.ny.gov" in sec
     assert "NYC Department of Transportation" in sec and "via NYC Open Data" in sec

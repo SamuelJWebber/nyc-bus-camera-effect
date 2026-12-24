@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Event study of NYC bus-mounted enforcement cameras (ABLE/ACE) on weekday bus speeds against routes still waiting for cameras."
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 dependencies = [
     "numpy",
     "pandas",
