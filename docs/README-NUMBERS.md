@@ -75,6 +75,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
 | each number within 1e-9 | `reproduce.py` | `TOL` | 1e-9 | absolute up to size 1, relative above |
+| 13 minutes; 15 steps | none | the last line `python reproduce.py` prints | "15 passed, 0 failed, 794 s in all" | 794 / 60; a measurement, not a committed figure |
 | 7.6 million records | `data/manifest.json` | `data/violation_counts_route_month.csv`, `records` | 7597185 | 1 place |
 | the red-team session's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is that session's own count, on the state of commit 8f54d25; 84 + 28 = 112 |
 
