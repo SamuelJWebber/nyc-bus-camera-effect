@@ -33,7 +33,7 @@ INTERVALS = [  # file, path to an object with est, lo and hi in percent
     (R, SENS, "AB", "route_first_mean"), (R, SENS, "AB", "pretrend", TREND),
     (R, SENS, "AB", "pretrend", "post_minus_pre_level"), (R, SENS, "AB", "pretrend", "linear_trend_fit_e-24_to_-4"),
     (R, SENS, "AB", "without_B62_B26_low_enforcement"), (R, SENS, "AB", "control_anticipation", "months_12"),
-    (R, SENS, "A", "pretrend", "post_minus_pre_level"), (R, SENS, "A", "pretrend", TREND),
+    (R, SENS, "A", "pretrend", "post_minus_pre_level"),
     (R, SENS, "H", "post_e0_6"), (R, SENS, "H", "control_anticipation", "months_6"),
     (R, "R11", "result", "summaries_pct", "post"),
     (C, "R13", "AB_R13a_no_fixed_camera_controls", "post_pct"), (C, "R13", "AB_R13b_no_new_lane_controls", "post_pct"),
@@ -89,8 +89,10 @@ def expected() -> list[tuple[str, list[str]]]:
     level, trend = (get(R, "sensitivity_after_breaker_round1", "A", "pretrend", k)
                     for k in ("post_minus_pre_level", "linear_trend_fit_e-12_to_-4"))
     out.append((f"{R}: 2022-23 group, first screen", [
-        f"the change is {pct(level['est'])} ({pct(level['lo'])} to {pct(level['hi'])}); carrying the earlier trend "
-        f"forward instead gives {pct(trend['est'])} ({pct(trend['lo'])} to {pct(trend['hi'])})"]))
+        f"the change is {pct(level['est'])} ({pct(level['lo'])} to {pct(level['hi'])}); if their rise over "
+        f"the nine months before cameras had continued, they averaged {-trend['est']:.2f}% short of it ({pct(trend['lo'])} to {pct(trend['hi'])})"]))
+    out.append((f"{R}: 2022-23 group, section 5.3", [
+        f"(months -12 to -4) had continued, they averaged {-trend['est']:.2f}% short of it ({pct(trend['lo'])} to {pct(trend['hi'])})"]))
     for key in (AB, A, B, H):
         d = get(V, key)
         out.append((f"{V}: {key} routes", [f"{d['n_events_with_post_estimates']} of {d['n_events']}"]))

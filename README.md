@@ -12,7 +12,7 @@
 
 **Three results fixed in advance that the 0.0% does not show:**
 
-- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This does not settle whether cameras slowed buses. These routes already stood 0.92% below their reference month in the year before cameras: against that level the change is +0.05% (-0.68% to +0.82%); carrying the earlier trend forward instead gives -2.80% (-5.33% to -0.44%). Both adjustments were added later.
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This does not settle whether cameras slowed buses. These routes already stood 0.92% below their reference month in the year before cameras: against that level the change is +0.05% (-0.68% to +0.82%); if their rise over the nine months before cameras had continued, they averaged 2.80% short of it (-5.33% to -0.44%). Both adjustments were added later.
 - **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
 - **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few.
 
@@ -60,7 +60,7 @@ All figures are percent changes in weekday bus speed against same-borough routes
 | ACE added in 2024 to routes that already had ABLE (secondary) | | +0.76% | -0.07% to +1.64% | no verdict defined |
 | Held out: first cameras in 2025-26 (ACE), scored once | 45 (19) | -0.14% | -0.92% to +0.66% | no |
 
-The 0.0% pools two groups that point in different directions, and neither is a clean reading on its own: the 2022-23 group's before-period is not flat (it sat 0.9% below its reference month and was rising towards it), and the 2024 group's interval is too wide to call. For the 2022-23 group the two usual ways of allowing for that disagree: subtracting the before-period level gives +0.05% (-0.68% to +0.82%), and carrying forward a straight line fitted on months -12 to -4 gives -2.80% (-5.33% to -0.44%) (both post hoc, `results/robust/summary.json`). That group alone does not settle it.
+The 0.0% pools two groups that point in different directions, and neither is a clean reading on its own: the 2022-23 group's before-period is not flat (it sat 0.9% below its reference month and was rising towards it), and the 2024 group's interval is too wide to call. For the 2022-23 group the two usual ways of allowing for that disagree: subtracting the before-period level gives +0.05% (-0.68% to +0.82%), and if their rise over the nine months before cameras (months -12 to -4) had continued, they averaged 2.80% short of it (-5.33% to -0.44%) (both post hoc, `results/robust/summary.json`). That group alone does not settle it.
 
 **The held-out routes.** Routes that got cameras in 2025-26 show no gain over their first six months or so either. This is a thin check, and it shares data with the main result. Of the 19 routes, 8 are still in the estimate at month 6, 4 at month 7, and months 8 to 11 rest on one route (BX5), which therefore carries about 40% of the twelve-month average. Over months 0 to 6 alone the estimate is -0.41% (-1.45% to +0.47%) (post hoc). And these routes' months before their own cameras are part of the comparison pool for the 2024 group, so the two results share data. The frozen field `held_out_agrees` in `results/verdict.json` is `true`, and `SPEC.md` section 9 says the headline reports whether the held-out set "agrees"; the red-team session judged that word too strong, which is why it is not used here.
 

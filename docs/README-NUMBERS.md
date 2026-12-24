@@ -49,7 +49,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
 | data to November 2026 | `data/speeds_route_month.csv.gz` | last `month` | 2026-11-01 | the month's name |
-| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%); with the earlier trend carried forward -2.80% (-5.33% to -0.44%) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level`; `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.92; 0.05, -0.68, 0.82; -2.8, -5.33, -0.44 | none |
+| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%); had their rise over the nine months -12 to -4 continued, on average 2.80% short of it (-5.33% to -0.44%) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level`; `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.92; 0.05, -0.68, 0.82; -2.8, -5.33, -0.44 | a straight line fitted to the nine monthly gaps, carried into months 0 to 11; the average distance from it |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
 | the 24th, S46, has no estimate, for two reasons | `SPEC.md` | section 6, "Settled" note; "Changes after freeze", entry 4 | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate"; "S46's base month (2024-08) sits inside the fare-free-pilot segment that ends at 2024-09" | S46 is the one verdict-set route among them (section 4, set B) |
@@ -99,7 +99,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | ABLE group sat 0.9% below its reference month | V | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est` | -0.92 | 1 place |
 | and was rising towards it | `results/confirm/att_A_primary.csv` | column `att`, e = -12 .. -3 | -1.75% at e = -12, -1.86% at -11, -0.26% at -4, -0.06% at -3 (each 100 * (exp(att) - 1)) | direction only |
 | ABLE group, level adjustment: +0.05% (-0.68% to +0.82%) | R | `sens.A.pretrend.post_minus_pre_level` | 0.05, -0.68, 0.82 | none; post hoc |
-| ABLE group, trend on -12 to -4: -2.80% (-5.33% to -0.44%) | R | `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -2.8, -5.33, -0.44 | none; post hoc |
+| ABLE group, rise over months -12 to -4 continued: 2.80% short of it (-5.33% to -0.44%) | R | `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -2.8, -5.33, -0.44 | none; post hoc |
 | "the first six months or so" | ATTH | `n_events` by `e` | 19 routes at e = 0, 8 at e = 6, 4 at e = 7 | wording from RT verdict 6 |
 | of the 19 routes, 8 at month 6 | ATTH | `n_events` at e = 6 | 8 | none |
 | 4 at month 7 | ATTH | `n_events` at e = 7 | 4 | none |

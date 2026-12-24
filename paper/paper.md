@@ -12,7 +12,7 @@
 
 **Three results fixed in advance that the 0.0% does not show:**
 
-- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This does not settle whether cameras slowed buses. These routes already stood 0.92% below their reference month in the year before cameras: against that level the change is +0.05% (-0.68% to +0.82%); carrying the earlier trend forward instead gives -2.80% (-5.33% to -0.44%). Both adjustments were added later.
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This does not settle whether cameras slowed buses. These routes already stood 0.92% below their reference month in the year before cameras: against that level the change is +0.05% (-0.68% to +0.82%); if their rise over the nine months before cameras had continued, they averaged 2.80% short of it (-5.33% to -0.44%). Both adjustments were added later.
 - **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
 - **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few.
 
@@ -135,7 +135,7 @@ Peak hours alone give -0.11% (-0.94% to +0.81%) and off-peak hours +0.03% (-0.88
 
 ### 5.3 The two groups differ, and neither settles the question alone
 
-The 2022-23 group reads "no, slower", but its before-period is not flat: -0.92% (-1.63% to -0.33%). The two usual ways of allowing for that disagree. Subtracting the before-period level leaves +0.05% (-0.68% to +0.82%). Carrying forward a straight line fitted to months -12 to -4 gives -2.80% (-5.33% to -0.44%). Both were added later.
+The 2022-23 group reads "no, slower", but its before-period is not flat: -0.92% (-1.63% to -0.33%). The two usual ways of allowing for that disagree. Subtracting the before-period level leaves +0.05% (-0.68% to +0.82%). If their rise over the nine months before cameras (months -12 to -4) had continued, they averaged 2.80% short of it (-5.33% to -0.44%). Both were added later.
 
 The 2024 group's before-period is flat, but its interval is too wide for the rule to call.
 

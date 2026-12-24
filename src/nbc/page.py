@@ -566,6 +566,14 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     return answer, held, who
 
 
+def rise_continued(trend: dict, months: str = "") -> str:
+    """The straight-line adjustment in plain words. The line is fitted to the nine months -12 to -4 and rises in the only
+    group this is used for; the figure is the average distance from it over months 0 to 11, not where the routes end."""
+    return (f"if their rise over the nine months before cameras{months} had continued, they averaged "
+            f"{abs(trend['est']):.2f}% {'short of' if trend['est'] < 0 else 'above'} it "
+            f"({fmt_ci(trend['lo'], trend['hi'], 2)})")
+
+
 def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robust: dict | None) -> str:
     """Under the answer: one line on trust, then the three results fixed in advance that a reader of the headline alone
     would miss, the least flattering first. Everything else fixed in advance is in REGISTERED.md."""
@@ -582,7 +590,7 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robus
         note = (f" This does not settle whether cameras slowed buses. These routes already stood {abs(pre):.2f}% "
                 f"{'below' if pre < 0 else 'above'} their reference month in the year before cameras: against that level "
                 f"the change is {fmt_pct(level['est'], 2)} ({fmt_ci(level['lo'], level['hi'], 2)}); "
-                f"carrying the earlier trend forward instead gives {num(trend)}. Both adjustments were added later.")
+                f"{rise_continued(trend)}. Both adjustments were added later.")
     fy = (used or {}).get("first_year") or {}
     enforced = (f" {fmt_int(fy['either'])} of the {fmt_int(fy['routes'])} comparison routes run on streets with fixed "
                 f"city cameras or bus lanes changed since 2018, an objection that is not settled." if fy else "")
@@ -976,8 +984,7 @@ def sets_section(verdict: dict, confirm: dict, robust: dict | None = None) -> st
             line = (f"‘{esc(a.get('verdict'))}’ by the rule, but its before-period is {flat_words} "
                     f"({fmt_pct(apre.get('est'))}), and the two usual ways of allowing for that disagree. "
                     f"Subtracting the before-gap leaves {fmt_pct(diff, 2) if is_num(diff) else 'n/a'}: nothing. "
-                    f"Carrying forward the straight-line trend of months {MINUS}12 to {MINUS}4 gives "
-                    f"{fmt_pct(trend['est'])} ({fmt_ci(trend.get('lo'), trend.get('hi'))}): a slowdown. The monthly "
+                    f"I{rise_continued(trend, f' (months {MINUS}12 to {MINUS}4)')[1:]}: a slowdown. The monthly "
                     f"gaps rise towards the reference month and fall after it, which fits neither a steady drift nor "
                     f"a clean step. Set A alone does not settle whether bus-lane cameras slowed these routes.")
         elif same and a.get("pre_flat") is False:
@@ -1546,6 +1553,9 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
                           f"({fmt_ci(pw['lo'], pw['hi'])}, {esc(_direction(pw))}) relative to other stretches on "
                           f"the same route.")
     items = [
+        "<strong>The camera routes are not a random draw.</strong> The MTA chose which routes got cameras and when. "
+        "Nothing here shows the early routes would otherwise have moved like the later ones, apart from the "
+        "before-period test, which the 2022\u201323 group fails.",
         "<strong>Cameras often came with new bus lanes.</strong> NYC DOT says it brings cameras “as soon as "
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
         "design cannot separate them; dropping the routes with a known new lane (R6 above) changes little.",
@@ -1560,7 +1570,8 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
         f"checks show no gain either.{dilution_extra}",
         f"<strong>Staten Island</strong> has too few waiting routes to compare against{none_txt}.",
         f"<strong>Congestion pricing.</strong> Routes with {cbd_txt} of their mileage inside the Manhattan toll zone "
-        "are not used from January 2025, as camera routes or as comparisons.",
+        "are not used from January 2025, as camera routes or as comparisons. One comparison named in <code>SPEC.md</code> "
+        "section 2, inside the congestion zone only, was never run.",
         "<strong>Queens redesign.</strong> For every Queens local route the months June to September 2025 are dropped "
         "and the series split there; splitting each route at its own phase instead gives the same numbers (above).",
         "<strong>Not the first study of its kind.</strong> González and Silva (2025, <em>Journal of Urban "
