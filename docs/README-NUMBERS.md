@@ -35,17 +35,18 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| pulled on 2026-12-15 | `data/README.md` | "429/403 status" paragraph | "All pulls ran on 2026-12-15 between 15:59 and 16:13 UTC" | none |
+| pulled on 2026-12-15 | `data/README.md` | "429/403 status" paragraph | "All pulls for the main result ran on 2026-12-15 between 15:59 and 16:14 UTC"; the later ones ran the same day | none |
 | 24 routes | V | `verdict_set_A_plus_B.n_events` | 24 | none |
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
-| the 24th has too few waiting routes in its borough | `SPEC.md` | section 6, "Settled" note | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate" | S46 is the one verdict-set route among them (section 4, set B) |
+| the 24th, S46, has no estimate, for two reasons | `SPEC.md` | section 6, "Settled" note; "Changes after freeze", entry 4 | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate"; "S46's base month (2024-08) sits inside the fare-free-pilot segment that ends at 2024-09" | S46 is the one verdict-set route among them (section 4, set B) |
 | 24 months before to 24 after | CS | `config.e_min`, `config.e_max` | -24, 24 | none |
 | at least 3 waiting routes | CS | `config.min_controls` | 3 | none |
 | 1,999 bootstrap draws | CS | `config.n_boot` | 1999 | none |
 | warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
+| assumed for these 24 routes | `data/external/dates.csv`; `SPEC.md` | `first_fine` rows of the 24 routes' first cameras; "Changes after freeze", entry 3 | each reads "(derived)" | none |
 | sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
 | commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
 | 16:12:01 and 16:12:48 UTC, 47 seconds apart | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)"; "The gap is 47 s" | `git log` shows the same times |
@@ -122,6 +123,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | never-camera routes -0.42% | R | `citywide_trend_AB.citywide_trend_pct` | -0.42 | none |
 | +1% over a route can be +5% on a fifth of it | none | arithmetic only | | 1% / (1/5) = 5%; an illustration, not a result (RT, last paragraph) |
 | stretches +0.69% (-1.28% to +3.21%) | S | `primary_warning_selection.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 0.6917, -1.2825, 3.2128 | 2 places |
+| second year: -0.16% (-1.99% to +1.52%), 13 routes falling to 3 | V; ATT | `verdict_set_A_plus_B.post_e12_23_pct`; `n_events` at e = 12 and 20 | -0.16, -1.99, 1.52; 13, 3 | mean of the 9 months with an estimate (`n_e` 9) |
 | trend through -12 to -4: -0.43% (-2.60% to +1.94%), "cannot tell" | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |
 | the two other adjustments keep "no" | R | `sens.AB.pretrend.post_minus_pre_level.reading`, `["linear_trend_fit_e-24_to_-4"].reading` | "no", "no" | count |
 

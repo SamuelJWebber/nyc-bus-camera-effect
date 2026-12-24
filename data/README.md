@@ -19,7 +19,9 @@ against other routes.
   every output file. The code writes it.
 - `data/external/` belongs to another worker and is not described here.
 
-**429/403 status: none.** All pulls ran on 2026-12-15 between 15:59 and 16:13 UTC. There was one
+**429/403 status: none.** All pulls for the main result ran on 2026-12-15 between 15:59 and 16:14 UTC. The pulls
+for the checks added later ran the same day, after the freeze: bus lanes 16:56, Queens 16:59 to 17:05 (both described
+below), and the stretch queries (`results/stretches/README.md`). There was one
 transient `ProxyError` from the local egress proxy during the violations daily windows. It was
 retried once and succeeded. No HTTP error came from data.ny.gov.
 
