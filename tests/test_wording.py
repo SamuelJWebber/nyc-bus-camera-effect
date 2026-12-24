@@ -48,7 +48,10 @@ def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
     for rel in ("README.md", "paper/paper.md", "dist/index.html"):
         text = _read(rel)
         assert DISCLOSURE in text, rel
-        assert "history was rewritten to remove working notes and sample identifiers" in text, rel
+        assert ("history was rewritten to remove working notes, sample identifiers and sample times, the texts of MTA "
+                "documents, data tables that carried exact times, old screenshots and earlier prints of th") in text, rel
+        assert "commit order and commit times are unchanged, and commit ids differ from the private original" in text, rel
+        assert "github.com/SamuelJWebber" not in text, rel
         assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
 
 

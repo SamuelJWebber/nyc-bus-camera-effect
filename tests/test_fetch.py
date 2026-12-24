@@ -210,7 +210,7 @@ def test_route_labels_for_slash_and_typo_labels():
 def test_first_last_from_monthly():
     rows = [
         {"bus_route_id": "M15+", "violation_type": "MOBILE BUS LANE", "violation_status": "VIOLATION ISSUED",
-         "n": "5", "first_occurrence_min": "2019-10-07T07:06:54.000", "first_occurrence_max": "2019-10-31T20:00:00.000"},
+         "n": "5", "first_occurrence_min": "2019-10-07T07:00:00.000", "first_occurrence_max": "2019-10-31T20:00:00.000"},
         {"bus_route_id": "M15+", "violation_type": "MOBILE BUS LANE", "violation_status": "TECHNICAL ISSUE/OTHER",
          "n": "2", "first_occurrence_min": "2019-10-08T07:00:00.000", "first_occurrence_max": "2019-10-30T07:00:00.000"},
         {"bus_route_id": "M15+", "violation_type": "MOBILE BUS LANE", "violation_status": "VIOLATION ISSUED",
@@ -279,6 +279,17 @@ def test_trim_metadata_never_saves_samples_of_identifier_columns():
         assert not fetch.is_identifier(public)
 
 
+def test_trim_metadata_never_saves_sample_times_of_single_violations():
+    cc = {"non_null": 5, "null": 1, "smallest": "SECRET-1", "largest": "SECRET-9", "top": [{"item": "SECRET-5"}]}
+    cols = [{"fieldName": f, "name": f, "dataTypeName": t, "cachedContents": cc} for f, t in
+            (("first_occurrence", "calendar_date"), ("last_occurrence", "calendar_date"), ("other", "fixed_timestamp"))]
+    t = fetch.trim_metadata({"id": "kh8p-hcbm", "columns": cols})
+    assert "SECRET" not in json.dumps(t)
+    assert all(c["note"] == fetch.TIMES_WITHHELD and c["non_null"] == 5 for c in t["columns"])
+    # elsewhere a date column holds whole months or hours, not single events
+    assert fetch.trim_metadata({"id": "cudb-vcni", "columns": cols})["columns"][0]["top"] == ["SECRET-5"]
+
+
 def test_mta_documents_are_linked_not_committed():
     assert list(fetch.META.glob("*.txt")) == []
     table = (fetch.META / "DOCUMENTS.md").read_text(encoding="utf-8")
@@ -300,6 +311,15 @@ def test_committed_metadata_holds_no_vehicle_or_fine_identifier():
                 seen.append(c["fieldName"])
                 assert c["top"] == [] and c["smallest"] is None and c["largest"] is None, (p.name, c["fieldName"])
     assert sorted(seen) == ["vehicle_id", "violation_id"]
+
+
+def test_committed_metadata_holds_no_time_of_a_single_violation():
+    text = (fetch.META / "kh8p-hcbm.json").read_text(encoding="utf-8")
+    times = [c for c in json.loads(text)["columns"] if c["dataTypeName"] in fetch.TIME_TYPES]
+    assert [c["fieldName"] for c in times] == ["first_occurrence", "last_occurrence"]
+    for c in times:
+        assert c["top"] == [] and c["smallest"] is None and c["largest"] is None and c["note"] == fetch.TIMES_WITHHELD
+    assert not re.search(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d", text)
 
 
 # --- csv helpers ------------------------------------------------------------

@@ -1,0 +1,672 @@
+{
+  "id": "kh8p-hcbm",
+  "name": "MTA Bus Automated Camera Enforcement Violations: Beginning October 2019",
+  "description": "This dataset contains records of violations, including issued violations and those rejected for business reasons. Each row represents an individual violation of a vehicle double parked or blocking a bus lane or bus stop.",
+  "attribution": "Metropolitan Transportation Authority",
+  "category": "Transportation",
+  "createdAt": 1755098571,
+  "publicationDate": 1755112804,
+  "rowsUpdatedAt": 1797012089,
+  "viewLastModified": 1797008407,
+  "tags": [
+    "new york city transit",
+    "nyct",
+    "mta bus",
+    "mtabc",
+    "bus",
+    "bus routes",
+    "monthly",
+    "violations",
+    "violators",
+    "coordinates",
+    "locations",
+    "bus stops",
+    "enforcement"
+  ],
+  "createdAt_utc": "2025-08-13T15:22:51Z",
+  "publicationDate_utc": "2025-08-13T19:20:04Z",
+  "rowsUpdatedAt_utc": "2026-12-11T18:01:29Z",
+  "viewLastModified_utc": "2026-12-11T17:00:07Z",
+  "custom_fields": {
+    "Dataset Summary": {
+      "Posting Frequency": "Monthly",
+      "Organization": "New York City Transit, MTA Bus Company",
+      "Contact Information": "OpenData@mtahq.org",
+      "Time Period": "Beginning October 2019",
+      "Coverage": "New York City",
+      "Granularity": "Violation ID",
+      "Dataset Owner": "Metropolitan Transportation Authority"
+    },
+    "Additional Resources": {
+      "See Also": "https://metrics.mta.info/"
+    },
+    "Dataset Information": {
+      "Agency": "Metropolitan Transportation Authority"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "MTA_ACEViolations_Overview.pdf",
+      "assetId": "97705606-28f8-4869-8d12-f51724514016",
+      "name": "MTA_ACEViolations_Overview.pdf"
+    },
+    {
+      "filename": "MTA_ACEViolations_DataDictionary.pdf",
+      "assetId": "7e5d97fd-315d-4ced-9ed2-878f0cc5cdc9",
+      "name": "MTA_ACEViolations_DataDictionary.pdf"
+    }
+  ],
+  "columns": [
+    {
+      "fieldName": "violation_id",
+      "name": "Violation ID",
+      "dataTypeName": "text",
+      "description": "Unique identifier assigned for each violation.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": null,
+      "largest": null,
+      "top": [],
+      "note": "sample values not saved: this column identifies one vehicle, person or fine"
+    },
+    {
+      "fieldName": "vehicle_id",
+      "name": "Vehicle ID",
+      "dataTypeName": "text",
+      "description": "Hashed license plate number for the vehicle in violation. Can be used to identify repeat violators.",
+      "non_null": "7528872",
+      "null": "68313",
+      "smallest": null,
+      "largest": null,
+      "top": [],
+      "note": "sample values not saved: this column identifies one vehicle, person or fine"
+    },
+    {
+      "fieldName": "first_occurrence",
+      "name": "First Occurrence",
+      "dataTypeName": "calendar_date",
+      "description": "Datetime of the first occurrence captured by the first bus.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": null,
+      "largest": null,
+      "top": [],
+      "note": "sample values not saved: each is the exact time of one violation"
+    },
+    {
+      "fieldName": "last_occurrence",
+      "name": "Last Occurrence",
+      "dataTypeName": "calendar_date",
+      "description": "Datetime of the second occurrence captured by the second bus.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": null,
+      "largest": null,
+      "top": [],
+      "note": "sample values not saved: each is the exact time of one violation"
+    },
+    {
+      "fieldName": "violation_status",
+      "name": "Violation Status",
+      "dataTypeName": "text",
+      "description": "Event rejection reason or notice/document status.",
+      "non_null": "7597001",
+      "null": "184",
+      "smallest": "DRIVER/VEHICLE INFO MISSING",
+      "largest": "VIOLATION ISSUED",
+      "top": [
+        "VIOLATION ISSUED",
+        "TECHNICAL ISSUE/OTHER",
+        "DRIVER/VEHICLE INFO MISSING",
+        "EXEMPT - COMMERCIAL UNDER 20",
+        "EXEMPT - EMERGENCY VEHICLE",
+        "EXEMPT - BUS/PARATRANSIT",
+        "EXEMPT - OTHER"
+      ]
+    },
+    {
+      "fieldName": "violation_type",
+      "name": "Violation Type",
+      "dataTypeName": "text",
+      "description": "Bus stop, bus lane, double parked",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": "MOBILE BUS LANE",
+      "largest": "MOBILE DOUBLE PARKED",
+      "top": [
+        "MOBILE DOUBLE PARKED",
+        "MOBILE BUS STOP",
+        "MOBILE BUS LANE"
+      ]
+    },
+    {
+      "fieldName": "bus_route_id",
+      "name": "Bus Route ID",
+      "dataTypeName": "text",
+      "description": "Bus Route ID that the violation occurred on. Some bus routes overlap, see the overview documentation for more information.",
+      "non_null": "7586436",
+      "null": "10749",
+      "smallest": "B1",
+      "largest": "S79+",
+      "top": [
+        "M15+",
+        "M101",
+        "BX19",
+        "BX36",
+        "BX41+",
+        "B44+",
+        "Q44+",
+        "B46+",
+        "BX12+",
+        "M100",
+        "B35",
+        "B82+",
+        "B41",
+        "BX6+",
+        "Q54",
+        "M60+",
+        "BX35",
+        "Q58",
+        "BX28",
+        "Q43"
+      ]
+    },
+    {
+      "fieldName": "violation_latitude",
+      "name": "Violation Latitude",
+      "dataTypeName": "number",
+      "description": "The approximate latitude of the captured violation, based on the latitude of the second bus that observes the event.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": "40.534409",
+      "largest": "40.913451",
+      "top": [
+        "40.862803",
+        "40.862707",
+        "40.862797",
+        "40.86271",
+        "40.8628",
+        "40.862704",
+        "40.862802",
+        "40.862713",
+        "40.862806",
+        "40.862801",
+        "40.862708",
+        "40.651629",
+        "40.862804",
+        "40.820996",
+        "40.651626",
+        "40.862794",
+        "40.862749",
+        "40.862702",
+        "40.862799",
+        "40.862798"
+      ]
+    },
+    {
+      "fieldName": "violation_longitude",
+      "name": "Violation Longitude",
+      "dataTypeName": "number",
+      "description": "The approximate longitude of the captured violation, based on the longitude of the second bus that observes the event.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": "-74.184422",
+      "largest": "-73.701051",
+      "top": [
+        "-73.891863",
+        "-73.891852",
+        "-73.891858",
+        "-73.891856",
+        "-73.891864",
+        "-73.891862",
+        "-73.891857",
+        "-73.891859",
+        "-73.891869",
+        "-73.891853",
+        "-73.891851",
+        "-73.89185",
+        "-73.891865",
+        "-73.891861",
+        "-73.891846",
+        "-73.891854",
+        "-73.891867",
+        "-73.89186",
+        "-73.891914",
+        "-73.891847"
+      ]
+    },
+    {
+      "fieldName": "stop_id",
+      "name": "Stop ID",
+      "dataTypeName": "text",
+      "description": "The bus stop ID of the closest previous bus stop.",
+      "non_null": "7579328",
+      "null": "17857",
+      "smallest": "100017",
+      "largest": "984012",
+      "top": [
+        "401779",
+        "402611",
+        "404170",
+        "401756",
+        "401707",
+        "102946",
+        "401738",
+        "104556",
+        "401704",
+        "303417",
+        "402112",
+        "303477",
+        "303376",
+        "303672",
+        "404995",
+        "102750",
+        "104242",
+        "303687",
+        "403690",
+        "405348"
+      ]
+    },
+    {
+      "fieldName": "stop_name",
+      "name": "Stop Name",
+      "dataTypeName": "text",
+      "description": "The corresponding bus stop name.",
+      "non_null": "7579328",
+      "null": "17857",
+      "smallest": "108 AV/SUTPHIN BLVD",
+      "largest": "ZEREGA AV/CASTLE HILL AV",
+      "top": [
+        "2 AV/E 23 ST",
+        "BROADWAY/ISHAM ST",
+        "W 207 ST/10 AV",
+        "WEBSTER AV/E 180 ST",
+        "UTICA AV/CHURCH AV",
+        "2 AV/E 78 ST",
+        "WEBSTER AV/BEDFORD PARK BLVD",
+        "SUTPHIN BLVD/HILLSIDE AV",
+        "1 AV/E 67 ST",
+        "2 AV/E 125 ST",
+        "WEBSTER AV/E 170 ST",
+        "MADISON ST/CATHERINE ST",
+        "WEBSTER AV/E 204 ST",
+        "1 AV/E 57 ST",
+        "BEDFORD AV/LAFAYETTE AV",
+        "W 125 ST/SAINT NICHOLAS AV",
+        "UTICA AV/WINTHROP ST",
+        "SOUTHERN BLVD/ALDUS ST",
+        "NOSTRAND AV/NEWKIRK AV",
+        "WEBSTER AV/E 167 ST"
+      ]
+    },
+    {
+      "fieldName": "bus_stop_latitude",
+      "name": "Bus Stop Latitude",
+      "dataTypeName": "number",
+      "description": "Latitude for the bus stop.",
+      "non_null": "7579328",
+      "null": "17857",
+      "smallest": "40.53454",
+      "largest": "40.912377",
+      "top": [
+        "40.737516",
+        "40.868072",
+        "40.864421",
+        "40.772922",
+        "40.76487",
+        "40.867348",
+        "40.802473",
+        "40.852176",
+        "40.758829",
+        "40.689351",
+        "40.712064",
+        "40.640085",
+        "40.679421",
+        "40.807514",
+        "40.86711",
+        "40.812995",
+        "40.651373",
+        "40.821618",
+        "40.795919",
+        "40.861287"
+      ]
+    },
+    {
+      "fieldName": "bus_stop_longitude",
+      "name": "Bus Stop Longitude",
+      "dataTypeName": "number",
+      "description": "Longitude for the bus stop.",
+      "non_null": "7579328",
+      "null": "17857",
+      "smallest": "-74.192639",
+      "largest": "-73.701373",
+      "top": [
+        "-73.981202",
+        "-73.919801",
+        "-73.918721",
+        "-73.955434",
+        "-73.958109",
+        "-73.883511",
+        "-73.933855",
+        "-73.898105",
+        "-73.962462",
+        "-73.955002",
+        "-73.997462",
+        "-73.948517",
+        "-73.929",
+        "-73.883742",
+        "-73.901337",
+        "-73.930468",
+        "-73.938795",
+        "-73.93877",
+        "-73.891854",
+        "-73.809594"
+      ]
+    },
+    {
+      "fieldName": "violation_georeference",
+      "name": "Violation Georeference",
+      "dataTypeName": "point",
+      "description": "Violation location.  Open Data platform-generated geocoding information from supplied address components. Point-type location is the centroid of the address components provided and does not reflect a specific address if the street address component is not provided. Point-type location is supplied in \"POINT ( )\" format.",
+      "non_null": "7597185",
+      "null": "0",
+      "smallest": null,
+      "largest": null,
+      "top": [
+        {
+          "coordinates": [
+            -73.905087,
+            40.849139
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.879543,
+            40.875501
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905044,
+            40.849129
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.879542,
+            40.875501
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.949388,
+            40.64891
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -74.004435,
+            40.651596
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905045,
+            40.849129
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.949386,
+            40.648911
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905045,
+            40.84913
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.879542,
+            40.875498
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.984811,
+            40.642077
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.914907,
+            40.686071
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.879542,
+            40.875503
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.885199,
+            40.866338
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905084,
+            40.849137
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905045,
+            40.849131
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.906716,
+            40.849994
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.906684,
+            40.849963
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.936216,
+            40.848632
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.905079,
+            40.849136
+          ],
+          "type": "Point"
+        }
+      ]
+    },
+    {
+      "fieldName": "bus_stop_georeference",
+      "name": "Bus Stop Georeference",
+      "dataTypeName": "point",
+      "description": "Bus stop location.  Open Data platform-generated geocoding information from supplied address components. Point-type location is the centroid of the address components provided and does not reflect a specific address if the street address component is not provided. Point-type location is supplied in \"POINT ( )\" format.",
+      "non_null": "7579328",
+      "null": "17857",
+      "smallest": null,
+      "largest": null,
+      "top": [
+        {
+          "coordinates": [
+            -73.981202,
+            40.737516
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.919801,
+            40.868072
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.918721,
+            40.864421
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.955434,
+            40.772922
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.958109,
+            40.76487
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.883511,
+            40.867348
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.933855,
+            40.802473
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.898105,
+            40.852176
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.962462,
+            40.758829
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.955002,
+            40.689351
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.997462,
+            40.712064
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.948517,
+            40.640085
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.929,
+            40.679421
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.883742,
+            40.86711
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.901337,
+            40.812995
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.930468,
+            40.651373
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.938795,
+            40.821618
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.93877,
+            40.795919
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.891854,
+            40.861287
+          ],
+          "type": "Point"
+        },
+        {
+          "coordinates": [
+            -73.809594,
+            40.705382
+          ],
+          "type": "Point"
+        }
+      ]
+    }
+  ],
+  "pulled_utc": "2026-12-15T15:59:52Z"
+}

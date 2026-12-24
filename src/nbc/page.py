@@ -66,8 +66,9 @@ ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdi
     "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
     "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
     "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’. In the public copy of the "
-    "repository the history was rewritten to remove working notes and sample identifiers; commit order and commit "
-    "times are unchanged, and commit ids differ from the private original.</p>"
+    "repository the history was rewritten to remove working notes, sample identifiers and sample times, the texts of "
+    "MTA documents, data tables that carried exact times, old screenshots and earlier prints of the paper; commit "
+    "order and commit times are unchanged, and commit ids differ from the private original.</p>"
     f"<p><strong>Who made this, and who checked it.</strong> {DISCLOSURE}</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words

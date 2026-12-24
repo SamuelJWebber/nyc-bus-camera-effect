@@ -322,7 +322,7 @@ def test_set_a_note_gives_both_readings(built, verdict):
     assert "not a camera effect" not in note and "drift that was already there" not in note
     robust = json.loads(page.PATHS["robust_summary"].read_text(encoding="utf-8"))
     tr = robust["sensitivity_after_breaker_round1"]["A"]["pretrend"]["linear_trend_fit_e-12_to_-4"]
-    assert pct_str(tr["est"]) in note and "does not settle" in note
+    assert f"averaged {-tr['est']:.2f}% short of it" in note and "does not settle" in note
 
 
 def test_other_enforcement_parts_reads_r13_and_queens():

@@ -241,15 +241,28 @@ META_KEEP = [
 IDENTIFIER_RE = re.compile(r"vehicle|plate|licen[cs]e|registration|owner|driver|person|summons|"
                            r"(^|_)vin($|_)|^(violation|record|unique)_?(id|key|number)$", re.I)
 SAMPLES_WITHHELD = "sample values not saved: this column identifies one vehicle, person or fine"
+# In the table of single violations a sample of a time column is one real violation's time, exact to the second.
+SINGLE_EVENT_TABLES = ("kh8p-hcbm",)
+TIME_TYPES = ("calendar_date", "date", "fixed_timestamp", "floating_timestamp")
+TIMES_WITHHELD = "sample values not saved: each is the exact time of one violation"
 
 
 def is_identifier(field_name: str | None) -> bool:
     return bool(IDENTIFIER_RE.search(field_name or ""))
 
 
+def withheld_note(dataset: str | None, column: dict) -> str | None:
+    """Why a column's sample values are not saved, or None if they are."""
+    if is_identifier(column.get("fieldName")) or is_identifier(column.get("name")):
+        return SAMPLES_WITHHELD
+    if dataset in SINGLE_EVENT_TABLES and column.get("dataTypeName") in TIME_TYPES:
+        return TIMES_WITHHELD
+    return None
+
+
 def trim_metadata(full: dict) -> dict:
     """Keep the parts of /api/views/<id>.json a reader needs (names, descriptions, dates). Sample values of
-    identifier columns (see IDENTIFIER_RE) are dropped."""
+    identifier columns, and of time columns in the table of single violations, are dropped (see withheld_note)."""
     out = {k: full.get(k) for k in META_KEEP}
     for k in ("createdAt", "publicationDate", "rowsUpdatedAt", "viewLastModified"):
         if isinstance(full.get(k), (int, float)):
@@ -262,8 +275,8 @@ def trim_metadata(full: dict) -> dict:
     cols = []
     for c in full.get("columns", []):
         cc = c.get("cachedContents") or {}
-        private = is_identifier(c.get("fieldName")) or is_identifier(c.get("name"))
-        if private:
+        note = withheld_note(full.get("id"), c)
+        if note:
             cc = {k: v for k, v in cc.items() if k in ("non_null", "null")}
         cols.append(
             {
@@ -276,7 +289,7 @@ def trim_metadata(full: dict) -> dict:
                 "smallest": cc.get("smallest"),
                 "largest": cc.get("largest"),
                 "top": [t.get("item") for t in (cc.get("top") or [])][:20],
-                **({"note": SAMPLES_WITHHELD} if private else {}),
+                **({"note": note} if note else {}),
             }
         )
     out["columns"] = cols
