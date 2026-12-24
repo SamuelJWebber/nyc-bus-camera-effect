@@ -624,8 +624,10 @@ def pull_hourly() -> None:
 # ---------------------------------------------------------------------------
 
 VIOL = "kh8p-hcbm"
-VIOL_MONTH_OUT = ["bus_route_id", "month", "violation_type", "violation_status", "n",
-                  "first_occurrence_min", "first_occurrence_max"]
+# Committed columns. The query also returns the exact first and last time in each cell, which `first_last_from_monthly`
+# turns into days. The times are not saved: a cell can count a single violation, and its time would pick out that record.
+VIOL_MONTH_OUT = ["bus_route_id", "month", "violation_type", "violation_status", "n"]
+VIOL_MONTH_CSV, VIOL_DAYS_CSV = "violation_counts_route_month.csv", "violation_days_first_last.csv"
 NULL_LABEL = ""  # SoQL null group values come back as empty strings in CSV
 
 
@@ -652,7 +654,7 @@ def viol_month_query(m: str) -> str:
 
 
 def first_last_from_monthly(rows: list[dict]) -> list[dict]:
-    """Per bus_route_id x violation_type: earliest and latest first_occurrence and count (all statuses)."""
+    """Per bus_route_id x violation_type: first and last day with a record, and the count (all statuses)."""
     acc: dict[tuple, dict] = {}
     for r in rows:
         key = (r["bus_route_id"], r["violation_type"])
@@ -661,8 +663,8 @@ def first_last_from_monthly(rows: list[dict]) -> list[dict]:
         a["last"] = max(a["last"], r["first_occurrence_max"])
         a["n"] += int(r["n"])
     return [
-        {"bus_route_id": k[0], "violation_type": k[1], "first_occurrence_first": v["first"][:19],
-         "first_occurrence_last": v["last"][:19], "n": v["n"]}
+        {"bus_route_id": k[0], "violation_type": k[1], "first_day": v["first"][:10],
+         "last_day": v["last"][:10], "n": v["n"]}
         for k, v in sorted(acc.items())
     ]
 
@@ -714,21 +716,21 @@ def pull_violations(before: int = 30, after: int = 150) -> None:
             rows.append(r)
     n_sum = sum(int(r["n"]) for r in rows)
     print(f"violations monthly: {len(rows)} rows, counts sum to {n_sum} (dataset count {total})")
-    write_csv(DATA / "violations_route_month.csv", rows, VIOL_MONTH_OUT)
+    write_csv(DATA / VIOL_MONTH_CSV, rows, VIOL_MONTH_OUT)
     update_manifest(
-        "data/violations_route_month.csv", source=VIOL,
+        f"data/{VIOL_MONTH_CSV}", source=VIOL,
         query=viol_month_query("2000-01-01").replace("'2000-01-01T00:00:00'", "'<month start>'")
         .replace("'2000-02-01T00:00:00'", "'<next month start>'") + " (one request per month)",
         pulled_utc=utc_now(), rows=len(rows), records=n_sum, dataset_count=total,
         months=f"{months[0]}..{months[-1]} ({len(months)})",
+        left_out="first_occurrence_min, first_occurrence_max (exact times; since 2026-12-23)",
     )
     fl = first_last_from_monthly(rows)
-    write_csv(DATA / "violations_route_first_last.csv", fl,
-              ["bus_route_id", "violation_type", "first_occurrence_first", "first_occurrence_last", "n"])
+    write_csv(DATA / VIOL_DAYS_CSV, fl, ["bus_route_id", "violation_type", "first_day", "last_day", "n"])
     update_manifest(
-        "data/violations_route_first_last.csv", source=VIOL,
+        f"data/{VIOL_DAYS_CSV}", source=VIOL,
         query="derived from the per-month aggregates above (min of monthly min, max of monthly max, sum of counts)",
-        pulled_utc=utc_now(), rows=len(fl),
+        pulled_utc=utc_now(), rows=len(fl), left_out="times of day (days only; since 2026-12-23)",
     )
     print(f"violations first/last: {len(fl)} rows")
 
