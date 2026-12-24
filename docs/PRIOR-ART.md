@@ -11,8 +11,8 @@ also unavailable for listing an organisation's repositories (session scope), so 
 
 **The claim to newness is still open, with one real caveat.** I found no study of New York's bus cameras, by
 anyone, that compares camera routes with routes still waiting for cameras using a staggered-adoption estimator,
-and none that runs a fake-early-start placebo or an overnight placebo. Every NYC number found is either a plain
-before-and-after (MTA, Streetsblog, student teams), a before-and-after with a handful of comparison
+and none that runs a fake-early-start placebo or an overnight placebo. Every NYC number found is either a figure
+given without a method (the MTA's, in Streetsblog), a plain before-and-after (student teams), a before-and-after with a handful of comparison
 routes and no formal test (student datathon teams), or a descriptive count (Gothamist, People-Oriented Cities).
 
 The caveat is method, not place: **González & Silva (2025, Journal of Urban Economics)** studied cameras on bus lanes
@@ -43,10 +43,10 @@ placebos. If someone did it, it is not findable on the open web as of 2026-12-15
 
 | # | Item | Who, when | What it estimated | Control routes? | Placebo / pre-trend? | Number | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | "Freeze Frame: Bus-mounted cameras are speeding up buses in and out of bus lanes" https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes | Streetsblog (Dave Colon) reporting an MTA board presentation, 2025-03-25 | Before-after on ACE routes | No | No | +5% citywide on camera routes; ~10% in bus lanes, ~20% on busways; BX35 +20% after cameras (Apr 2023) on top of +20% from the 181st St busway; segments of Q69 +22%, M101 +15%, Bx19 +12%; bus-stop blocking -40%; 9% repeat violators | opened |
+| 1 | "Freeze Frame: Fixed Cameras Are Speeding Up Buses In And Out of Bus Lanes" https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes | Streetsblog (Dave Colon) reporting an MTA board presentation, 2025-03-25 | No method given: "5% faster" on buses with the cameras | None named | No | +5% citywide on camera routes; ~10% in bus lanes, ~20% on busways; BX35 +20% after cameras (Apr 2023) on top of +20% from the 181st St busway; segments of Q69 +22%, M101 +15%, Bx19 +12%; bus-stop blocking -40%; 9% repeat violators | opened |
 | 2 | "SMILE! Bus lane cameras reduce collisions, speed up commutes" https://nyc.streetsblog.org/2023/04/25/smile-bus-lane-cameras-reduce-collisions-speed-up-commutes-according-to-mta-stats | Streetsblog, 2023-04-25, MTA figures | ABLE before-after | No | No | +5% speed, -25% crashes on ABLE routes | search summary |
 | 3 | NYC DOT, "New York City Bus Lane Camera Enforcement - 2024 Report" (covers 2022-23) https://www.nyc.gov/html/dot/downloads/pdf/bus-lane-camera-report.pdf | NYC DOT, 2025 (PDF metadata April 2025) | Counts, not speeds; says SBS packages gave +15-31% but camera share "difficult to isolate"; next report must give per-route before/after speeds (2024 law) | No | No | Of vehicles ticketed in 2022: 86% once, 9% twice, 5% 3+; 2023: 80/12/8. Lists the 188 fixed-camera locations and the 21 ABLE routes (see DATES.md) | opened |
-| 4 | NYC Comptroller (Lander), "Behind Schedule: How New York City's Bus System is Leaving Riders Behind" https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf | April 2025 | Review; repeats MTA's 5%; argues legal right-turns and drop-offs limit camera effect | No | No | "ACE ... produces limited improvements in bus speeds" | opened |
+| 4 | NYC Comptroller (Lander), "Behind Schedule: How New York City's Bus System Slow Rolls Riders" https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf | April 2025 | Review; repeats MTA's 5%; argues legal right-turns and drop-offs limit camera effect | No | No | "ACE ... produces limited improvements in bus speeds" | opened |
 | 5 | People-Oriented Cities, "How Much Faster Are We Moving?" https://img1.wsimg.com/blobby/go/87d8897e-0526-4b64-8769-54eb32823548/How-Much-Faster-Are-We-Moving%20-%20Final.pdf | Walter Hook & Annie Weinstock, spring 2025 | AM-peak end-to-end speed, Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes; B26 monthly | No | No | "did not find any speed impact"; most routes slowest in Oct 2024; B26 flat at ~6.1 mph. Note: it treats the June 2024 ACE start as the camera start on routes that had ABLE since 2019-23 | opened |
 | 6 | Gothamist (Liam Quigley), "The MTA bus routes that slowed down after cameras began ticketing double-parked drivers" https://gothamist.com/news/the-mta-bus-routes-that-slowed-down-after-cameras-began-ticketing-double-parked-drivers | 2026-07-27 | Before-after per camera route | No | No | ≥9 camera routes slowed ≥2%; Bx36 flat (covered plates); MTA blames Broadway Bridge construction; MTA counters +5% across 67 routes; cameras wrote ~404k double-parking tickets in 2025 vs 387k by NYPD | search summary (page goes to a bot paywall; Streetsblog 2026-07-28 headlines also summary only) |
 | 7 | Dataneers, MHC Datathon (Macaulay Honors College × MTA), "ACE" https://mhc-datathon.github.io/Dataneers/ACE | fall 2025 | % change in mph from 2019 baseline, time 0 = route start, 43 ACE routes vs 6 randomly chosen non-ACE routes (3 in the congestion zone incl. M12, M42; 3 in Brooklyn incl. B1, B100) | Yes, 6; not a staggered estimator | No test; notes a dip just before start | "around a 4-5% gain", held ~1 year; congestion pricing "stronger" | opened |
@@ -80,7 +80,7 @@ figures). The MTA "UITP award" page (5-30% speed, -20% crashes, -40% stop blocki
 
 Calibration: the only design like ours (Santiago) found **zero** for cameras on ordinary curb bus lanes and
 about **+5%** only where cars were fully excluded. Agency before-afters elsewhere say 3-6% (SEPTA) or 3-20%
-(SFMTA) with no control. The MTA's +5% is a before-after. So a true NYC effect of 0-3% on a route's monthly
+(SFMTA) with no control. The MTA's +5% comes without a method. So a true NYC effect of 0-3% on a route's monthly
 average is the realistic prior, which sits right on the brief's ±2% "No" band: the study needs tight intervals
 to say anything, and "cannot tell" is a likely honest outcome.
 

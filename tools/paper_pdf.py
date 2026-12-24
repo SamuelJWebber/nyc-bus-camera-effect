@@ -49,7 +49,10 @@ def main() -> int:
     title = re.search(r"^# (.+)$", SRC.read_text(encoding="utf-8"), re.M).group(1)
     base = SRC.parent.as_uri() + "/"
     # in-repository links mean nothing in a PDF that has left the repository, so only web links stay links
-    body = re.sub(r'<a href="(?!https?://)[^"]*">(.*?)</a>', r"\1", body)
+    body = re.sub(r'<a\s+href="(?!https://)[^"]*"[^>]*>(.*?)</a>', r"\1", body, flags=re.S)
+    left = [h for h in re.findall(r'href="([^"]*)"', body) if not h.startswith("https://")]
+    if left:
+        sys.exit(f"links that would carry a local path into the PDF: {left}")
     body = re.sub(r"<td([^>]*)>(?=[-+]?\d[\d.]*%( to [-+][\d.]+%)?</td>)", r'<td class="n"\1>', body)
     page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><base href="{base}"><title>{title}</title>'
             f"<style>{CSS}</style><body>{body}</body></html>")

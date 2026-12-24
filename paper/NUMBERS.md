@@ -13,8 +13,9 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| 0.0% | In the first year of fines, weekday bus speed on camera routes moved 0.0% against the waiting routes. (and 1 more) | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | one decimal, as the README rounds; no sign because it rounds to zero |
+| 0.0% | In the first year of fines, weekday bus speed on camera routes moved 0.0% against same-borough routes still waiting for cameras (and 1 more) | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | one decimal, as the README rounds; no sign because it rounds to zero |
 | -0.9%; +1.0% | The 95% interval runs from -0.9% to +1.0%. | `verdict_set_A_plus_B.post_e0_11_pct.lo`, `.hi` | -0.88, 1.02 | seen on the data | one decimal |
+| 24 routes; 2022-24 | On the 24 routes that got their first cameras in 2022-24 | `verdict_set_A_plus_B.n_events`; the two group names | 24; 2022_23 and 2024 | seen on the data |  |
 | +1%; one percent | That rules out a gain of more than about +1%. (and 2 more) | `verdict_set_A_plus_B.post_e0_11_pct.hi` | 1.02 | seen on the data | top of the interval, nearest whole percent |
 | -0.02%; -0.88% to +1.02% | table row: Both groups together (the main result) / 23 of 24 / -0.02% / -0.88% to +1.02% / no | `verdict_set_A_plus_B.post_e0_11_pct` (est, lo, hi) | -0.02, -0.88, 1.02 | seen on the data |  |
 | -0.02% | The real -0.02% is ordinary among them. | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | also `R10_placebo_in_space.real_post_pct` in `results/robust/summary.json` |
@@ -37,7 +38,7 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | +0.94%; -0.48% to +2.44% | table row: Speeds from 1 to 5 a.m., 15 routes / +0.94% / -0.48% to +2.44% / passes | `verdict_set_A_plus_B.placebo_overnight_pct` (est, lo, hi) | 0.94, -0.48, 2.44 | seen on the data |  |
 | +0.78%; -0.63% to +2.15% | table row: Daytime speeds, same file and routes / +0.78% / -0.63% to +2.15% / shown beside the night row | `verdict_set_A_plus_B.daytime_same_file_pct` (est, lo, hi) | 0.78, -0.63, 2.15 | seen on the data |  |
 | 15 routes | table row: Speeds from 1 to 5 a.m., 15 routes / +0.94% / -0.48% to +2.44% / passes (and 1 more) | `verdict_set_A_plus_B.overnight_events` | 15 | seen on the data |  |
-| -0.92%; -1.63% to -0.33% | The 2022-23 group reads "no, slower", but its before-period is not flat: -0.92% (-1.63% to -0.33%). | `set_A_ABLE_2022_23.pre_e-12_-4_pct` (est, lo, hi) | -0.92, -1.63, -0.33 | seen on the data |  |
+| -0.92%; -1.63% to -0.33% | The 2022-23 group reads "no, slower", but its before-period is not flat: -0.92% (-1.63% to -0.33%). (and, as "0.92% below their reference month", 1 more) | `set_A_ABLE_2022_23.pre_e-12_-4_pct` (est, lo, hi) | -0.92, -1.63, -0.33 | seen on the data |  |
 | +0.76%; -0.07% to +1.64% | They show +0.76% (-0.07% to +1.64%). | `addon_ACE_on_ABLE_routes.post_e0_11_pct` (est, lo, hi) | 0.76, -0.07, 1.64 | seen on the data | secondary set; no verdict defined |
 | -0.16%; -1.99% to +1.52% | Its average is -0.16% (-1.99% to +1.52%) and it has no verdict. | `verdict_set_A_plus_B.post_e12_23_pct` (est, lo, hi) | -0.16, -1.99, 1.52 | seen on the data | mean of the 9 months with an estimate (`n_e` 9); no verdict defined |
 | -1.80%; -3.90% to +0.28% | Set against waiting routes, the nine of those ten that have estimates show -1.80% (-3.90% to +0.28%), which reads "cannot tell". | `design_sample_not_for_verdict.post_e0_11_pct` (est, lo, hi) | -1.8, -3.9, 0.28 | seen on the data | stored as -1.8, -3.9, 0.28; not used for the verdict |
@@ -91,8 +92,8 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| +0.6% | Other choices of comparison routes put it between +0.6% and +1.3%. | `sensitivity_after_breaker_round1.AB.control_anticipation.months_12.hi` | 0.59 | seen on the data | lowest top in the README's "Other checks" table; one decimal; added later (post hoc) |
-| +1.9% | Removing a trend from the months before cameras puts it as high as +1.9%. | `sensitivity_after_breaker_round1.AB.pretrend["linear_trend_fit_e-12_to_-4"].hi` | 1.94 | seen on the data | one decimal; added later (post hoc) |
+| +0.6% | Other comparison routes put it between +0.6% and +1.3% | `sensitivity_after_breaker_round1.AB.control_anticipation.months_12.hi` | 0.59 | seen on the data | lowest top in the README's "Other checks" table; one decimal; added later (post hoc) |
+| +1.9% | removing a trend from the months before cameras puts it as high as +1.9%. | `sensitivity_after_breaker_round1.AB.pretrend["linear_trend_fit_e-12_to_-4"].hi` | 1.94 | seen on the data | one decimal; added later (post hoc) |
 | -0.20%; -1.24% to +0.85% | Counting every route equally instead gives -0.20% (-1.24% to +0.85%), added later. | `sensitivity_after_breaker_round1.AB.route_first_mean` (est, lo, hi) | -0.2, -1.24, 0.85 | seen on the data | a simpler interval (t across routes, ignores noise in the comparison means); added later (post hoc) |
 | -0.43%; -2.60% to +1.94% | Carrying forward a straight line fitted to months -12 to -4 gives -0.43% (-2.60% to +1.94%). | `sensitivity_after_breaker_round1.AB.pretrend.linear_trend_fit_e-12_to_-4` (est, lo, hi) | -0.43, -2.6, 1.94 | seen on the data | `reading` is "cannot tell"; added later (post hoc) |
 | +0.32%; -0.41% to +1.19% | Two other adjustments keep "no": subtracting the before-period level gives +0.32% (-0.41% to +1.19%), and a line fitted to months -24 to -4 gives +0.04% (-1.29% to +1.58%). | `sensitivity_after_breaker_round1.AB.pretrend.post_minus_pre_level` (est, lo, hi) | 0.32, -0.41, 1.19 | seen on the data | `reading` is "no"; added later (post hoc) |
@@ -126,7 +127,7 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| +1.3% | Other choices of comparison routes put it between +0.6% and +1.3%. | `R13.AB_R13c_neither.post_pct.hi` | 1.29 | seen on the data | highest top among the README's comparison choices; one decimal; added later (post hoc) |
+| +1.3% | Other comparison routes put it between +0.6% and +1.3% | `R13.AB_R13c_neither.post_pct.hi` | 1.29 | seen on the data | highest top among the README's comparison choices; one decimal; added later (post hoc) |
 | 0.00%; -0.86% to +1.10% | table row: On streets with fixed cameras / 24 / 0.00% / -0.86% to +1.10% / no | `R13.AB_R13a_no_fixed_camera_controls.post_pct` (est, lo, hi) | 0.0, -0.86, 1.1 | seen on the data | `class` is "no"; added later (post hoc) |
 | -0.01%; -0.90% to +1.06% | table row: On bus lanes opened or changed since 2018 / 29 / -0.01% / -0.90% to +1.06% / no | `R13.AB_R13b_no_new_lane_controls.post_pct` (est, lo, hi) | -0.01, -0.9, 1.06 | seen on the data | `class` is "no"; added later (post hoc) |
 | +0.13%; -0.80% to +1.29% | table row: Either of the two / 34 / +0.13% / -0.80% to +1.29% / no | `R13.AB_R13c_neither.post_pct` (est, lo, hi) | 0.13, -0.8, 1.29 | seen on the data | `class` is "no"; added later (post hoc) |
@@ -134,7 +135,7 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | Five | Five of the main routes had lanes opened or changed in the year of their first fine or the year before. | `R13.AB_R13d_lane_change_near_first_fine.n_events` | 5 | seen on the data |  |
 | three; 2 of their 7 | The second and third rows rest on fewer comparisons: in each, three Queens camera routes keep 2 of their 7 first-year months. | `R13.AB_R13b_no_new_lane_controls.events_losing_post_cells`, `R13.AB_R13c_neither.events_losing_post_cells` | Q5, Q53+, Q69: [7, 2] each, in both | seen on the data |  |
 | 2 of 85; 5 were unsure | In a hand check by the matching's own author, 2 of 85 matches that set a flag were wrong and 5 were unsure. | `matching_errors.hand_check.waiting_flag_setting`, `n`, `verdicts` | 85; correct 78, unsure 5, wrong 2 | seen on the data | checked by the author of the matching, without route maps |
-| 2018 | Of those, 34 (62%) run on streets with fixed city cameras, or on bus lanes opened or changed since 2018. If cameras changed driving across the whole city, this method would not see it. (and 2 more) | `parameters.LANE_CHANGE_FROM` | 2018 | set by rule |  |
+| 2018 | 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 If cameras changed driving across the whole city, this method would not see it. (and 2 more) | `parameters.LANE_CHANGE_FROM` | 2018 | set by rule |  |
 
 ## `results/stretches/summary.json`
 
@@ -149,8 +150,8 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | 55 | In that first year, 55 routes serve as comparison routes. (and 3 more) | `first_year.routes` | 55 | seen on the data | a count added after review |
-| 34 | Of those, 34 (62%) run on streets with fixed city cameras, or on bus lanes opened or changed since 2018. (and 2 more) | `first_year.either` | 34 | seen on the data |  |
-| 62% | Of those, 34 (62%) run on streets with fixed city cameras, or on bus lanes opened or changed since 2018. | `first_year.either_pct` | 61.8 | seen on the data | whole percent |
+| 34 | 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 (and 2 more) | `first_year.either` | 34 | seen on the data |  |
+| 62% | 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 | `first_year.either_pct` | 61.8 | seen on the data | whole percent |
 | 24 | Of the 55 comparison routes in the first year, 24 run on streets with fixed cameras and 29 on bus lanes opened or changed since 2018. (and 1 more) | `first_year.fixed_camera_street` | 24 | seen on the data |  |
 | 29 | Of the 55 comparison routes in the first year, 24 run on streets with fixed cameras and 29 on bus lanes opened or changed since 2018. (and 1 more) | `first_year.lane_opened_or_changed_since_2018` | 29 | seen on the data |  |
 | 11 | table row: Sharing 30% or more of their timed stops with a camera route / 11 / -0.10% / -0.97% to +0.90% / no | `first_year.shares_30pct_of_stops` | 11 | seen on the data |  |
@@ -217,7 +218,7 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| 5% | The MTA, as reported by Streetsblog (2025), compared speeds before and after on its camera routes and gave a gain of 5%. (and 1 more) | New York table, row 1 | "+5% citywide on camera routes" | unverified | another author's figure; page opened |
+| 5% | The MTA, as reported by Streetsblog (2025), said buses with the cameras move 5% faster. (and 1 more) | New York table, row 1 | "+5% citywide on camera routes" | unverified | another author's figure; page opened |
 | 2022; 2023 | NYC DOT (2025) counted bus-lane camera tickets for 2022 and 2023. | New York table, row 3 | "(covers 2022-23)" | unverified | another author's figure; PDF opened |
 | 5% | The NYC Comptroller (2025) repeated the 5%. | New York table, row 4 | "Review; repeats MTA's 5%" | unverified | another author's figure; PDF opened |
 | 15 camera routes; three | Hook and Weinstock (2025) compared morning-peak speeds on 15 camera routes in three separate months and found no gain. | New York table, row 5 | "Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes" | unverified | another author's figure; PDF opened |
@@ -235,4 +236,4 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | 1e-9 | In every other table each number must match to within 1e-9. | `TOL` | 1e-9 | set by rule | absolute up to size 1, relative above |
-| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 55 values or rows from the recomputed files in the paper's text |
+| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 57 values or rows from the recomputed files in the paper's text |

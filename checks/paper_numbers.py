@@ -83,8 +83,12 @@ def expected() -> list[tuple[str, list[str]]]:
     interval("results/confirm/summary.json: AB_naive_twfe_static", *(from_log(d[k]) for k in ("coef", "lo", "hi")), 1)
 
     v = get(V, AB)
-    out += [(f"{V}: headline", [f"{pct(v[POST]['est'], 1)} against the waiting routes"]),
-            (f"{V}: headline interval", [f"from {pct(v[POST]['lo'], 1)} to {pct(v[POST]['hi'], 1)}"])]
+    out += [(f"{V}: headline", [f"{pct(v[POST]['est'], 1)} against same-borough routes still waiting"]),
+            (f"{V}: headline interval", [f"95% interval {pct(v[POST]['lo'], 1)} to {pct(v[POST]['hi'], 1)}"])]
+    out.append((f"{V}: 2022-23 group before cameras", [f"stood {-get(V, A)['pre_e-12_-4_pct']['est']:.2f}% below their reference month"]))
+    level = get(R, "sensitivity_after_breaker_round1", "A", "pretrend", "post_minus_pre_level")
+    out.append((f"{R}: 2022-23 group, first screen", [
+        f"the change is {pct(level['est'])} ({pct(level['lo'])} to {pct(level['hi'])}, added later)"]))
     for key in (AB, A, B, H):
         d = get(V, key)
         out.append((f"{V}: {key} routes", [f"{d['n_events_with_post_estimates']} of {d['n_events']}"]))

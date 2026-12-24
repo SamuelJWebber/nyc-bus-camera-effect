@@ -6,17 +6,15 @@
 
 **When a New York bus route got enforcement cameras, did its weekday buses get faster than buses on same-borough routes still waiting for cameras?** The cameras ride on the buses and fine vehicles that block a bus lane or a bus stop, or double park.
 
-**No, by the rule fixed in advance.** In the first year of fines, weekday bus speed on camera routes moved 0.0% against the waiting routes. The 95% interval runs from -0.9% to +1.0%.
+**No, by the rule fixed in advance.** On the 24 routes that got their first cameras in 2022-24 (data to November 2026), weekday bus speed in the first year of fines moved 0.0% against same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%). That rules out a gain of more than about +1%; it does not show the gain was zero. It measures cameras added to a route's buses, not enforcement against no enforcement.
 
-**That rules out a gain of more than about +1%. It does not show that the gain was zero.** The +1% is the top of the interval, and it depends on choices. Other choices of comparison routes put it between +0.6% and +1.3%. Removing a trend from the months before cameras puts it as high as +1.9%.
-
-**How far to trust it.** It is computed from public records, by a method committed 47 seconds before the first results. It measures bus-mounted cameras added to a route, not enforcement against no enforcement: 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018. That objection is not settled. No person other than the author has reviewed this.
+**How far to trust it.** It is computed from public records, by a method committed 47 seconds before the first results. 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018, an objection that is not settled. No person other than the author has reviewed this.
 
 **Three results fixed in advance that the 0.0% does not show:**
 
-- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower".** They were not flat before cameras, so this is not a clean reading.
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This is not evidence that cameras slowed buses: these routes already stood 0.92% below their reference month in the year before cameras, and against that level the change is +0.05% (-0.68% to +0.82%, added later).
 - **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
-- **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few; a whole-route average can hide a local gain.
+- **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few.
 
 [Everything fixed in advance, with its result](../REGISTERED.md): `REGISTERED.md`.
 
@@ -24,7 +22,7 @@
 
 A search on 15 December 2026, logged in `docs/PRIOR-ART.md`, found no study of New York's bus cameras that compares camera routes with routes still waiting for them and allows for their different start dates. It found none that runs either of the two false-alarm tests used here. That is not proof that none exists: some sites refused to open. Figures below are the authors' own and were not checked.
 
-- **The MTA, as reported by Streetsblog (2025)**, compared speeds before and after on its camera routes and gave a gain of 5%. It used no comparison routes. [1] The NYC Comptroller (2025) repeated the 5%. [3]
+- **The MTA, as reported by Streetsblog (2025)**, said buses with the cameras move 5% faster. The article gives no method and names no comparison routes. [1] The NYC Comptroller (2025) repeated the 5%. [3]
 - **NYC DOT (2025)** counted bus-lane camera tickets for 2022 and 2023. It did not estimate what cameras did to speed, and said their share of the gains from wider bus projects is hard to separate out. [2]
 - **Hook and Weinstock (2025)** compared morning-peak speeds on 15 camera routes in three separate months and found no gain. They had no comparison routes, and they dated some routes to 2024 that had carried cameras for years. [4]
 - **Dataneers (2025)**, a student team, set 43 camera routes against six others and saw a gain of around 4-5%. It ran no statistical test, and two of the six are camera routes themselves, one from May 2025 and one from October 2026. [5]
@@ -62,6 +60,8 @@ The main result covers 24 routes in two groups.
 ### 4.2 Which routes they are compared with
 
 A comparison route must pass three tests. It is in the same borough. It is not an express route. And its own cameras, warning period included, start after the month being compared. A camera route needs at least 3 of them in a month, or that month is left empty. In the first year each comparison uses 5 to 16 routes, with a median of 13. One camera route, S46 on Staten Island, has no estimate. Its borough has too few waiting routes, and its last month before cameras falls inside a fare-free trial that no comparison may cross. That leaves 23 routes.
+
+The MTA chose which routes got cameras and when. Nothing here shows the early routes would otherwise have moved like the later ones, apart from the before-period test, which the 2022-23 group fails.
 
 ### 4.3 How the estimate is made
 
@@ -197,7 +197,7 @@ With no effect added, 95% of these made-up results fall between -0.81% and +0.82
 ## 6. What this does not show, worst first
 
 - **It does not compare enforcement with no enforcement. This is the strongest objection, and it is not settled.** Many comparison routes run on streets with some enforcement already, and they share drivers with the camera routes. Any deterrence that spread across the city would land on both sides and be subtracted. Table 3 does not answer this: a driver who grows careful everywhere is careful on the remaining routes too. Speeds did not rise on routes that never got cameras (-0.42%). That limits a hidden shared gain only if nothing else slowed the city in those months, which was not tested. A separate AI review session (section 4.6) left this objection standing.
-- **It does not show that cameras do nothing.** A gain of up to about one percent fits the data. When that session planted a true +1% in the camera routes' speeds, the rule read "cannot tell". So the "no" is about one point from "cannot tell".
+- **It does not show that cameras do nothing.** A gain of up to about one percent fits the data. That top of the interval depends on choices: other comparison routes put it between +0.6% and +1.3%, and removing a trend from the months before cameras puts it as high as +1.9%. When that session planted a true +1% in the camera routes' speeds, the rule read "cannot tell". So the "no" is about one point from "cannot tell".
 - **One reasonable adjustment turns the answer to "cannot tell".** Carrying forward a straight line fitted to months -12 to -4 gives -0.43% (-2.60% to +1.94%). Two other adjustments keep "no": subtracting the before-period level gives +0.32% (-0.41% to +1.19%), and a line fitted to months -24 to -4 gives +0.04% (-1.29% to +1.58%). All were added later.
 - **A whole-route average can hide a local gain.** A gain of 5% on a fifth of a route is 1% over the whole route. The one test inside routes, on 12 routes, compares the stretches that drew more fines with those that drew fewer. It cannot tell: +1.04% (-0.82% to +3.48%). A second way of picking the stretches, by warnings, was added after that was seen and gives +0.69% (-1.28% to +3.21%).
 - **Cameras and new bus lanes can arrive together.** This design cannot separate them. Five of the main routes had lanes opened or changed in the year of their first fine or the year before. They come out at +0.87% (-0.24% to +2.47%), too few routes to say more (added later).
@@ -223,9 +223,9 @@ Two AI review sessions checked the main result in their own way. One reran it an
 
 Links are as given in `docs/PRIOR-ART.md`, which records references 1 to 7 as opened on 15 December 2026. Reference 8 is cited for the method and was not opened for this paper.
 
-1. Streetsblog NYC, "[Freeze Frame: Bus-mounted cameras are speeding up buses in and out of bus lanes](https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes)", 25 March 2025.
+1. Streetsblog NYC, "[Freeze Frame: Fixed Cameras Are Speeding Up Buses In And Out of Bus Lanes](https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes)", 25 March 2025.
 2. NYC DOT, "[New York City Bus Lane Camera Enforcement - 2024 Report](https://www.nyc.gov/html/dot/downloads/pdf/bus-lane-camera-report.pdf)", 2025.
-3. NYC Comptroller, "[Behind Schedule: How New York City's Bus System is Leaving Riders Behind](https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf)", April 2025.
+3. NYC Comptroller, "[Behind Schedule: How New York City's Bus System Slow Rolls Riders](https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf)", April 2025.
 4. Walter Hook and Annie Weinstock, People-Oriented Cities, "[How Much Faster Are We Moving?](https://img1.wsimg.com/blobby/go/87d8897e-0526-4b64-8769-54eb32823548/How-Much-Faster-Are-We-Moving%20-%20Final.pdf)", spring 2025.
 5. Dataneers, Macaulay Honors College and MTA Datathon, "[ACE](https://mhc-datathon.github.io/Dataneers/ACE)", fall 2025.
 6. TJ-Team, "[Hunter on Time](https://github.com/MHC-Datathon/TJ-Team)", Macaulay Honors College and MTA Datathon, September 2025 (README read).
