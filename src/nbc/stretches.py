@@ -92,7 +92,7 @@ N_BOOT = 1999
 SEED = 20261215
 EARTH_R = 6371008.8
 
-# kh8p-hcbm labels per route (data/README.md section 1 and violations_route_first_last.csv, overview table).
+# kh8p-hcbm labels per route (data/README.md section 1 and violation_days_first_last.csv, overview table).
 # "own": labels whose records belong to the route; "borrowed": labels of a shared corridor whose records may come
 # from this route's buses (only records within 150 m of this route's stretches are kept; the rest are not counted
 # as unassigned for this route).

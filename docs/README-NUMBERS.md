@@ -9,7 +9,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 **C** = `results/corridors/summary.json`; **S** = `results/stretches/summary.json`;
 **CS** = `results/confirm/summary.json`; **ATT** = `results/confirm/att_AB_primary.csv`;
 **ATTH** = `results/heldout/att_H_primary.csv`; **RT** = `docs/REDTEAM-2026-12-15.md`;
-**B22** = `RUN-2026-12-22.md` (section "Soundness check"). The README calls RT's author "the outside reviewer" and the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
+RT was written by an AI session, "the red-team session" in the README. The README calls the set V names `verdict_set_A_plus_B` "both groups together". In R, **sens** =
 `sensitivity_after_breaker_round1`.
 
 ## The answer line and the chart
@@ -31,21 +31,33 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | 13 at month 11 | ATT | `n_events` at e = 11 | 13 | none |
 | falling to 3 in the second year | ATT | `n_events` at e = 20 (last row with an estimate) | 3 | none |
 
+**Results fixed in advance.** `REGISTERED.md` is written from the result files by `checks/registered.py` (its `--check`
+compares them). The README's first screen and "Chosen after seeing numbers" quote these:
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| stretches as fixed in advance: +1.04% (-0.82% to +3.48%) | S | `primary.headline_D_mile_weighted` | 1.04, -0.82, 3.48 | 2 places |
+| with the old rule for cutting series: -0.14% | CS | `runs.AB_R12_v0_mileage_splits.summaries_pct.post.est` | -0.14 | none |
+| the ten design routes: -1.80% with COVID months, +0.63% without | `results/design/summary.json` | `runs.design_primary`, `runs.design_R4_covid_dropped`: `summaries_pct.post.est` | -1.8, 0.63 | 9 and 6 routes with estimates |
+
 ## How it was done
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| pulled on 2026-12-15 | `data/README.md` | "429/403 status" paragraph | "All pulls ran on 2026-12-15 between 15:59 and 16:13 UTC" | none |
+| pulled on 2026-12-15 | `data/README.md` | "429/403 status" paragraph | "All pulls for the main result ran on 2026-12-15 between 15:59 and 16:14 UTC"; the later ones ran the same day | none |
 | 24 routes | V | `verdict_set_A_plus_B.n_events` | 24 | none |
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
+| data to November 2026 | `data/speeds_route_month.csv.gz` | last `month` | 2026-11-01 | the month's name |
+| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%); with the earlier trend carried forward -2.80% (-5.33% to -0.44%) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level`; `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.92; 0.05, -0.68, 0.82; -2.8, -5.33, -0.44 | none |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
-| the 24th has too few waiting routes in its borough | `SPEC.md` | section 6, "Settled" note | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate" | S46 is the one verdict-set route among them (section 4, set B) |
+| the 24th, S46, has no estimate, for two reasons | `SPEC.md` | section 6, "Settled" note; "Changes after freeze", entry 4 | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate"; "S46's base month (2024-08) sits inside the fare-free-pilot segment that ends at 2024-09" | S46 is the one verdict-set route among them (section 4, set B) |
 | 24 months before to 24 after | CS | `config.e_min`, `config.e_max` | -24, 24 | none |
 | at least 3 waiting routes | CS | `config.min_controls` | 3 | none |
 | 1,999 bootstrap draws | CS | `config.n_boot` | 1999 | none |
 | warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
+| assumed for these 24 routes | `data/external/dates.csv`; `SPEC.md` | `first_fine` rows of the 24 routes' first cameras; "Changes after freeze", entry 3 | each reads "(derived)" | none |
 | sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
 | commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
 | 16:12:01 and 16:12:48 UTC, 47 seconds apart | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)"; "The gap is 47 s" | `git log` shows the same times |
@@ -56,7 +68,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | two placebos | `SPEC.md` | section 10 | 12-months-early and 1 to 5 a.m. | count |
 | routes of 2025-26 held out | V | key `held_out_ACE_2025_26` | key name | none |
 | Twelve later changes | `SPEC.md` | "Changes after freeze" | entries numbered 1 to 12 | count |
-| seven verdicts of the outside reviewer | RT | numbered verdicts | items 1 to 7 | count |
+| seven verdicts of the red-team session | RT | numbered verdicts | items 1 to 7 | count |
 | ABLE fines for bus lanes only; ACE also for double parking and bus stops | `data/README.md` | section `ki2b-sg5y`, column `program` | "ABLE = Automated Bus Lane Enforcement ... ACE = Automated Camera Enforcement ... which added double-parking and bus-stop" | wording, not a number |
 
 ## Reproduce it
@@ -64,11 +76,10 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
-| 19 s, 12 s and 3 s | B22 | "Soundness check", rerun line | 18.7 s, 11.6 s, 3.2 s | whole seconds. A measurement on one laptop on 2026-12-22, written down in the state file; no committed result file holds it and the README says so |
-| seen on 2026-12-22, Python 3.12, pandas 3.1.2 | B22 | same | 2026-12-22, Python 3.12.10, pandas 3.1.2 | none |
-| 112 CSV files | `results/confirm/`, `results/heldout/` | `*.csv` in the two folders | 84 and 28 | 84 + 28 = 112 |
-| within 9e-15 | B22 | same | largest absolute difference 8.76e-15 | rounded up. From a rerun on one laptop whose output sits in an ignored folder; the README says so. The red team's report (RT, verdict 3) gives the same bound independently |
-| the outside reviewer's report counts 99 CSV files; the two folders hold 112 (moved here from the answer line in round 2) | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is the red team's own count, on commit 8f54d25, not recounted here; 84 + 28 = 112 |
+| each number within 1e-9 | `reproduce.py` | `TOL` | 1e-9 | absolute up to size 1, relative above |
+| 13 minutes; 15 steps | none | the last line `python reproduce.py` prints | "15 passed, 0 failed, 794 s in all" | 794 / 60; a measurement, not a committed figure |
+| 7.6 million records | `data/manifest.json` | `data/violation_counts_route_month.csv`, `records` | 7597185 | 1 place |
+| the red-team session's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is that session's own count, on the state of commit 8f54d25; 84 + 28 = 112 |
 
 ## The result in full
 
@@ -122,6 +133,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 | never-camera routes -0.42% | R | `citywide_trend_AB.citywide_trend_pct` | -0.42 | none |
 | +1% over a route can be +5% on a fifth of it | none | arithmetic only | | 1% / (1/5) = 5%; an illustration, not a result (RT, last paragraph) |
 | stretches +0.69% (-1.28% to +3.21%) | S | `primary_warning_selection.headline_D_mile_weighted.est_pct`, `.lo_pct`, `.hi_pct` | 0.6917, -1.2825, 3.2128 | 2 places |
+| second year: -0.16% (-1.99% to +1.52%), 13 routes falling to 3 | V; ATT | `verdict_set_A_plus_B.post_e12_23_pct`; `n_events` at e = 12 and 20 | -0.16, -1.99, 1.52; 13, 3 | mean of the 9 months with an estimate (`n_e` 9) |
 | trend through -12 to -4: -0.43% (-2.60% to +1.94%), "cannot tell" | R | `sens.AB.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.43, -2.6, 1.94, "cannot tell" | none |
 | the two other adjustments keep "no" | R | `sens.AB.pretrend.post_minus_pre_level.reading`, `["linear_trend_fit_e-24_to_-4"].reading` | "no", "no" | count |
 
@@ -164,9 +176,7 @@ Short names: **V** = `results/verdict.json`; **R** = `results/robust/summary.jso
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 214 tests pass, none skipped | `RUN-2026-12-23.md` | "Tests" | 214 passed, 0 skipped | rerun: the two commands in the README's Tests section |
-| 69 s, one Windows laptop, Python 3.12, 2026-12-23 | `RUN-2026-12-23.md` | "Tests" | 68.60 s | whole seconds. A measurement, not a committed figure; the README says so |
+| 231 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 231 passed | none |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
-| the workflow's last run: 202 tests, none skipped | B22 | "Test count" | "202 passed" with no "skipped" in the workflow log | none |
-| Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; held-out -0.1%, -0.9% to +0.7%, 19 of 45, 8, 4, 1 route, 40%; -0.4%, -1.4% to +0.5%; 8 routes, -1.4%, -2.2% to -0.7%; 24, 11, 13, 23 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, R and ATTH | headline block of the page | the same values as the rows above for -0.02%, -0.14%, -0.41%, -1.40% and their intervals and route counts | the page rounds to 1 place; no number is in the screenshot that is not already in the README |
-| 1280 by 900 pixels, 2026-12-22; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-22 |
+| Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; -0.87%, +1.08%, +1.04% and their intervals; 47 seconds; 34 of the 55; 23 and 19 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, S and `checks/comparison_routes.json` | top of the page | the same values as the rows above | none |
+| 1280 by 900 pixels, 2026-12-23; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |

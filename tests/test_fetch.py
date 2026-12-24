@@ -221,8 +221,8 @@ def test_first_last_from_monthly():
     out = fetch.first_last_from_monthly(rows)
     assert len(out) == 2
     lane = out[0]
-    assert lane["first_occurrence_first"] == "2019-10-07T07:06:54"
-    assert lane["first_occurrence_last"] == "2019-11-29T07:00:00"
+    assert lane["first_day"] == "2019-10-07"
+    assert lane["last_day"] == "2019-11-29"
     assert lane["n"] == 10
 
 

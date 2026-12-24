@@ -19,7 +19,9 @@ against other routes.
   every output file. The code writes it.
 - `data/external/` belongs to another worker and is not described here.
 
-**429/403 status: none.** All pulls ran on 2026-12-15 between 15:59 and 16:13 UTC. There was one
+**429/403 status: none.** All pulls for the main result ran on 2026-12-15 between 15:59 and 16:14 UTC. The pulls
+for the checks added later ran the same day, after the freeze: bus lanes 16:56, Queens 16:59 to 17:05 (both described
+below), and the stretch queries (`results/stretches/README.md`). There was one
 transient `ProxyError` from the local egress proxy during the violations daily windows. It was
 retried once and succeeded. No HTTP error came from data.ny.gov.
 
@@ -44,7 +46,7 @@ of `vehicle_id` (hashed licence plates) and `violation_id` are left out, and `fe
   is **when the cameras start producing records**. kh8p-hcbm has no warning status, so these data
   cannot say whether the date is the start of a warning period or of fines.
   `violations_route_daily_start.csv.gz` is there for that check. The 17 exceptions are listed
-  under `violations_route_first_last.csv` in section 2.
+  under `violation_days_first_last.csv` in section 2.
 - 102 rows: 21 ABLE (2019-10-07 to 2023-11-08) and 81 ACE (2024-06-20 to 2026-12-07). **All 21 ABLE
   routes appear again under ACE**, dated 2024-06-20, 2024-09-16 or 2024-09-30.
 
@@ -133,8 +135,8 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
 | `speeds_route_month_duplicates.csv` | cudb-vcni | 340 | the keys that were merged, with the source values |
 | `hourly_route_month.csv.gz` | r6db-kkzj | 126,236 (from 402,659 weekday rows) | 2023-01 to 2026-11, 47 months, 336-352 routes a month |
 | `route_cbd_share.csv` | r6db-kkzj | 336 | weekday 2024, all 12 months for every route |
-| `violations_route_month.csv` | kh8p-hcbm | 29,644 | 2019-10 to 2026-12 (to 12-08), 87 months, 7,597,185 records |
-| `violations_route_first_last.csv` | kh8p-hcbm | 210 | 83 route labels (one of them null) x type |
+| `violation_counts_route_month.csv` | kh8p-hcbm | 29,644 | 2019-10 to 2026-12 (to 12-08), 87 months, 7,597,185 records |
+| `violation_days_first_last.csv` | kh8p-hcbm | 210 | 83 route labels (one of them null) x type |
 | `violations_route_daily_start.csv.gz` | kh8p-hcbm | 135,142 | 99 route-program windows on 34 implementation dates |
 | `route_segments.csv.gz` | 58t6-89vi, kufs-yh3x | 8,291 | 2023-10 (4,173 segments, 345 routes); 2025-10 (4,118, 355 routes) |
 | `metadata/` | all six | 6 json + `DOCUMENTS.md` | metadata as of the pull; links to the MTA's 12 PDFs |
@@ -205,12 +207,17 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
   local routes such as M8, M9, M23+, M34+ and B39). Remember that "CBD" means a segment with *either*
   end inside the zone.
 
-### violations_route_month.csv
+### violation_counts_route_month.csv
+- **One row** is one bus route label, one calendar month, one type of violation and one processing status: `n` is how
+  many records of the source file fall there. 1,156 of the 29,644 rows count a single record.
+- **Changed 2026-12-23.** Until then this table was `violations_route_month.csv` and had two more columns, the exact
+  first and last time in each cell. In a cell of one that is the time of a single violation, which would pick out its
+  record in the open source file. No code read the columns, so they are gone. The counts are the same.
+  `results/stretches/README.md` still uses the old name.
 - Query (one request per calendar month of `first_occurrence`, so 87 requests):
   `SELECT bus_route_id, violation_type, violation_status, count(*) AS n, min(first_occurrence) AS first_occurrence_min, max(first_occurrence) AS first_occurrence_max WHERE first_occurrence >= '<month start>' AND first_occurrence < '<next month start>' GROUP BY bus_route_id, violation_type, violation_status ORDER BY bus_route_id, violation_type, violation_status`.
   Pulled 16:05-16:07 UTC.
-- Columns: `bus_route_id`, `month`, `violation_type`, `violation_status`, `n`,
-  `first_occurrence_min`, `first_occurrence_max`. A null shows as an empty string.
+- Columns: `bus_route_id`, `month`, `violation_type`, `violation_status`, `n`. A null shows as an empty string.
 - Check: the counts sum to **7,597,185, equal to `SELECT count(*)`**.
 - **The latest months are incomplete. Do not use 2026-10 onward as they stand.** VIOLATION ISSUED is
   157-172 k a month in 2026-06 to 2026-09, then **6,405 in 2026-10, 0 in 2026-11 and 0 in 2026-12**.
@@ -224,11 +231,12 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
   BUS/PARATRANSIT 387,215; EXEMPT - OTHER 315,231. Totals by type: DOUBLE PARKED 3,099,933; BUS STOP
   2,687,824; BUS LANE 1,809,428.
 
-### violations_route_first_last.csv
+### violation_days_first_last.csv
+- **Changed 2026-12-23**, for the same reason: it was `violations_route_first_last.csv` and gave the first and last
+  record to the second. It now gives the day.
 - Derived from the per-month aggregates above, with no extra request: the minimum of monthly minima,
   the maximum of monthly maxima, and the sum of counts. One row per `bus_route_id` x
-  `violation_type`, over all statuses. Columns: `bus_route_id`, `violation_type`,
-  `first_occurrence_first`, `first_occurrence_last`, `n`.
+  `violation_type`, over all statuses. Columns: `bus_route_id`, `violation_type`, `first_day`, `last_day`, `n`.
 - **Route labels that are not plain route ids:**
   - `BX28-BX38` (bus lane, from 2025-01-31, 10,477 records)
   - `BX12/BX22` (bus stop, 12 records)
@@ -250,6 +258,8 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
     unverified.
 
 ### violations_route_daily_start.csv.gz
+- **One row** is one route-program start, one route label, one day, one type and one status; `n` counts the records.
+  27,541 of the 135,142 rows count a single record. The day is the finest date; there is no time of day.
 - Query: one request per implementation date D that has labels (33 requests; 2026-12-07 has
   none yet), covering every route that starts on D.
   `SELECT bus_route_id, date_trunc_ymd(first_occurrence) AS day, violation_type, violation_status, count(*) AS n WHERE bus_route_id IN (<labels>) AND first_occurrence >= D-30d AND first_occurrence < D+151d GROUP BY bus_route_id, day, violation_type, violation_status ORDER BY ...`.

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 import math
 import re
 import shutil
 import subprocess
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -98,12 +100,15 @@ def drawn_months(path: Path) -> list[int]:
 def test_headline_verdict_word_and_numbers_match_verdict_json(built, verdict):
     ans = paragraph(built, "answer")
     word = verdict["headline"]["verdict"]
-    assert ans.startswith(page.VERDICT_WORD.get(word, word.capitalize()) + ".")
+    assert ans.startswith("No, by the rule fixed in advance." if word == "no" else page.VERDICT_WORD[word] + ".")
     post = verdict["verdict_set_A_plus_B"]["post_e0_11_pct"]
     assert pct_str(post["est"]) in ans
     assert f"95% interval {pct_str(post['lo'])} to {pct_str(post['hi'])}" in ans
     if word == "no":
-        assert "±2%" in ans
+        assert f"On the {verdict['verdict_set_A_plus_B']['n_events']} routes" in ans and f"data to {page.DATA_TO}" in ans
+        with gzip.open(page.ROOT / "data" / "speeds_route_month.csv.gz", "rt", encoding="utf-8") as fh:
+            last = max(row["month"] for row in csv.DictReader(fh))
+        assert date.fromisoformat(last[:7] + "-01").strftime("%B %Y") == page.DATA_TO
 
 
 def test_held_out_line_matches_verdict_json(built, verdict):
@@ -129,7 +134,8 @@ def test_held_out_line_matches_verdict_json(built, verdict):
     hsens = (robust.get("sensitivity_after_breaker_round1") or {}).get("H") or {}
     p06 = hsens.get("post_e0_6") or {}
     if p06:
-        assert pct_str(p06["est"]) in held
+        for k in ("est", "lo", "hi"):  # two places: the low end is -1.45 in the file
+            assert f"{p06[k]:+.2f}%".replace("-", MINUS) in held
     ca6 = (hsens.get("control_anticipation") or {}).get("months_6") or {}
     if ca6:
         assert pct_str(ca6["est"]) in held

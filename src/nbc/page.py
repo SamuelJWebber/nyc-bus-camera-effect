@@ -53,6 +53,10 @@ DEFAULT_OUT = ROOT / "dist" / "index.html"
 COMMAND = "PYTHONPATH=src python3 -m nbc.page"
 SPEC_FROZEN_COMMIT = "c3b8e5c"  # the commit that froze SPEC v1 (git log -- SPEC.md); not a result
 FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/heldout first appear
+DISCLOSURE = (  # the same sentence as in README.md and paper/paper.md (tests/test_wording.py)
+    "The analysis and code were produced by the author working with AI coding assistants (Anthropic's Claude); "
+    "\"red team\", \"breaker\" and \"review\" in this repository mean separate AI sessions that built none of the "
+    "work and were asked to break it; no person other than the author has reviewed it.")
 ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same
     f"<p><strong>Spec before result: what the evidence is.</strong> The design was frozen in commit "
     f"{SPEC_FROZEN_COMMIT} at 16:12:01 UTC on 2026-12-15, and the first confirmation results appear in commit "
@@ -61,7 +65,10 @@ ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdi
     "results folder held the design run (the first ten camera routes, which are not in the verdict) and "
     "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
     "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
-    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’.</p>")
+    "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’. In the public copy of the "
+    "repository the history was rewritten to remove working notes and sample identifiers; commit order and commit "
+    "times are unchanged, and commit ids differ from the private original.</p>"
+    f"<p><strong>Who made this, and who checked it.</strong> {DISCLOSURE}</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
 
@@ -259,11 +266,11 @@ LAYOUTS = {
     "wide": dict(w=820, ml=50, mr=20, mt=46, pb=310, xstep=6, ystep=1, r=4.0, font="wide",
                  ytitle="Gap in weekday speed, camera routes minus waiting routes",
                  base_label=["last month before cameras"], zero_label=["first fines"],
-                 zone_label="‘no effect’ zone (±2%), fixed in advance"),
+                 zone_label="‘no’ zone (±2%), fixed in advance"),
     "narrow": dict(w=380, ml=38, mr=12, mt=58, pb=300, xstep=12, ystep=2, r=2.5, font="narrow",
                    ytitle="Gap in weekday speed, camera minus waiting routes",
                    base_label=["last month", "before cameras"], zero_label=["first", "fines"],
-                   zone_label="‘no effect’ zone (±2%)"),
+                   zone_label="‘no’ zone (±2%), fixed in advance"),
 }
 E_MIN, E_MAX = -24, 24
 
@@ -454,6 +461,9 @@ def n_post(d: dict | None):
     return v if is_num(v) else d.get("n_events_with_estimates")
 
 
+DATA_TO = "November 2026"  # last month in data/speeds_route_month.csv.gz; tests/test_page.py checks it
+
+
 def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
              robust: dict | None = None) -> tuple[str, str, str]:
     v = verdict.get("verdict_set_A_plus_B", {}) or {}
@@ -461,18 +471,24 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     post = v.get("post_e0_11_pct") or {}
     est, lo, hi = post.get("est"), post.get("lo"), post.get("hi")
     W = VERDICT_WORD.get(word, word[:1].upper() + word[1:])
-    if word == "no":
-        tail = f"inside the ±{BAND:.0f}% band fixed in advance for ‘no’"
-    elif word == "no, slower":
+    tail = ""
+    if word == "no, slower":
         tail = f"inside the ±{BAND:.0f}% band fixed in advance and wholly below zero"
     elif word == "yes":
         tail = (f"above the +{BAND:.0f}% bar fixed in advance for ‘yes’, with a flat before-period and both "
                 f"placebos passed")
     else:
         tail = f"too uncertain for a yes or a no under the ±{BAND:.0f}% rule fixed in advance"
-    answer = (f'<strong class="verdict-word">{esc(W)}.</strong> In the first year of fines, camera routes’ '
-              f'weekday speed moved <strong>{fmt_pct(est)}</strong> relative to same-borough routes still waiting '
-              f'for cameras (95% interval {fmt_ci(lo, hi)}), {tail}.')
+    if word == "no":
+        answer = (f'<strong class="verdict-word">No,</strong> by the rule fixed in advance. On the {fmt_int(v.get("n_events"))} '
+                  f'routes that got their first cameras in 2022{NDASH}24 (data to {DATA_TO}), weekday bus speed in the first '
+                  f'year of fines moved <strong>{fmt_pct(est)}</strong> against same-borough routes still waiting for cameras '
+                  f'(95% interval {fmt_ci(lo, hi)}). That rules out a gain of more than about {hi:+.0f}%; it does not show the '
+                  f'gain was zero. It measures cameras added to a route’s buses, not enforcement against no enforcement.')
+    else:
+        answer = (f'<strong class="verdict-word">{esc(W)}.</strong> In the first year of fines, camera routes’ '
+                  f'weekday speed moved <strong>{fmt_pct(est)}</strong> relative to same-borough routes still waiting '
+                  f'for cameras (95% interval {fmt_ci(lo, hi)}), {tail}.')
 
     # held-out line (Red-Team Item 6: avoid unqualified "agree"; surface post_e0_6, thinning, control_anticipation, Set B pool overlap)
     hv = verdict.get("held_out_ACE_2025_26", {}) or {}
@@ -514,8 +530,8 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
         m06 = [int(ev_h[str(e)]) for e in range(0, 7) if is_num(ev_h.get(str(e)))]
         per_m = "5+ routes per month" if m06 and min(m06) >= 5 else f"{fmt_int(min(m06))}+ routes per month" if m06 else "more routes per month"
         caveat_parts.append(
-            f"Over months 0{NDASH}6 ({per_m}), the estimate is {fmt_pct(p06.get('est'))} "
-            f"({fmt_ci(p06.get('lo'), p06.get('hi'))}).")
+            f"Over months 0{NDASH}6 ({per_m}), the estimate is {fmt_pct(p06.get('est'), 2)} "
+            f"({fmt_ci(p06.get('lo'), p06.get('hi'), 2)}).")  # two places: the low end is -1.45, which one place blurs
     ca = hsens.get("control_anticipation") or {}
     ca6 = ca.get("months_6")
     if isinstance(ca6, dict) and is_num(ca6.get("est")):
@@ -548,6 +564,41 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
            f'({fmt_int(n_post(v))} have months after the first fine). Each is compared with routes of its own '
            f'borough that had no bus cameras yet but got them later, from the last month before cameras.')
     return answer, held, who
+
+
+def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robust: dict | None) -> str:
+    """Under the answer: one line on trust, then the three results fixed in advance that a reader of the headline alone
+    would miss, the least flattering first. Everything else fixed in advance is in REGISTERED.md."""
+    def num(d):
+        return f"{fmt_pct(d['est'], 2)} ({fmt_ci(d['lo'], d['hi'], 2)})"
+
+    a, b = verdict["set_A_ABLE_2022_23"], verdict["set_B_ACE_2024_new_routes"]
+    label, note = f"‘{esc(a['verdict'])}’.", ""
+    level, trend = (get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", k)
+                    for k in ("post_minus_pre_level", "linear_trend_fit_e-12_to_-4"))
+    if a["verdict"] == "no, slower" and not a["pre_flat"] and level and trend:
+        pre = a["pre_e-12_-4_pct"]["est"]
+        label = "‘no, slower’ by the rule’s label."
+        note = (f" This does not settle whether cameras slowed buses. These routes already stood {abs(pre):.2f}% "
+                f"{'below' if pre < 0 else 'above'} their reference month in the year before cameras: against that level "
+                f"the change is {fmt_pct(level['est'], 2)} ({fmt_ci(level['lo'], level['hi'], 2)}); "
+                f"carrying the earlier trend forward instead gives {num(trend)}. Both adjustments were added later.")
+    fy = (used or {}).get("first_year") or {}
+    enforced = (f" {fmt_int(fy['either'])} of the {fmt_int(fy['routes'])} comparison routes run on streets with fixed "
+                f"city cameras or bus lanes changed since 2018, an objection that is not settled." if fy else "")
+    items = [f"<strong>Routes of 2022{NDASH}23 alone:</strong> {num(a['post_e0_11_pct'])}, {label}{note}",
+             f"<strong>Routes of 2024 alone:</strong> {num(b['post_e0_11_pct'])}, ‘{esc(b['verdict'])}’."]
+    d = get(stretches, "primary", "headline_D_mile_weighted")
+    if d:
+        inside = {k: d[f"{k}_pct"] for k in ("est", "lo", "hi")}
+        reads = ", cannot tell" if inside["lo"] <= 0 <= inside["hi"] else ""
+        items.append(f"<strong>Inside routes,</strong> stretches with many fines against few: {num(inside)}{reads}.")
+    return (f'<p class="who" id="trust"><strong>How far to trust it.</strong> The method was committed 47 seconds before the '
+            f'first results.{enforced} No person other than the author has reviewed this.</p>'
+            f'<p class="who">Three results fixed in advance that this number does not show:</p>'
+            f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
+            f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
+            f'<a href="../paper/paper.md">The paper</a> (<a href="../paper/paper.pdf">PDF</a>)</p>')
 
 
 def rule_verdicts(verdict: dict) -> dict[str, str]:
@@ -823,11 +874,12 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
     hv = verdict.get("held_out_ACE_2025_26", {}) or {}
     rows = []
 
-    def tr(label, d, n, reading=None):
+    def tr(label, d, n, reading=None, dp=1):
         if isinstance(d, dict) and is_num(d.get("est")):
             r_txt = reading or d.get("reading") or band_reading(d)
             rows.append(f'<tr><th scope="row">{esc(label)}</th><td class="num">{fmt_int(n)}</td>'
-                        f'<td class="num">{fmt_pct(d["est"])}<br><span class="ci">{fmt_ci(d.get("lo"), d.get("hi"))}'
+                        f'<td class="num">{fmt_pct(d["est"], dp)}<br><span class="ci">'
+                        f'{fmt_ci(d.get("lo"), d.get("hi"), dp)}'
                         f'</span></td><td>{esc(r_txt)}</td></tr>')
 
     tr("As in the headline (months 0–11)", hv.get("post_e0_11_pct"), n_post(hv))
@@ -838,7 +890,7 @@ def heldout_alternatives(verdict: dict, robust: dict | None) -> str:
             names = [t for t in k.split("_")[1:] if re.match(r"^[A-Z]+\d", t)]
             tr(f"Without {' and '.join(names) or k}", x, x.get("n_events_post"))
     p06 = sens.get("post_e0_6")
-    tr("Months 0–6 only (5+ routes per month)", p06, get(p06, "n_events_post"))
+    tr("Months 0–6 only (5+ routes per month)", p06, get(p06, "n_events_post"), dp=2)
     ca = sens.get("control_anticipation") or {}
     if isinstance(ca, dict):
         for ck, cv in ca.items():
@@ -992,9 +1044,9 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
         return f'<tr><th scope="row">{method}</th><td>{routes}</td><td class="num">{val}{ci_html}</td></tr>'
 
     rows = [
-        tr("Before/after on camera routes alone (MTA-style)", f"first ten ABLE routes, 2019–22 ({fmt_int(d_n)})",
+        tr("Before/after on camera routes alone", f"first ten ABLE routes, 2019–22 ({fmt_int(d_n)})",
            fmt_pct(d_ba)),
-        tr("Before/after on camera routes alone (MTA-style)", f"verdict set ({fmt_int(ab_n)})", fmt_pct(ab_ba)),
+        tr("Before/after on camera routes alone", f"verdict set ({fmt_int(ab_n)})", fmt_pct(ab_ba)),
     ]
     trend = get(robust, "citywide_trend_AB", "citywide_trend_pct")
     if is_num(trend):
@@ -1023,8 +1075,8 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
                   f"cameras for years, so it is labelled biased and not used.")
     return (
         '<section id="mta" aria-labelledby="h-mta"><h2 id="h-mta">Why the MTA’s number differs</h2>'
-        '<p>The MTA’s +5% (quoted in the note that started this project, <code>BRIEF.md</code>, and in press reports of an MTA board presentation; this project '
-        'did not see the MTA’s own calculation) is a before/after on camera routes alone. A before/after counts '
+        '<p>The MTA’s +5% (quoted in press reports of an MTA board presentation; this project '
+        'did not see the MTA’s own calculation) comes without a method and names no comparison routes. A before/after on camera routes alone counts '
         'everything that moved bus speeds in those months — season, traffic, the recovery from the pandemic, new '
         f'bus lanes — as the cameras’ doing. On the first ten camera routes (2019–22) a before/after gives '
         f'{fmt_pct(d_ba)}, close to the MTA’s figure; set against routes still waiting for cameras, the same '
@@ -2019,8 +2071,7 @@ def build_html() -> tuple[str, list[str]]:
 </div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>
 <p class="answer" id="answer">{answer}</p>
-<p class="held" id="held-out">{held}</p>
-<p class="who">{who}</p>
+{first_screen(verdict, stretches, load_json(PATHS["comparison_routes"]), robust)}
 </header>
 
 <figure aria-labelledby="fig-title">
@@ -2046,6 +2097,8 @@ alike. Hover, tap, or focus the chart and use the arrow keys to read each month.
 <p class="caption">{esc(ref_txt)}{esc(ends)}{esc(h_txt)}</p>
 {table_view(ab, h, ref)}
 </figure>
+<p class="held" id="held-out">{held}</p>
+<p class="who">{who}</p>
 
 {sureness_section(verdict, robust)}
 {checks_section(verdict, confirm, robust)}

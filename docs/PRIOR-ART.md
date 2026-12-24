@@ -1,6 +1,6 @@
 # Prior art: do bus cameras speed up New York buses?
 
-Searched 2026-12-15 by a research worker (Claude Code). "Opened" = the page or PDF itself was read.
+Searched 2026-12-15 by a research worker (Claude Code, an AI session). "Opened" = the page or PDF itself was read.
 "Search summary" = only a search engine's summary or snippet was seen, so the figure may be wrong.
 mta.info was not fetched (the MTA refused this project). Sites that refused us today and were dropped:
 nap.nationalacademies.org (403), a860-gpp.nyc.gov (403, NYC government publications portal),
@@ -11,8 +11,8 @@ also unavailable for listing an organisation's repositories (session scope), so 
 
 **The claim to newness is still open, with one real caveat.** I found no study of New York's bus cameras, by
 anyone, that compares camera routes with routes still waiting for cameras using a staggered-adoption estimator,
-and none that runs a fake-early-start placebo or an overnight placebo. Every NYC number found is either a plain
-before-and-after (MTA, Streetsblog, student teams), a before-and-after with a handful of hand-picked comparison
+and none that runs a fake-early-start placebo or an overnight placebo. Every NYC number found is either a figure
+given without a method (the MTA's, in Streetsblog), a plain before-and-after (student teams), a before-and-after with a handful of comparison
 routes and no formal test (student datathon teams), or a descriptive count (Gothamist, People-Oriented Cities).
 
 The caveat is method, not place: **González & Silva (2025, Journal of Urban Economics)** studied cameras on bus lanes
@@ -21,7 +21,7 @@ single start date (December 2016), 12 routes and fixed intersection cameras, so 
 Borusyak et al. imputation estimator appears only in their yearly regressions. They found no effect of cameras on
 existing bus lanes (upper bound about +4%). So event-study evidence on bus-lane cameras with control routes is not
 new; "first such evidence for New York's staggered route starts, with routes still waiting for cameras as controls,
-and placebos" is. (Corrected 2026-12-15 by the manager after the breaker opened the PDF: an earlier version said
+and placebos" is. (Corrected 2026-12-15 after another AI session, the "breaker", opened the PDF: an earlier version said
 they "already ran exactly this kind of design", which overstated it. Details per the breaker's reading of the
 PDF, docs/BREAKER-ROUND1.md finding 8.)
 
@@ -33,7 +33,7 @@ Closest New York work, in order:
 2. **TJ-Team "Hunter on Time", same datathon**: M101 (ACE) against the parallel M102/M103 (no ACE) as a
    "placebo"/control check, plus t-tests; M101 +1.8% route-wide. One treated route, two controls, no event study.
    https://github.com/MHC-Datathon/TJ-Team (README opened)
-3. **People-Oriented Cities, "How Much Faster Are We Moving?" (Hook & Weinstock, spring 2025)**: 15-16 ABLE/ACE
+3. **People-Oriented Cities, "How Much Faster Are We Moving?" (Hook & Weinstock, spring 2025)**: 15 ABLE/ACE
    routes, three snapshot months, no control routes; found no speed gain. (opened)
 
 None of these uses routes waiting for cameras as a control group in a staggered design, and none runs the two
@@ -43,13 +43,13 @@ placebos. If someone did it, it is not findable on the open web as of 2026-12-15
 
 | # | Item | Who, when | What it estimated | Control routes? | Placebo / pre-trend? | Number | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | "Freeze Frame: Bus-mounted cameras are speeding up buses in and out of bus lanes" https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes | Streetsblog (Dave Colon) reporting an MTA board presentation, 2025-03-25 | Before-after on ACE routes | No | No | +5% citywide on camera routes; ~10% in bus lanes, ~20% on busways; BX35 +20% after cameras (Apr 2023) on top of +20% from the 181st St busway; segments of Q69 +22%, M101 +15%, Bx19 +12%; bus-stop blocking -40%; 9% repeat violators | opened |
+| 1 | "Freeze Frame: Fixed Cameras Are Speeding Up Buses In And Out of Bus Lanes" https://nyc.streetsblog.org/2025/03/25/freeze-frame-bus-mounted-cameras-are-speeding-up-buses-in-and-out-of-bus-lanes | Streetsblog (Dave Colon) reporting an MTA board presentation, 2025-03-25 | No method given: "5% faster" on buses with the cameras | None named | No | +5% citywide on camera routes; ~10% in bus lanes, ~20% on busways; BX35 +20% after cameras (Apr 2023) on top of +20% from the 181st St busway; segments of Q69 +22%, M101 +15%, Bx19 +12%; bus-stop blocking -40%; 9% repeat violators | opened |
 | 2 | "SMILE! Bus lane cameras reduce collisions, speed up commutes" https://nyc.streetsblog.org/2023/04/25/smile-bus-lane-cameras-reduce-collisions-speed-up-commutes-according-to-mta-stats | Streetsblog, 2023-04-25, MTA figures | ABLE before-after | No | No | +5% speed, -25% crashes on ABLE routes | search summary |
 | 3 | NYC DOT, "New York City Bus Lane Camera Enforcement - 2024 Report" (covers 2022-23) https://www.nyc.gov/html/dot/downloads/pdf/bus-lane-camera-report.pdf | NYC DOT, 2025 (PDF metadata April 2025) | Counts, not speeds; says SBS packages gave +15-31% but camera share "difficult to isolate"; next report must give per-route before/after speeds (2024 law) | No | No | Of vehicles ticketed in 2022: 86% once, 9% twice, 5% 3+; 2023: 80/12/8. Lists the 188 fixed-camera locations and the 21 ABLE routes (see DATES.md) | opened |
-| 4 | NYC Comptroller (Lander), "Behind Schedule: How New York City's Bus System is Leaving Riders Behind" https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf | April 2025 | Review; repeats MTA's 5%; argues legal right-turns and drop-offs limit camera effect | No | No | "ACE ... produces limited improvements in bus speeds" | opened |
+| 4 | NYC Comptroller (Lander), "Behind Schedule: How New York City's Bus System Slow Rolls Riders" https://comptroller.nyc.gov/wp-content/uploads/documents/Behind-Schedule-Bus-Report.pdf | April 2025 | Review; repeats MTA's 5%; argues legal right-turns and drop-offs limit camera effect | No | No | "ACE ... produces limited improvements in bus speeds" | opened |
 | 5 | People-Oriented Cities, "How Much Faster Are We Moving?" https://img1.wsimg.com/blobby/go/87d8897e-0526-4b64-8769-54eb32823548/How-Much-Faster-Are-We-Moving%20-%20Final.pdf | Walter Hook & Annie Weinstock, spring 2025 | AM-peak end-to-end speed, Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes; B26 monthly | No | No | "did not find any speed impact"; most routes slowest in Oct 2024; B26 flat at ~6.1 mph. Note: it treats the June 2024 ACE start as the camera start on routes that had ABLE since 2019-23 | opened |
 | 6 | Gothamist (Liam Quigley), "The MTA bus routes that slowed down after cameras began ticketing double-parked drivers" https://gothamist.com/news/the-mta-bus-routes-that-slowed-down-after-cameras-began-ticketing-double-parked-drivers | 2026-07-27 | Before-after per camera route | No | No | ≥9 camera routes slowed ≥2%; Bx36 flat (covered plates); MTA blames Broadway Bridge construction; MTA counters +5% across 67 routes; cameras wrote ~404k double-parking tickets in 2025 vs 387k by NYPD | search summary (page goes to a bot paywall; Streetsblog 2026-07-28 headlines also summary only) |
-| 7 | Dataneers, MHC Datathon (Macaulay Honors College × MTA), "ACE" https://mhc-datathon.github.io/Dataneers/ACE | fall 2025 | % change in mph from 2019 baseline, time 0 = route start, 43 ACE routes vs 6 randomly chosen non-ACE routes (3 in the congestion zone incl. M12, M42; 3 in Brooklyn incl. B1, B100) | Yes, 6 hand-picked; not a staggered estimator | No test; notes a dip just before start | "around a 4-5% gain", held ~1 year; congestion pricing "stronger" | opened |
+| 7 | Dataneers, MHC Datathon (Macaulay Honors College × MTA), "ACE" https://mhc-datathon.github.io/Dataneers/ACE | fall 2025 | % change in mph from 2019 baseline, time 0 = route start, 43 ACE routes vs 6 randomly chosen non-ACE routes (3 in the congestion zone incl. M12, M42; 3 in Brooklyn incl. B1, B100) | Yes, 6; not a staggered estimator | No test; notes a dip just before start | "around a 4-5% gain", held ~1 year; congestion pricing "stronger" | opened |
 | 8 | TJ-Team, "Hunter on Time", MHC Datathon https://github.com/MHC-Datathon/TJ-Team | Sept 2025 | M101 before/after ACE, segment and P10 speeds | Yes: M102/M103 (parallel, no ACE) | Calls the M102/M103 check a "placebo"; t-test p=1e-114 (on trips, so overstated) | M101 +1.8% route-wide; segments +8-11%; M15+ PM +38% with congestion pricing | opened (README) |
 | 9 | JujutsuQuery, MHC Datathon https://github.com/MHC-Datathon/JujutsuQuery | 2025 | "Paradox score": routes with many violations and no speed gain | No | No | 477 of 557 "camera-enforced routes" (route-segments?) no faster; Q44+ -3.3%, M2 -3.8% | opened |
 | 10 | Macaulay-Matrix, MHC Datathon https://github.com/MHC-Datathon/Macaulay-Matrix | 2025 | B41, B44+ (ACE) vs B6 (no ACE) in 2025 | 1 control | No | B6 sped up too; "ACE might not be as successful" | opened (README) |
@@ -80,15 +80,21 @@ figures). The MTA "UITP award" page (5-30% speed, -20% crashes, -40% stop blocki
 
 Calibration: the only design like ours (Santiago) found **zero** for cameras on ordinary curb bus lanes and
 about **+5%** only where cars were fully excluded. Agency before-afters elsewhere say 3-6% (SEPTA) or 3-20%
-(SFMTA) with no control. The MTA's +5% is a before-after. So a true NYC effect of 0-3% on a route's monthly
+(SFMTA) with no control. The MTA's +5% comes without a method. So a true NYC effect of 0-3% on a route's monthly
 average is the realistic prior, which sits right on the brief's ±2% "No" band: the study needs tight intervals
 to say anything, and "cannot tell" is a likely honest outcome.
+
+## Method reference
+
+Callaway, B. and Sant'Anna, P. H. C. (2021), Difference-in-Differences with multiple time periods, Journal of
+Econometrics 225(2), 200-230, https://doi.org/10.1016/j.jeconom.2020.12.001. Cited for the estimator's design. Added
+2026-12-23; not opened by the session that added it, so a checker still has to open it.
 
 ## What this means for the study
 
 1. **Claim newness narrowly and name the Santiago paper.** The design is a known method (González & Silva) applied
-   for the first time to New York's 99+ route starts, with not-yet-treated controls and two placebos. Cite
-   Dataneers as the naive comparison to beat (4-5% with 6 picked controls, no test).
+   for the first time to New York's staggered route starts (102 rows in `ki2b-sg5y`, repeat starts included), with not-yet-treated controls and two placebos. Cite
+   Dataneers as the naive comparison to beat (4-5% with 6 comparison routes, no test).
 2. **ABLE routes are treated twice.** All 21 ABLE routes got ACE (double parking + bus stops) in June or
    September 2024. People-Oriented Cities mis-dated these routes' camera start to 2024; do not repeat that. Treat
    the 2024 ACE switch on ABLE routes as a second, separate event (or end their window before it).

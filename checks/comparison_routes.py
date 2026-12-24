@@ -1,6 +1,6 @@
 """Which waiting routes does the headline really compare against, and how many of them were already enforced?
 
-Added on 2026-12-23, after an outside review. A description of the comparison group, not an estimate: it changes no
+Added on 2026-12-23, after an AI review session asked for it. A description of the comparison group, not an estimate: it changes no
 result and writes nothing under results/. The README used to quote counts of the whole pool (every local route that
 ever got cameras, 79) as if all of them served as comparison routes. This script counts the routes that do.
 
@@ -79,7 +79,7 @@ def compute() -> dict:
         raise SystemExit(f"comparison routes outside the pool: {sorted(missing)}")
     per_cell = first_year.groupby(["event_id", "e"]).size()
     return {
-        "note": "Added 2026-12-23 after an outside review. Descriptive counts; no estimate is computed or changed.",
+        "note": "Added 2026-12-23 after an AI review session. Descriptive counts; no estimate is computed or changed.",
         "pool": {"what": "local routes that ever got cameras (the '79 waiting routes' of results/)",
                  **count(fl.index, fl)},
         "first_year": {"what": "routes that serve as a comparison route in at least one month 0 to 11 after a first "

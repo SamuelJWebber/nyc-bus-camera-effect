@@ -1,6 +1,6 @@
 # Dates the study must handle
 
-Checked 2026-12-15 by a research worker (Claude Code). Machine-readable version: `data/external/dates.csv`
+Checked 2026-12-15 by a research worker (Claude Code, an AI session). Machine-readable version: `data/external/dates.csv`
 (87 rows: one warning-start row and one first-fine row per camera batch, plus 19 other events).
 "Opened" = page read; "search summary" = only a search engine's summary seen. mta.info was never fetched
 (the MTA refused this project); where only an mta.info press-release title is known, that is marked search summary.
@@ -8,8 +8,11 @@ Checked 2026-12-15 by a research worker (Claude Code). Machine-readable version:
 ## 1. Camera dates: what `implementation_date` means
 
 **Finding: in data.ny.gov `ki2b-sg5y`, `implementation_date` is the first day of the 60-day warning period, not
-the first fine. The first fine falls exactly 60 days later.** The dataset's own column note only says "the date
-that the program took effect". Evidence: every batch with a dated news or press source fits the rule exactly.
+the first fine. The first fine falls 60 days later.** The dataset's own column note only says "the date
+that the program took effect". Evidence: 13 batches have a dated news or press source for the first fine. 12 fit the
+rule exactly; B44+ is 61 days. Nine of the 13 were seen only as search summaries. **None of the 13 dates the first
+fine of a route in the main result** (the 24 routes of 2022-24): for those the 60 days is assumed.
+(Corrected 2026-12-23: this file used to say "exactly" and "14 batches"; see `docs/ERRATA.md`.)
 
 | Batch (ki2b-sg5y date) | Routes | Warning start (source) | First fine | Source status |
 |---|---|---|---|---|
@@ -36,8 +39,8 @@ that the program took effect". Evidence: every batch with a dated news or press 
 | ACE 2026-04-13 | M31, B15 | dataset | **2026-06-12** | search summary (MTA release title) |
 | ACE 2025-12-08, 2026-05-11 … 2026-10-12 | see CSV | dataset | +60 days derived | dataset opened |
 
-Confidence: **high** that warning start = `implementation_date` and first fine = +60 days (14 batches confirmed,
-none contradicts; the 60 days is statutory per the MTA releases and People-Oriented Cities). Bold dates have a
+Confidence: **high** that warning start = `implementation_date` and first fine = +60 days (12 of 13 dated batches
+fit exactly, the other is one day off; the 60 days is statutory per the MTA releases and People-Oriented Cities). Bold dates have a
 dated source; the rest are derived. Small discrepancies: Bklyner puts B46+ at 02-20 (dataset 02-19); the MTA
 board deck says BX35 cameras came "April 2023" (dataset 2023-05-01); Streetsblog (March 2025) expected M2/M4 on
 April 28, 2025, the dataset and the July 18 fine date say May 19.
