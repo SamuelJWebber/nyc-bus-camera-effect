@@ -574,13 +574,15 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robus
 
     a, b = verdict["set_A_ABLE_2022_23"], verdict["set_B_ACE_2024_new_routes"]
     label, note = f"‘{esc(a['verdict'])}’.", ""
-    level = get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", "post_minus_pre_level")
-    if a["verdict"] == "no, slower" and not a["pre_flat"] and level:
+    level, trend = (get(robust, "sensitivity_after_breaker_round1", "A", "pretrend", k)
+                    for k in ("post_minus_pre_level", "linear_trend_fit_e-12_to_-4"))
+    if a["verdict"] == "no, slower" and not a["pre_flat"] and level and trend:
         pre = a["pre_e-12_-4_pct"]["est"]
         label = "‘no, slower’ by the rule’s label."
-        note = (f" This is not evidence that cameras slowed buses: these routes already stood {abs(pre):.2f}% "
-                f"{'below' if pre < 0 else 'above'} their reference month in the year before cameras, and against that level "
-                f"the change is {fmt_pct(level['est'], 2)} ({fmt_ci(level['lo'], level['hi'], 2)}, added later).")
+        note = (f" This does not settle whether cameras slowed buses. These routes already stood {abs(pre):.2f}% "
+                f"{'below' if pre < 0 else 'above'} their reference month in the year before cameras: against that level "
+                f"the change is {fmt_pct(level['est'], 2)} ({fmt_ci(level['lo'], level['hi'], 2)}); "
+                f"carrying the earlier trend forward instead gives {num(trend)}. Both adjustments were added later.")
     fy = (used or {}).get("first_year") or {}
     enforced = (f" {fmt_int(fy['either'])} of the {fmt_int(fy['routes'])} comparison routes run on streets with fixed "
                 f"city cameras or bus lanes changed since 2018, an objection that is not settled." if fy else "")

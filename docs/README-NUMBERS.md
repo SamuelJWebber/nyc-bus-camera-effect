@@ -49,7 +49,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
 | data to November 2026 | `data/speeds_route_month.csv.gz` | last `month` | 2026-11-01 | the month's name |
-| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%, added later) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level` | -0.92; 0.05, -0.68, 0.82 | none |
+| 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%); with the earlier trend carried forward -2.80% (-5.33% to -0.44%) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level`; `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.92; 0.05, -0.68, 0.82; -2.8, -5.33, -0.44 | none |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
 | the 24th, S46, has no estimate, for two reasons | `SPEC.md` | section 6, "Settled" note; "Changes after freeze", entry 4 | "Staten Island has only two routes waiting for cameras, so S79+ and S46 get no estimate"; "S46's base month (2024-08) sits inside the fare-free-pilot segment that ends at 2024-09" | S46 is the one verdict-set route among them (section 4, set B) |

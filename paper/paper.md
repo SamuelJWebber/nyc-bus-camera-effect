@@ -12,7 +12,7 @@
 
 **Three results fixed in advance that the 0.0% does not show:**
 
-- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This is not evidence that cameras slowed buses: these routes already stood 0.92% below their reference month in the year before cameras, and against that level the change is +0.05% (-0.68% to +0.82%, added later).
+- **Routes of 2022-23 alone: -0.87% (-1.67% to -0.05%), "no, slower" by the rule's label.** This does not settle whether cameras slowed buses. These routes already stood 0.92% below their reference month in the year before cameras: against that level the change is +0.05% (-0.68% to +0.82%); carrying the earlier trend forward instead gives -2.80% (-5.33% to -0.44%). Both adjustments were added later.
 - **Routes of 2024 alone: +1.08% (-0.53% to +2.65%), "cannot tell".** The 0.0% pools these two groups, and they point in different directions.
 - **Inside routes: +1.04% (-0.82% to +3.48%), cannot tell.** This sets stretches with many fines against stretches with few.
 

@@ -86,9 +86,11 @@ def expected() -> list[tuple[str, list[str]]]:
     out += [(f"{V}: headline", [f"{pct(v[POST]['est'], 1)} against same-borough routes still waiting"]),
             (f"{V}: headline interval", [f"95% interval {pct(v[POST]['lo'], 1)} to {pct(v[POST]['hi'], 1)}"])]
     out.append((f"{V}: 2022-23 group before cameras", [f"stood {-get(V, A)['pre_e-12_-4_pct']['est']:.2f}% below their reference month"]))
-    level = get(R, "sensitivity_after_breaker_round1", "A", "pretrend", "post_minus_pre_level")
+    level, trend = (get(R, "sensitivity_after_breaker_round1", "A", "pretrend", k)
+                    for k in ("post_minus_pre_level", "linear_trend_fit_e-12_to_-4"))
     out.append((f"{R}: 2022-23 group, first screen", [
-        f"the change is {pct(level['est'])} ({pct(level['lo'])} to {pct(level['hi'])}, added later)"]))
+        f"the change is {pct(level['est'])} ({pct(level['lo'])} to {pct(level['hi'])}); carrying the earlier trend "
+        f"forward instead gives {pct(trend['est'])} ({pct(trend['lo'])} to {pct(trend['hi'])})"]))
     for key in (AB, A, B, H):
         d = get(V, key)
         out.append((f"{V}: {key} routes", [f"{d['n_events_with_post_estimates']} of {d['n_events']}"]))
