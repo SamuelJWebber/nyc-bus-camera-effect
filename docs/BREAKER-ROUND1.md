@@ -16,7 +16,8 @@ What did not hold up:
 - the verdict function departs from the spec in two ways;
 - several claims in SPEC, on the page and in PRIOR-ART are false or overstated.
 
-Scripts are in `/tmp/claude-0/s/327904264315/scratchpad/breaker/` (scratch space, may be cleared). Each finding also
+Scripts, not kept: `agg.py`, `antic.py`, `check1.py`, `dating.py`, `indep.py`, `m2.py`, `night.py`, `power.py`,
+`ramp.py`, `trend.py`. Each finding also
 says how to redo it.
 
 ## Findings, worst first

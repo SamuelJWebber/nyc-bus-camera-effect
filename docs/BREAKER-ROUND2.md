@@ -13,7 +13,7 @@ measures (the repo's own file reproduces the 9%); the "power" rows are the headl
 nothing; set A's "drift, not a camera effect" is contradicted by its own trend sensitivity; the repeat measure counts
 warning notices as fines; the stretch test is biased toward "no difference" by construction.
 
-Scratch scripts: `/tmp/claude-0/s/327904264315/scratchpad/br2work/` (may be cleared). Network: 2 data.ny.gov SODA
+Scripts, not kept: `rep2.py`, `rep3.py`, `switch.py`. Network: 2 data.ny.gov SODA
 requests, User-Agent `nyc-bus-cameras-study`, both HTTP 200.
 
 ## Findings, worst first

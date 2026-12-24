@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nyc-bus-cameras"
+name = "nyc-bus-camera-effect"
 version = "0.1.0"
 description = "Event study of NYC bus-mounted enforcement cameras (ABLE/ACE) on weekday bus speeds against routes still waiting for cameras."
 readme = "README.md"

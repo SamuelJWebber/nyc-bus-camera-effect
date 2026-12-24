@@ -213,7 +213,7 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
 - **Changed 2026-12-23.** Until then this table was `violations_route_month.csv` and had two more columns, the exact
   first and last time in each cell. In a cell of one that is the time of a single violation, which would pick out its
   record in the open source file. No code read the columns, so they are gone. The counts are the same.
-  `results/stretches/README.md` still uses the old name.
+  `docs/BREAKER-ROUND1.md` still uses the old name.
 - Query (one request per calendar month of `first_occurrence`, so 87 requests):
   `SELECT bus_route_id, violation_type, violation_status, count(*) AS n, min(first_occurrence) AS first_occurrence_min, max(first_occurrence) AS first_occurrence_max WHERE first_occurrence >= '<month start>' AND first_occurrence < '<next month start>' GROUP BY bus_route_id, violation_type, violation_status ORDER BY bus_route_id, violation_type, violation_status`.
   Pulled 16:05-16:07 UTC.

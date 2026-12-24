@@ -66,9 +66,10 @@ ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdi
     "descriptive counts of repeat fines, and no confirmation or held-out result. The code that applies the "
     "verdict rule was changed after the freeze; that is logged in <code>SPEC.md</code> (“Changes after freeze”, "
     "entry 1), and the code as it stood at the freeze also reads the headline as ‘no’. In the public copy of the "
-    "repository the history was rewritten to remove working notes, sample identifiers and sample times, the texts of "
-    "MTA documents, data tables that carried exact times, old screenshots and earlier prints of the paper; commit "
-    "order and commit times are unchanged, and commit ids differ from the private original.</p>"
+    "repository the history was rewritten: files and sample values were left out (working notes, sample identifiers "
+    "and times, the texts of MTA documents, data tables with exact times, old screenshots, earlier prints of the "
+    "paper), and words in files and commit messages were replaced or cut (names, paths, session words, commit ids), in "
+    "the frozen <code>SPEC.md</code> too (a working note's name and a commit id; no rule and no number); commit order and commit times are unchanged, and commit ids differ from the private original.</p>"
     f"<p><strong>Who made this, and who checked it.</strong> {DISCLOSURE}</p>")
 BAND = 2.0  # the brief's +/-2% band for "no"
 FEW_ROUTES = 3  # months resting on fewer routes than this are called out in words
@@ -602,8 +603,8 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robus
         inside = {k: d[f"{k}_pct"] for k in ("est", "lo", "hi")}
         reads = ", cannot tell" if inside["lo"] <= 0 <= inside["hi"] else ""
         items.append(f"<strong>Inside routes,</strong> stretches with many fines against few: {num(inside)}{reads}.")
-    return (f'<p class="who" id="trust"><strong>How far to trust it.</strong> The method was committed 47 seconds before the '
-            f'first results.{enforced} No person other than the author has reviewed this.</p>'
+    return (f'<p class="who" id="trust"><strong>How far to trust it.</strong> It is computed from public '
+            f'records.{enforced} No person other than the author has reviewed this.</p>'
             f'<p class="who">Three results fixed in advance that this number does not show:</p>'
             f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
             f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
@@ -1557,6 +1558,8 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
         "<strong>The camera routes are not a random draw.</strong> The MTA chose which routes got cameras and when. "
         "Nothing here shows the early routes would otherwise have moved like the later ones, apart from the "
         "before-period test, which the 2022\u201323 group fails.",
+        "<strong>The rules were committed 47 seconds before the first results.</strong> That proves the order in this "
+        "history, not when the runs started.",
         "<strong>Cameras often came with new bus lanes.</strong> NYC DOT says it brings cameras “as soon as "
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
         "design cannot separate them; dropping the routes with a known new lane (R6 above) changes little.",
@@ -1872,7 +1875,7 @@ JS = r"""
   }
   var expJson=document.getElementById('export-json'), expCsv=document.getElementById('export-csv');
   if(expJson){expJson.addEventListener('click',function(){
-    downloadBlob('nyc-bus-cameras-monthly.json',JSON.stringify(D.rows,null,2),'application/json;charset=utf-8');
+    downloadBlob('nyc-bus-camera-effect-monthly.json',JSON.stringify(D.rows,null,2),'application/json;charset=utf-8');
   });}
   if(expCsv){expCsv.addEventListener('click',function(){
     var hdr=['e','ab_gap_pct','ab_lo_pct','ab_hi_pct','ab_n_routes','ab_mean_controls','h_gap_pct','h_lo_pct','h_hi_pct','h_n_routes'];
@@ -1881,7 +1884,7 @@ JS = r"""
       var a=r.ab||{}, h=r.h||{};
       out.push([r.e,a.gap,a.lo,a.hi,a.n,a.ctrl,h.gap,h.lo,h.hi,h.n].map(csvSafe).join(','));
     });
-    downloadBlob('nyc-bus-cameras-monthly.csv',out.join('\r\n')+'\r\n','text/csv;charset=utf-8');
+    downloadBlob('nyc-bus-camera-effect-monthly.csv',out.join('\r\n')+'\r\n','text/csv;charset=utf-8');
   });}
 
   function bindFilter(inputId,tableSel,countId){
@@ -2078,7 +2081,7 @@ def build_html() -> tuple[str, list[str]]:
 <main>
 <header>
 <div class="topbar">
-<p class="kicker">nyc-bus-cameras · event study on data.ny.gov bus speeds</p>
+<p class="kicker">nyc-bus-camera-effect · event study on data.ny.gov bus speeds</p>
 <button type="button" id="theme-toggle" class="btn no-print" aria-pressed="false">Dark theme</button>
 </div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>

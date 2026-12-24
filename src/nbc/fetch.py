@@ -1,4 +1,4 @@
-"""Pull and tidy the data.ny.gov datasets used by nyc-bus-cameras.
+"""Pull and tidy the data.ny.gov datasets used by nyc-bus-camera-effect.
 
 Only data.ny.gov (Socrata SODA API) is contacted, with the User-Agent
 "nyc-bus-cameras research", no app token, ~0.5 s between requests. Every pull is

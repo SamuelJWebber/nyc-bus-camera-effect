@@ -8,7 +8,7 @@
 
 **No, by the rule fixed in advance.** On the 24 routes that got their first cameras in 2022-24 (data to November 2026), weekday bus speed in the first year of fines moved 0.0% against same-borough routes still waiting for cameras (95% interval -0.9% to +1.0%). That rules out a gain of more than about +1%; it does not show the gain was zero. It measures cameras added to a route's buses, not enforcement against no enforcement.
 
-**How far to trust it.** It is computed from public records, by a method committed 47 seconds before the first results. 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018, an objection that is not settled. No person other than the author has reviewed this.
+**How far to trust it.** It is computed from public records. 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018, an objection that is not settled. No person other than the author has reviewed this.
 
 **Three results fixed in advance that the 0.0% does not show:**
 
@@ -93,7 +93,7 @@ The question, the groups, the comparison rule, the estimator, the headline windo
 
 **Two choices were made after seeing what they did to those ten.** Months of the COVID period stay in: the ten read -1.80% with them and +0.63% (-0.06% to +1.38%) without. The first draft's rule for cutting a route's series was replaced, because it cut 151 of 364 routes. The main result reads "no" either way: -0.02% without the COVID months, -0.14% with the old rule.
 
-**The evidence is the order of the commits.** The design was frozen in commit `c3b8e5c` at 16:12:01 UTC on 15 December 2026. The first confirmation results appear in commit `c15366e` at 16:12:48 UTC, 47 seconds later. The order and times of the commits are the only evidence of that order in the repository. They do not show when the runs were started. In the public copy of this repository the history was rewritten to remove working notes, sample identifiers and sample times, the texts of MTA documents, data tables that carried exact times, old screenshots and earlier prints of this paper; commit order and commit times are unchanged, and commit ids differ from the private original.
+**The evidence is the order of the commits.** The design was frozen in commit `c3b8e5c` at 16:12:01 UTC on 15 December 2026. The first confirmation results appear in commit `c15366e` at 16:12:48 UTC, 47 seconds later. The order and times of the commits are the only evidence of that order in the repository. They do not show when the runs were started. In the public copy of this repository the history was rewritten: files and sample values were left out (working notes, sample identifiers and times, the texts of MTA documents, data tables with exact times, old screenshots, earlier prints of this paper), and words in files and commit messages were replaced or cut (names, paths, session words, commit ids), in the frozen `SPEC.md` too (a working note's name and a commit id; no rule and no number); commit order and commit times are unchanged, and commit ids differ from the private original.
 
 **What changed after the freeze.** Twelve changes and added checks are logged at the end of `SPEC.md`. The code that applies the rule was one of them. The code as it stood at the freeze also reads the headline as "no". The change moved one label: the 2022-23 group went from "no" to "no, slower". Below, "added later" marks a check made after the result was known.
 
@@ -202,6 +202,7 @@ With no effect added, 95% of these made-up results fall between -0.81% and +0.82
 - **A whole-route average can hide a local gain.** A gain of 5% on a fifth of a route is 1% over the whole route. The one test inside routes, on 12 routes, compares the stretches that drew more fines with those that drew fewer. It cannot tell: +1.04% (-0.82% to +3.48%). A second way of picking the stretches, by warnings, was added after that was seen and gives +0.69% (-1.28% to +3.21%).
 - **Cameras and new bus lanes can arrive together.** This design cannot separate them. Five of the main routes had lanes opened or changed in the year of their first fine or the year before. They come out at +0.87% (-0.24% to +2.47%), too few routes to say more (added later).
 - **Some routes show almost no fines.** The B62 and the B26 do for most of their first year. For the B26 this may be a matter of labels, because its shared street is filed under the B25. Without the two the change is +0.04% (-0.88% to +1.16%), added later.
+- **The rules were committed 47 seconds before the first results.** That proves the order in this history, not when the runs started.
 - **It says little about later years and nothing about other outcomes.** The second year rests on 13 routes, falling to 3. Its average is -0.16% (-1.99% to +1.52%) and it has no verdict. Weekends, ridership, reliability and blocked bus stops were not studied.
 
 ## 7. Reproducing it

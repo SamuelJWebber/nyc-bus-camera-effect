@@ -200,7 +200,7 @@ def main() -> int:
     ap.add_argument("--no-tests", action="store_true", help="leave out the test suite")
     args = ap.parse_args()
     before, t0 = git_status(), time.time()
-    work = Path(tempfile.mkdtemp(prefix="nyc-bus-cameras-"))
+    work = Path(tempfile.mkdtemp(prefix="nyc-bus-camera-effect-"))
     try:
         make_copy(work)
         r = Run(work)

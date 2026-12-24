@@ -68,7 +68,7 @@ frozen analysis, which is unchanged.
   - It counts issued records in the warning months s..f-1 (e = -2 and -1 for all 30 routes). Warning
     notices are recorded as "VIOLATION ISSUED" (SPEC section 3).
   - The month before s (the reference month, e = -3) has no issued records under any of these routes'
-    own labels (checked in `data/violations_route_month.csv`), so s..f-1 is the whole window.
+    own labels (checked in `data/violation_counts_route_month.csv`), so s..f-1 is the whole window.
   - The count is divided by bus trip-miles, not miles: weekday 7-18 trips in those months x road miles.
   - It is reported as `primary_warning_selection` and `heldout_warning_selection`.
 - *Separating the two changes.* The window change and the normalisation change are also reported one at

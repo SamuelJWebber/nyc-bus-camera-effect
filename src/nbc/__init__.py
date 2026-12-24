@@ -1,1 +1,1 @@
-"""nyc-bus-cameras: did bus cameras speed up New York buses, against routes still waiting for cameras?"""
+"""nyc-bus-camera-effect: did bus cameras speed up New York buses, against routes still waiting for cameras?"""
