@@ -54,7 +54,7 @@ COMMAND = "PYTHONPATH=src python3 -m nbc.page"
 SPEC_FROZEN_COMMIT = "c3b8e5c"  # the commit that froze SPEC v1 (git log -- SPEC.md); not a result
 FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/heldout first appear
 DISCLOSURE = (  # the same sentence as in README.md and paper/paper.md (tests/test_wording.py)
-    "The analysis and code were produced by the author working with AI coding assistants (Anthropic's Claude); "
+    "The analysis, code and text were produced by the author working with AI coding assistants (Anthropic's Claude); "
     "\"red team\", \"breaker\" and \"review\" in this repository mean separate AI sessions that built none of the "
     "work and were asked to break it; no person other than the author has reviewed it.")
 ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same

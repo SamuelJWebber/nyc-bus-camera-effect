@@ -99,7 +99,7 @@ The question, the groups, the comparison rule, the estimator, the headline windo
 
 ### 4.6 Who made this, and who checked it
 
-The analysis and code were produced by the author working with AI coding assistants (Anthropic's Claude); "red team", "breaker" and "review" in this repository mean separate AI sessions that built none of the work and were asked to break it; no person other than the author has reviewed it.
+The analysis, code and text were produced by the author working with AI coding assistants (Anthropic's Claude); "red team", "breaker" and "review" in this repository mean separate AI sessions that built none of the work and were asked to break it; no person other than the author has reviewed it.
 
 ## 5. Results
 
