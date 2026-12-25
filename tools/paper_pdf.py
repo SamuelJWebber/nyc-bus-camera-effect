@@ -31,6 +31,7 @@ td code{white-space:nowrap} code{font:9.3pt Consolas,Menlo,monospace;overflow-wr
 img{width:100%;max-height:62mm;object-fit:contain;display:block} figure{margin:0} figcaption{display:none}
 a{color:#0b4a8f;text-decoration:none;overflow-wrap:anywhere} p:has(+table),p:has(>img){break-after:avoid} table,p:has(>em:only-child){margin-bottom:5pt}
 th,td:not(:first-child):not(:last-child){hyphens:none} td.n{white-space:nowrap}
+table:first-of-type{break-inside:auto} tr{break-inside:avoid}
 """
 
 

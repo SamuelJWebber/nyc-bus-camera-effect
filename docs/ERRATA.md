@@ -1,8 +1,8 @@
 # Errata
 
 `SPEC.md` is the frozen method, so its text is not edited. Neither are the reports in `docs/`. This file lists the
-places where one of them says something the committed files do not bear out. All entries are dated 2026-12-23. For
-each it was checked that no estimate, interval or verdict depends on the wording.
+places where one of them says something the committed files do not bear out. Entries 1 to 9 are dated 2026-12-23, entries 10 to 14
+2026-12-25. For each it was checked that no estimate, interval or verdict depends on the wording.
 
 | # | Where | What it says | What the files show | Does a result depend on it? |
 |---|---|---|---|---|
@@ -15,3 +15,8 @@ each it was checked that no estimate, interval or verdict depends on the wording
 | 7 | `docs/REDTEAM-2026-12-15.md`, verdict 3 | "all 99 result CSVs match" | `results/confirm/` holds 84 CSV files and `results/heldout/` 28: 112 now, and 112 in the state that report checked (`8f54d25`). Why it counted 99 is not known. | No. `reproduce.py` compares all 112. |
 | 8 | `docs/REDTEAM-2026-12-15.md`, verdict 5 | the "no" rules out effects "of about +1% or more" | The top of the interval is +1.02%, so it rules out a gain of more than about +1%, not +1% itself. | No. Wording only. |
 | 9 | `SPEC.md`, section 16, last line | names a dated note, "(state and report)", as an output | It is a working note and is not in the public copy of this repository, where one word of its name was also replaced. `docs/BREAKER-ROUND2.md` and the red-team report cite the same note. | No. What the note reported is in `results/`, the README and the paper. |
+| 10 | `SPEC.md`, section 3, and entry 2 above | 14 (or 13) batches have a dated source for the first fine, none of them for a route in the main result | More sources were opened on 2026-12-25: 18 batches are dated, 16 at 60 days, B44+ and M14+ at 61. Two of them date three routes of the main result: BX41+ (2023-01-17), Q43 and BX19 (2023-01-27), all exactly 60 days (`docs/DATES.md`). | No. The code already used these dates for the three routes. M14+ is in the design sample, and its month 0 is January 2020 either way. |
+| 11 | `docs/BREAKER-ROUND2.md`, finding 7(b), and earlier versions of the page | the first evidence of this kind for New York that was found | A Columbia University course project pushed on 2026-12-20 compares 55 camera routes with comparison routes over staggered starts and also finds no clear gain; another public project on the same data was found and could not be read (`docs/PRIOR-ART.md`). The page and the paper no longer claim to be the first or the only study of this kind. | No. |
+| 12 | earlier versions of the page, "Repeat offenders" | DOT's 2022 shares and this file's, "counted the same way", are "the same" | DOT's shares cover its fixed cameras as well as the cameras on buses; this file holds only the cameras on buses. | No. The counts stand; only the comparison was too strong. |
+| 13 | `SPEC.md`, section 11 | the plain before-and-after runs on the camera routes, with no word on months across a break | The code keeps only months on the same side of a break as the reference month, which drops S46, so the -0.11% stands on 23 routes, not 24. A recount on 2026-12-25 that kept S46 reports -0.13%. | No. This is a contrast, not the estimate; README and paper say 23 routes. |
+| 14 | earlier versions of README, page and paper, first sentence | "data to November 2026" | The files run to November 2026, but the last month in the main figure is October 2025 (`results/confirm/per_event_AB_primary.csv`). | No. The three now give the last month used. |

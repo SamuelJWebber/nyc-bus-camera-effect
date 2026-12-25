@@ -16,10 +16,10 @@ RT was written by an AI session, "the red-team session" in the README. The READM
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| moved 0.0% | V | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | 1 place; shown without a sign because it rounds to zero |
+| sped up 0.0% more | V | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | 1 place; shown without a sign because it rounds to zero |
 | interval -0.9% | V | `...post_e0_11_pct.lo` | -0.88 | 1 place |
 | to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
-| "a gain of more than about +1%" ruled out | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
+| "not by more than about 1%" | V | same `hi` | 1.02 | the top of the interval, to the nearest whole percent |
 | "+0.6% and +1.3%", "up to +1.9%" (tops of the interval under other comparison choices) | `results/robust/summary.json`, `results/corridors/summary.json` | lowest top: controls 12 months or more from their own cameras, +0.59; highest top among comparison choices: either kind of enforced corridor dropped (`AB_R13c_neither`), +1.29; straight-line trend on months -12 to -4 removed, +1.94 | rounded to one decimal | the rows of the "Other checks" table |
 | "No" | V | `verdict_set_A_plus_B.verdict` | "no" | none |
 | chart axis -24 to +20 | ATT | column `e`, rows with an estimate | first -24, last 20 | rows 21 to 24 have `n_events` 0 and are not drawn |
@@ -48,7 +48,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 24 routes | V | `verdict_set_A_plus_B.n_events` | 24 | none |
 | 11 under ABLE in 2022-23 | V | `set_A_ABLE_2022_23.n_events` | 11 | years from the key name and `SPEC.md` section 4 |
 | 13 under ACE in 2024 | V | `set_B_ACE_2024_new_routes.n_events` | 13 | 11 + 13 = 24 |
-| data to November 2026 | `data/speeds_route_month.csv.gz` | last `month` | 2026-11-01 | the month's name |
+| the last month used is October 2025 | `checks/who_is_in_the_average.json` | `last_month_used` | 2025-10-01 | the month's name; the files themselves run to November 2026 |
 | 2022-23 routes stood 0.92% below their reference month; against that level +0.05% (-0.68% to +0.82%); had their rise over the nine months -12 to -4 continued, on average 2.80% short of it (-5.33% to -0.44%) | V; R | `set_A_ABLE_2022_23.pre_e-12_-4_pct.est`; `sens.A.pretrend.post_minus_pre_level`; `sens.A.pretrend["linear_trend_fit_e-12_to_-4"]` | -0.92; 0.05, -0.68, 0.82; -2.8, -5.33, -0.44 | a straight line fitted to the nine monthly gaps, carried into months 0 to 11; the average distance from it |
 | first cameras in 2022-24 | V | the two key names above | 2022_23 and 2024 | the span of the two groups |
 | 23 of them have estimates | V | `verdict_set_A_plus_B.n_events_with_post_estimates` | 23 | none |
@@ -57,7 +57,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | at least 3 waiting routes | CS | `config.min_controls` | 3 | none |
 | 1,999 bootstrap draws | CS | `config.n_boot` | 1999 | none |
 | warning notices for 60 days | CS | `config.warning_days` | 60 | none; sources in `docs/DATES.md` |
-| assumed for these 24 routes | `data/external/dates.csv`; `SPEC.md` | `first_fine` rows of the 24 routes' first cameras; "Changes after freeze", entry 3 | each reads "(derived)" | none |
+| assumed for 21 of these 24 routes; dated for BX41+, Q43 and BX19 | `data/external/dates.csv` | `first_fine` rows of the 24 routes' first cameras | 21 routes read "(derived)"; the rows of 2023-01-17 and 2023-01-27 name an MTA release, opened 2026-12-25 | 24 - 3 = 21 |
 | sections 1 to 16 frozen | `SPEC.md` | "## 16. Outputs" is the last numbered section | 16 | none |
 | commit `c3b8e5c` | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)" | `git log` shows the same |
 | 16:12:01 and 16:12:48 UTC, 47 seconds apart | RT | verdict 1 | "v1 c3b8e5c (16:12:01), then confirm and held-out results c15366e (16:12:48)"; "The gap is 47 s" | `git log` shows the same times |
@@ -179,4 +179,26 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 233 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 233 passed | none |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; -0.87%, +1.08%, +1.04% and their intervals; 34 of the 55; 23 and 19 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, S and `checks/comparison_routes.json` | top of the page | the same values as the rows above | none |
-| 1280 by 900 pixels, 2026-12-24; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 900; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |
+| 1280 by 1475 pixels, 2026-12-25; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 1475; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |
+
+## Added on 2026-12-25
+
+`checks/who_is_in_the_average.py` writes the first file below from committed result files, and `checks/random_draws.py` writes `checks/random_draws.json`. Both are exploratory and change no result.
+
+| In the README | File | Where | In the file | Rounding or arithmetic |
+|---|---|---|---|---|
+| 55% of the average rests on the routes of 2022-23 | `checks/who_is_in_the_average.json` | `weight_pct_by_group["2022-23"]` | 55 | whole percent; a route in one month weighs 1 / (12 x routes in that month) |
+| Manhattan 2%; three routes, two months each; the Bronx and Brooklyn 78% | `checks/who_is_in_the_average.json` | `weight_pct_by_borough.Manhattan`, `months_per_manhattan_route`, `weight_pct_bronx_and_brooklyn` | 2; 2, 2, 2; 78 | whole percent |
+| 18 of the 23 camera routes on streets with city fixed cameras | `checks/who_is_in_the_average.json` | `camera_routes_on_streets_with_fixed_cameras`, `routes` | 18, 23 | the same matching as for the comparison routes; some matches are unsure (`results/corridors/README.md`) |
+| 8 different months; the 12 of 2024 in one, measured from August 2024 | `checks/who_is_in_the_average.json` | `start_months`, `routes_of_2024`, `reference_months_of_the_2024_group` | 8 and 1; 12; 2024-08-01 | September 2024 is `camera_month` in `results/confirm/per_event_AB_primary.csv` |
+| roughly -1.6% to +1.6%; gains above about 1.6% | `checks/who_is_in_the_average.json` | `interval_if_each_start_month_is_one_piece` | -1.6, 1.59 | 1 place; the same shortcut by route gives -1.05 to 1.02, close to the published -0.88 to 1.02 |
+| 36% to 44% of the length; +1.8% to +2.2% over a whole route | `checks/who_is_in_the_average.json` | `bus_lanes.covered_part`, `bus_lanes.whole_stretch` | 36 and 1.76; 44 and 2.17 | 1 place for the gains |
+| none of the held-out routes with estimates runs in Manhattan | `checks/who_is_in_the_average.json` | `held_out_routes_by_borough` | Bronx 8, Brooklyn 6, Queens 5 | none |
+| 2024 group: +0.89% (-0.42% to +2.46%) and +2.03% (-1.38% to +5.59%), both "cannot tell" | R | `sens.B.pretrend.post_minus_pre_level`, `["linear_trend_fit_e-12_to_-4"]` | 0.89, -0.42, 2.46; 2.03, -1.38, 5.59; "cannot tell" | none; post hoc |
+| +5% above every interval in the table under "The result in full" | V | `hi` of the five `post_e0_11_pct` | 1.02, -0.05, 2.65, 1.64, 0.66 | the highest is 2.65 |
+| the MTA's +5%, and what the reports say it covers | `docs/PRIOR-ART.md` | "What the MTA's 5% covers" | the quotes | other authors' words; pages opened 2026-12-25 |
+| five Manhattan routes among the first ten | `SPEC.md` | section 4, "Design sample" | M15+, M14+, M23+, M34+, M86+ | count |
+| lanes listed as of April 2026 | `data/README.md` | the section on `ycrg-ses3` | the source's last update | none |
+| averaging each route first: -0.70% (-1.65% to +0.26%) and +0.26% (-1.69% to +2.24%) | R | `sens.A.route_first_mean`, `sens.B.route_first_mean` | -0.70, -1.65, 0.26; 0.26, -1.69, 2.24 | none; post hoc |
+| the recount's 835 values and 0.05 points | none | another AI session's report of 2026-12-25; its program is not in the repository | 835 of 835 equal; the largest gap at an interval's end is 0.05 | none |
+| 14 of 200 other random draws drop "slower" | `checks/random_draws.json` | `top_reaches_zero`, `other_seeds` | 14, 200 | none; seeds 1 to 200 |

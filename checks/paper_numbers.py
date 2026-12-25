@@ -22,6 +22,7 @@ import registered  # noqa: E402  the runs named in SPEC.md section 12
 
 V, R, C, S = ("results/verdict.json", "results/robust/summary.json", "results/corridors/summary.json",
               "results/stretches/summary.json")
+W = "checks/who_is_in_the_average.json"
 AB, A, B, H = "verdict_set_A_plus_B", "set_A_ABLE_2022_23", "set_B_ACE_2024_new_routes", "held_out_ACE_2025_26"
 SENS, TREND = "sensitivity_after_breaker_round1", "linear_trend_fit_e-12_to_-4"
 POST = "post_e0_11_pct"
@@ -34,6 +35,8 @@ INTERVALS = [  # file, path to an object with est, lo and hi in percent
     (R, SENS, "AB", "pretrend", "post_minus_pre_level"), (R, SENS, "AB", "pretrend", "linear_trend_fit_e-24_to_-4"),
     (R, SENS, "AB", "without_B62_B26_low_enforcement"), (R, SENS, "AB", "control_anticipation", "months_12"),
     (R, SENS, "A", "pretrend", "post_minus_pre_level"),
+    (R, SENS, "A", "route_first_mean"), (R, SENS, "B", "route_first_mean"),
+    (R, SENS, "B", "pretrend", "post_minus_pre_level"), (R, SENS, "B", "pretrend", TREND),
     (R, SENS, "H", "post_e0_6"), (R, SENS, "H", "control_anticipation", "months_6"),
     (R, "R11", "result", "summaries_pct", "post"),
     (C, "R13", "AB_R13a_no_fixed_camera_controls", "post_pct"), (C, "R13", "AB_R13b_no_new_lane_controls", "post_pct"),
@@ -83,7 +86,7 @@ def expected() -> list[tuple[str, list[str]]]:
     interval("results/confirm/summary.json: AB_naive_twfe_static", *(from_log(d[k]) for k in ("coef", "lo", "hi")), 1)
 
     v = get(V, AB)
-    out += [(f"{V}: headline", [f"{pct(v[POST]['est'], 1)} against same-borough routes still waiting"]),
+    out += [(f"{V}: headline", [f"{pct(v[POST]['est'], 1)} more than buses on same-borough routes still waiting"]),
             (f"{V}: headline interval", [f"95% interval {pct(v[POST]['lo'], 1)} to {pct(v[POST]['hi'], 1)}"])]
     out.append((f"{V}: 2022-23 group before cameras", [f"stood {-get(V, A)['pre_e-12_-4_pct']['est']:.2f}% below their reference month"]))
     level, trend = (get(R, "sensitivity_after_breaker_round1", "A", "pretrend", k)
@@ -111,11 +114,26 @@ def expected() -> list[tuple[str, list[str]]]:
             f"{100 * d[k]:.1f}%" for k in ("share_yes", "share_cannot_tell", "share_no")) + " |"]))
 
     c = get("checks/comparison_routes.json", "first_year")
-    out.append(("checks/comparison_routes.json: used", [f"{c['routes']} routes serve as comparison routes"]))
+    out.append(("checks/comparison_routes.json: used", [f"{c['routes']} routes used for comparison"]))
     out.append(("checks/comparison_routes.json: enforced", [f"{c['either']} ({c['either_pct']:.0f}%) run on"]))
     out.append(("checks/comparison_routes.json: each kind",
                 [f"{c['fixed_camera_street']} run on streets with fixed cameras and "
                  f"{c['lane_opened_or_changed_since_2018']} on bus lanes"]))
+    d = get("checks/random_draws.json")  # added on 2026-12-25, as is the next file
+    out.append(("checks/random_draws.json", [f"{d['top_reaches_zero']} of {d['other_seeds']} other random draws drop \"slower\""]))
+    d = get(W)
+    out.append((f"{W}: groups", [f"{d['weight_pct_by_group']['2022-23']}% of the average rests on the routes of 2022-23"]))
+    out.append((f"{W}: boroughs", [f"Manhattan is {d['weight_pct_by_borough']['Manhattan']}% of the average: three routes, two "
+                                   f"months each. The Bronx and Brooklyn are {d['weight_pct_bronx_and_brooklyn']}%."]))
+    out.append((f"{W}: fixed cameras", [f"{d['camera_routes_on_streets_with_fixed_cameras']} of the {d['routes']} are on streets"]))
+    part, whole = d["bus_lanes"]["covered_part"], d["bus_lanes"]["whole_stretch"]
+    out.append((f"{W}: bus lanes", [f"about {part['share_of_length_pct']}% to {whole['share_of_length_pct']}% of the length"]))
+    out.append((f"{W}: +5% in the lanes", [f"about {pct(part['plus_5_in_lanes_is_route_wide_pct'], 1)} to "
+                                           f"{pct(whole['plus_5_in_lanes_is_route_wide_pct'], 1)} over a whole route"]))
+    m = d["interval_if_each_start_month_is_one_piece"]
+    out.append((f"{W}: start months", [f"in {d['start_months']['all']} different months. The {d['routes_of_2024']} of 2024 all"]))
+    out.append((f"{W}: interval by start month", [f"roughly {pct(m['lo'], 1)} to {pct(m['hi'], 1)}: still \"no\", but it then rules "
+                                                  f"out only gains above about {m['hi']:.1f}%"]))
     with (ROOT / "results/confirm/att_AB_primary.csv").open(encoding="utf-8", newline="") as f:
         n = {int(row["e"]): int(row["n_events"]) for row in csv.DictReader(f)}
     out.append(("results/confirm/att_AB_primary.csv: n_events",

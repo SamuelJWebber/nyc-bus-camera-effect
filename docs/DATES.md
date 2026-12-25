@@ -9,38 +9,44 @@ Checked 2026-12-15 by a research worker (Claude Code, an AI session). Machine-re
 
 **Finding: in data.ny.gov `ki2b-sg5y`, `implementation_date` is the first day of the 60-day warning period, not
 the first fine. The first fine falls 60 days later.** The dataset's own column note only says "the date
-that the program took effect". Evidence: 13 batches have a dated news or press source for the first fine. 12 fit the
-rule exactly; B44+ is 61 days. Nine of the 13 were seen only as search summaries. **None of the 13 dates the first
-fine of a route in the main result** (the 24 routes of 2022-24): for those the 60 days is assumed.
+that the program took effect". Evidence: 18 batches have a dated news or press source for the first fine. 16 fit the
+rule exactly; B44+ and M14+ are 61 days. Six of the 18 were seen only as search summaries. **Two of the 18 date the
+first fine of three routes in the main result** (BX41+, Q43 and BX19, exactly 60 days); for the other 21 of its 24
+routes the 60 days is assumed. The warning period was not always clean: the MTA told NPR (2024-12-31, opened,
+https://www.npr.org/2024/12/31/nx-s1-5213674/transit-systems-ai-cameras-bus-lanes) that about 3,000 tickets were
+issued by accident during what should have been a warning period; it did not say on which routes.
+(Corrected 2026-12-25, when more sources were opened: this file used to say 13 batches, none of them in the main result.)
 (Corrected 2026-12-23: this file used to say "exactly" and "14 batches"; see `docs/ERRATA.md`.)
 
 | Batch (ki2b-sg5y date) | Routes | Warning start (source) | First fine | Source status |
 |---|---|---|---|---|
 | ABLE 2019-10-07 | M15+ | 2019-10-07 | **2019-12-06** | opened (Mass Transit, MTA release 2019-12-09) |
 | ABLE 2019-10-30 | B44+ | 2019-10-30 | **2019-12-30** | opened (Mass Transit, MTA release 2020-01-02) |
-| ABLE 2019-11-21 | M14+ | announced 2019-11-20, 60-day grace | 2020-01-20 derived | opened (ABC7), no fine date given |
+| ABLE 2019-11-21 | M14+ | announced 2019-11-20, 60-day grace | **2020-01-21** | opened (ABC7; Streetsblog 2020-01-20) |
 | ABLE 2020-02-19 | B46+ | **2020-02-20** per Bklyner | 2020-04-20 derived (inside COVID) | opened (Bklyner 2020-02-19) |
 | ABLE 2020-08-10 | M23+, M34+, M86+ | "Monday" = 2020-08-10 | 2020-10-09 derived | opened (Streetsblog 2020-08-07) |
 | ABLE 2022-10-03 | Q44+ | 2022-10-03 | **2022-12-02** | opened (QNS 2022-11-29) |
-| ABLE 2022-10-31 | S79+ | 2022-10-31 | **2022-12-30** | search summary (WCBS/SILive) |
-| ABLE 2022-11-18 | BX12+, BX41+ | activated, MTA release 2022-11-21 | 2023-01-17 derived | search summary |
-| ABLE 2022-11-28 | Q43, BX19 | "Monday" = 2022-11-28 | 2023-01-27 derived | opened (QNS 2022-11-29) |
+| ABLE 2022-10-31 | S79+ | 2022-10-31 | **2022-12-30** | opened (Mass Transit, MTA release 2022-11-29) |
+| ABLE 2022-11-18 | BX12+, BX41+ | 2022-11-18 | **2023-01-17** | opened (Mass Transit, MTA release 2022-11-29) |
+| ABLE 2022-11-28 | Q43, BX19 | 2022-11-28 | **2023-01-27** | opened (Mass Transit, MTA release 2022-11-29) |
 | ABLE 2022-12-12 → 2023-11-08 | B62/B42/B25, BX35, BX36, Q58, B26, Q54 | dataset only | +60 days derived | dataset opened; no news checked |
 | ACE 2024-06-20 | the 14 ABLE routes then active | MTA release 2024-06-17 | **2024-08-19** | opened (NYC DOF: fine schedule "effective August 19, 2024") |
 | ACE 2024-09-16 | Q43 B42 BX35 S79+ B35 B41 BX28 BX38 M101 S46 | **2024-09-16** | 2024-11-15 derived | opened (amNY 2024-09-16) |
 | ACE 2024-09-30 | M86+ B25 B26 B82+ BX6+ M60+ M79+ Q5 Q53+ Q69 | **2024-09-30** | 2024-11-29 derived | opened (amNY 2024-09-16) |
-| ACE 2025-05-19 | M2, M4 | dataset | **2025-07-18** | search summary (MTA release title) |
+| ACE 2025-05-19 | M2, M4 | dataset | **2025-07-18** | opened (amNY 2025-07-17) |
 | ACE 2025-05-27 | BX5, M42, M100 | dataset | **2025-07-26** | search summary (MTA release title) |
-| ACE 2025-09-15 | BX3, BX7, BX20, Q6 | dataset | **2025-11-14** | search summary (MTA release title) |
+| ACE 2025-09-15 | BX3, BX7, BX20, Q6 | dataset | **2025-11-14** | opened (amNY 2025-11-11; News 12 2025-11-14) |
 | ACE 2025-10-13 | BX22, M96, M116, BX2 | dataset | **2025-12-12** | search summary (MTA release title) |
-| ACE 2025-11-10 | B11, B63, BX15, BX9 | amNY 2025-11-11 | **2026-01-09** | search summary |
+| ACE 2025-11-10 | B11, B63, BX15, BX9 | dataset | **2026-01-09** | opened (NY1 2026-01-09) |
 | ACE 2026-02-16 | Q17, Q27 | dataset | **2026-04-17** | search summary (MTA release title) |
 | ACE 2026-03-16 | B12, Q60 | dataset | **2026-05-15** | search summary (MTA release title) |
 | ACE 2026-04-13 | M31, B15 | dataset | **2026-06-12** | search summary (MTA release title) |
-| ACE 2025-12-08, 2026-05-11 … 2026-10-12 | see CSV | dataset | +60 days derived | dataset opened |
+| ACE 2025-12-08 | B60, B68, M57 | dataset | **2026-02-06** | search summary (MTA release title) |
+| ACE 2026-05-11 | M7, Q80, Q10 | dataset | **2026-07-10** | opened (CBS News New York 2026-07-10) |
+| ACE 2026-06-15 … 2026-10-12 | see CSV | dataset | +60 days derived | dataset opened |
 
-Confidence: **high** that warning start = `implementation_date` and first fine = +60 days (12 of 13 dated batches
-fit exactly, the other is one day off; the 60 days is statutory per the MTA releases and People-Oriented Cities). Bold dates have a
+Confidence: **high** that warning start = `implementation_date` and first fine = +60 days (16 of 18 dated batches
+fit exactly, the other two are one day off; the 60 days is statutory per the MTA releases and People-Oriented Cities). Bold dates have a
 dated source; the rest are derived. Small discrepancies: Bklyner puts B46+ at 02-20 (dataset 02-19); the MTA
 board deck says BX35 cameras came "April 2023" (dataset 2023-05-01); Streetsblog (March 2025) expected M2/M4 on
 April 28, 2025, the dataset and the July 18 fine date say May 19.

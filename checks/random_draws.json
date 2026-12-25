@@ -1,0 +1,10 @@
+{
+ "note": "Added later, exploratory (2026-12-25). No result is changed.",
+ "group": "routes of 2022-23",
+ "label_with_the_seed_fixed_in_advance": "no, slower",
+ "top_of_interval_pct": -0.05,
+ "other_seeds": 200,
+ "top_reaches_zero": 14,
+ "lowest_top_pct": -0.12,
+ "highest_top_pct": 0.05
+}

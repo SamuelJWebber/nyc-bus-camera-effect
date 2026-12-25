@@ -47,6 +47,8 @@ PATHS: dict[str, Path] = {
     "queens_summary": RESULTS / "queens_phase" / "summary.json",
     "manifest": ROOT / "data" / "manifest.json",
     "comparison_routes": ROOT / "checks" / "comparison_routes.json",
+    "who_in_average": ROOT / "checks" / "who_is_in_the_average.json",
+    "random_draws": ROOT / "checks" / "random_draws.json",
     "spec": ROOT / "SPEC.md",
 }
 DEFAULT_OUT = ROOT / "dist" / "index.html"
@@ -465,11 +467,11 @@ def n_post(d: dict | None):
     return v if is_num(v) else d.get("n_events_with_estimates")
 
 
-DATA_TO = "November 2026"  # last month in data/speeds_route_month.csv.gz; tests/test_page.py checks it
 
 
 def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
-             robust: dict | None = None) -> tuple[str, str, str]:
+             robust: dict | None = None, share: dict | None = None,
+             used: dict | None = None) -> tuple[str, str, str]:
     v = verdict.get("verdict_set_A_plus_B", {}) or {}
     word = str(get(verdict, "headline", "verdict", default=v.get("verdict", "")) or "")
     post = v.get("post_e0_11_pct") or {}
@@ -483,12 +485,20 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
                 f"placebos passed")
     else:
         tail = f"too uncertain for a yes or a no under the ±{BAND:.0f}% rule fixed in advance"
+    last = get(share, "last_month_used", default="")  # checks/who_is_in_the_average.json
+    last = f"; the last month used is {datetime.fromisoformat(last):%B %Y}" if last else ""
+    fy = (used or {}).get("first_year") or {}
+    a, b = (get(verdict, k, "post_e0_11_pct", "est") for k in ("set_A_ABLE_2022_23", "set_B_ACE_2024_new_routes"))
+    groups = (f": the {fmt_pct(est)} averages one group of routes below zero and one above"
+              if is_num(a) and is_num(b) and min(a, b) < 0 < max(a, b) else "")
+    streets = (f": {fmt_int(fy['fixed_camera_street'])} of the {fmt_int(fy['routes'])} routes they are compared with run on streets that have "
+               "the city’s own fixed cameras" if fy else "")
     if word == "no":
-        answer = (f'<strong class="verdict-word">No,</strong> by the rule fixed in advance. On the {fmt_int(v.get("n_events"))} '
-                  f'routes that got their first cameras in 2022{NDASH}24 (data to {DATA_TO}), weekday bus speed in the first '
-                  f'year of fines moved <strong>{fmt_pct(est)}</strong> against same-borough routes still waiting for cameras '
-                  f'(95% interval {fmt_ci(lo, hi)}). That rules out a gain of more than about {hi:+.0f}%; it does not show the '
-                  f'gain was zero. It measures cameras added to a route’s buses, not enforcement against no enforcement.')
+        answer = (f'<strong class="verdict-word">No,</strong> not by more than about {hi:.0f}%. On the {fmt_int(v.get("n_events"))} '
+                  f'routes that got their first cameras in 2022{NDASH}24, weekday buses in the first year of fines sped up '
+                  f'<strong>{fmt_pct(est)}</strong> more than buses on same-borough routes still waiting for cameras on their buses '
+                  f'(95% interval {fmt_ci(lo, hi)}{last}). That is not proof of zero{groups}. And it is not cameras against no '
+                  f'cameras{streets}.')
     else:
         answer = (f'<strong class="verdict-word">{esc(W)}.</strong> In the first year of fines, camera routes’ '
                   f'weekday speed moved <strong>{fmt_pct(est)}</strong> relative to same-borough routes still waiting '
@@ -578,9 +588,37 @@ def rise_continued(trend: dict, months: str = "") -> str:
             f"({fmt_ci(trend['lo'], trend['hi'], 2)})")
 
 
-def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robust: dict | None) -> str:
-    """Under the answer: one line on trust, then the three results fixed in advance that a reader of the headline alone
-    would miss, the least flattering first. Everything else fixed in advance is in REGISTERED.md."""
+MTA_COVERS = "press reports disagree on whether the +5% is for whole routes or for bus lanes only"
+WHO_SCRIPT = "added later, on 2026-12-25 (<code>checks/who_is_in_the_average.py</code>)"
+
+
+def not_this(verdict: dict, share: dict | None) -> str:
+    """What a reader could wrongly take the 'no' for. `share` is checks/who_is_in_the_average.json."""
+    if not share or get(verdict, "headline", "verdict") != "no":
+        return ""
+    late, held = verdict["set_B_ACE_2024_new_routes"]["verdict"], verdict["held_out_ACE_2025_26"]["verdict"]
+    man = share["months_per_manhattan_route"]
+    words = {2: "two", 3: "three"}
+    items = [
+        f"<strong>Not a ‘no’ for today’s cameras.</strong> {share['weight_pct_by_group']['2022-23']}% of the average rests on "
+        f"the routes of 2022{NDASH}23, whose cameras fined only for blocked bus lanes. For the routes of 2024, which began "
+        f"with the wider fines in use today, the rule says ‘{esc(late)}’. The held-out routes of 2025{NDASH}26, also with the "
+        f"wider fines, read ‘{esc(held)}’, on thin evidence.",
+        f"<strong>Not a ‘no’ for Manhattan.</strong> Manhattan is {share['weight_pct_by_borough']['Manhattan']}% of the "
+        f"average: {words[len(man)]} routes, {words[max(man.values())]} months each. The Bronx and Brooklyn are "
+        f"{share['weight_pct_bronx_and_brooklyn']}%.",
+        f"<strong>Not a refutation of the MTA’s +5%.</strong> The MTA’s calculation has not been seen here, and {MTA_COVERS}. "
+        "This study measures whole routes.",
+    ]
+    return (f'<p class="who">Three things this ‘no’ is not:</p>'
+            f'<ul class="who" id="not-this">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
+            f'<p class="who">These shares were {WHO_SCRIPT}.</p>')
+
+
+def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robust: dict | None,
+                 share: dict | None = None, draws: dict | None = None) -> str:
+    """Under the answer: what the 'no' is not, one line on trust, then the three results fixed in advance that a reader of
+    the headline alone would miss, the least flattering first. Everything else fixed in advance is in REGISTERED.md."""
     def num(d):
         return f"{fmt_pct(d['est'], 2)} ({fmt_ci(d['lo'], d['hi'], 2)})"
 
@@ -591,22 +629,31 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robus
     if a["verdict"] == "no, slower" and not a["pre_flat"] and level and trend:
         pre = a["pre_e-12_-4_pct"]["est"]
         label = "‘no, slower’ by the rule’s label."
+        if draws:
+            label += (f" The label only just holds: {draws['top_reaches_zero']} of {draws['other_seeds']} other random draws drop "
+                      "‘slower’ (<code>checks/random_draws.py</code>, added later).")
         note = (f" This does not settle whether cameras slowed buses. These routes already stood {abs(pre):.2f}% "
                 f"{'below' if pre < 0 else 'above'} their reference month in the year before cameras: against that level "
                 f"the change is {fmt_pct(level['est'], 2)} ({fmt_ci(level['lo'], level['hi'], 2)}); "
                 f"{rise_continued(trend)}. Both adjustments were added later.")
     fy = (used or {}).get("first_year") or {}
-    enforced = (f" {fmt_int(fy['either'])} of the {fmt_int(fy['routes'])} comparison routes run on streets with fixed "
-                f"city cameras or bus lanes changed since 2018, an objection that is not settled." if fy else "")
+    enforced = (f" Of the {fmt_int(fy['routes'])} routes used for comparison, {fmt_int(fy['either'])} run on streets with fixed "
+                f"city cameras or on bus lanes opened or changed since 2018, so a gain that spread to them too would not show. "
+                f"That is not settled." if fy else "")
+    level_b, trend_b = (get(robust, "sensitivity_after_breaker_round1", "B", "pretrend", k)
+                        for k in ("post_minus_pre_level", "linear_trend_fit_e-12_to_-4"))
+    also = ""
+    if note and level_b and trend_b and level_b.get("reading") == trend_b.get("reading") == b["verdict"]:
+        also = f" The same two adjustments give {num(level_b)} and {num(trend_b)}, both also ‘{esc(b['verdict'])}’."
     items = [f"<strong>Routes of 2022{NDASH}23 alone:</strong> {num(a['post_e0_11_pct'])}, {label}{note}",
-             f"<strong>Routes of 2024 alone:</strong> {num(b['post_e0_11_pct'])}, ‘{esc(b['verdict'])}’."]
+             f"<strong>Routes of 2024 alone:</strong> {num(b['post_e0_11_pct'])}, ‘{esc(b['verdict'])}’.{also}"]
     d = get(stretches, "primary", "headline_D_mile_weighted")
     if d:
         inside = {k: d[f"{k}_pct"] for k in ("est", "lo", "hi")}
         reads = ", cannot tell" if inside["lo"] <= 0 <= inside["hi"] else ""
         items.append(f"<strong>Inside routes,</strong> stretches with many fines against few: {num(inside)}{reads}.")
-    return (f'<p class="who" id="trust"><strong>How far to trust it.</strong> It is computed from public '
-            f'records.{enforced} No person other than the author has reviewed this.</p>'
+    return (f'{not_this(verdict, share)}<p class="who" id="trust"><strong>How far to trust it.</strong> It is computed from public '
+            f'records, by a rule fixed in advance.{enforced} No person other than the author has reviewed this.</p>'
             f'<p class="who">Three results fixed in advance that this number does not show:</p>'
             f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
             f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
@@ -1085,9 +1132,11 @@ def naive_section(verdict: dict, confirm: dict, design: dict, robust: dict | Non
                   f"cameras at different times it partly compares new camera routes with routes that have had "
                   f"cameras for years, so it is labelled biased and not used.")
     return (
-        '<section id="mta" aria-labelledby="h-mta"><h2 id="h-mta">Why the MTA’s number differs</h2>'
+        '<section id="mta" aria-labelledby="h-mta"><h2 id="h-mta">Why the MTA’s number may differ</h2>'
         '<p>The MTA’s +5% (quoted in press reports of an MTA board presentation; this project '
-        'did not see the MTA’s own calculation) comes without a method and names no comparison routes. A before/after on camera routes alone counts '
+        'did not see the MTA’s own calculation) comes without a method and names no comparison routes, and '
+        f'{MTA_COVERS} (more under “What this can’t tell you”). This study measures whole routes. '
+        'A before/after on camera routes alone counts '
         'everything that moved bus speeds in those months — season, traffic, the recovery from the pandemic, new '
         f'bus lanes — as the cameras’ doing. On the first ten camera routes (2019–22) a before/after gives '
         f'{fmt_pct(d_ba)}, close to the MTA’s figure; set against routes still waiting for cameras, the same '
@@ -1168,9 +1217,12 @@ def _repeat_body(d: dict) -> str:
         if y22 and isinstance(y22.get("dot_reported"), dict):
             intro = (f'<p>The often-quoted 9% is a different measure. NYC DOT’s 2024 camera report counts the '
                      f'vehicles ticketed in one calendar year by how many tickets they got that year: in 2022, 86% '
-                     f'once, 9% exactly twice, 5% three or more. Counted the same way, this file gives '
+                     f'once, 9% exactly twice, 5% three or more. Those shares cover DOT’s fixed cameras as well as '
+                     f'the cameras on buses; this file holds only the cameras on buses. '
+                     f'With the same yearly count it gives '
                      f'{fmt_share(y22.get("share_1"))}, {fmt_share(y22.get("share_2"))} and '
-                     f'{fmt_share(y22.get("share_3plus"))}: the same. As more routes got cameras the twice-or-more '
+                     f'{fmt_share(y22.get("share_3plus"))} for 2022: close, but a different group of vehicles. As '
+                     f'more routes got cameras the twice-or-more '
                      f'share grew. The 12-month figure above follows each vehicle for a full year from its first '
                      f'fine, so it is higher and not comparable.</p>')
         cal_html = (intro + '<div class="tablewrap scroll"><table class="repeat"><thead><tr><th scope="col">Calendar year'
@@ -1528,8 +1580,48 @@ def other_enforcement_parts(corr: dict | None, queens: dict | None, used: dict |
     return parts
 
 
+def share_limits(verdict: dict | None, robust: dict | None, share: dict | None) -> tuple[list[str], str]:
+    """Limits added on 2026-12-25 (checks/who_is_in_the_average.json): three list items, and a sentence on fixed cameras."""
+    if not share or not verdict:
+        return [], ""
+    lane, starts = share["bus_lanes"], share["start_months"]
+    part, whole = lane["covered_part"], lane["whole_stretch"]
+    month = share["interval_if_each_start_month_is_one_piece"]
+    top, top_b = (verdict[k]["post_e0_11_pct"]["hi"] for k in ("verdict_set_A_plus_B", "set_B_ACE_2024_new_routes"))
+    trend_b = get(robust, "sensitivity_after_breaker_round1", "B", "pretrend", "linear_trend_fit_e-12_to_-4", default={}) or {}
+    q = get(robust, "R10_placebo_in_space", "fake_post_pct_quantiles", default={}) or {}
+    fakes = (f" In the study’s favour, made-up camera routes given the same start dates spread only from "
+             f"{fmt_pct(q['0.025'], 2)} to {fmt_pct(q['0.975'], 2)}." if is_num(q.get("0.025")) and is_num(q.get("0.975")) else "")
+    later = (f", but inside the interval of one later adjustment of the 2024 routes ({fmt_ci(trend_b['lo'], trend_b['hi'], 2)})"
+             if is_num(trend_b.get("hi")) and trend_b["hi"] > 5 else "")
+    items = [
+        "<strong>It does not settle the MTA’s +5%.</strong> The MTA’s own calculation was not seen. Press reports of the figure "
+        "give no method and no comparison routes, and they disagree on what it covers: “in bus-only lanes and busways” in one, "
+        "“routes that use ACE” in another (<code>docs/PRIOR-ART.md</code>). If it is for bus lanes only: lanes run along about "
+        f"{part['share_of_length_pct']}% to {whole['share_of_length_pct']}% of the length of the {share['routes']} routes, so +5% in "
+        f"the lanes alone would be about {fmt_pct(part['plus_5_in_lanes_is_route_wide_pct'])} to "
+        f"{fmt_pct(whole['plus_5_in_lanes_is_route_wide_pct'])} over a whole route. The main interval (top {fmt_pct(top)}) leaves "
+        f"that out, by roughly a point; the interval of the 2024 routes (top {fmt_pct(top_b, 2)}) does not. If it is for whole "
+        f"routes, +5% lies above every interval in the table of separate sets{later}. This is a rough sum, {WHO_SCRIPT}. It takes "
+        "speed to be the same in and out of the lanes, and its list of lanes dates from April 2026.",
+        f"<strong>Routes that started together count as separate evidence.</strong> The {share['routes']} routes got their cameras "
+        f"in {starts['all']} different months. The {share['routes_of_2024']} of 2024 all got them in one, September 2024, and all are "
+        "measured from one month, August 2024. If routes that started together also share luck, the main interval is roughly "
+        f"{fmt_ci(month['lo'], month['hi'])}: still ‘no’, but it then rules out only gains above about {month['hi']:.1f}%. For the "
+        f"2024 routes alone this cannot be worked out.{fakes} A rough calculation, {WHO_SCRIPT}.",
+        "<strong>It says almost nothing about Manhattan.</strong> The average has three Manhattan routes, with two months each: routes "
+        "that enter the congestion zone are not used from January 2025, and too few others are left there to compare with. None "
+        "of the held-out routes with estimates runs in Manhattan. Five Manhattan routes are among the first ten camera routes, "
+        "which settled the method and are not in the answer.",
+    ]
+    fixed = (f" So do most camera routes: {share['camera_routes_on_streets_with_fixed_cameras']} of the {share['routes']} run on "
+             "streets with fixed cameras (<code>checks/who_is_in_the_average.json</code>, added later, on 2026-12-25).")
+    return items, fixed
+
+
 def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
-                   stretches: dict | None = None) -> str:
+                   stretches: dict | None = None, verdict: dict | None = None, share: dict | None = None) -> str:
+    share_items, fixed_txt = share_limits(verdict, robust, share)
     cbd = get(confirm, "config", "cbd_share_threshold")
     cbd_txt = f"{fmt_share(cbd, 0)} or more" if is_num(cbd) else "a share"
     none_txt = ""
@@ -1566,14 +1658,16 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
         "feasible after a new bus priority project”, so a camera start and a new lane are often one event. The "
         "design cannot separate them; dropping the routes with a known new lane (R6 above) changes little.",
         "<strong>Waiting routes were not unenforced.</strong> Many of them already ran on streets with DOT’s fixed "
-        "bus-lane cameras. What is measured is “bus-mounted cameras added”, not “enforcement begins”. Dropping "
+        f"bus-lane cameras.{fixed_txt} What is measured is “bus-mounted cameras added”, not “enforcement begins”. Dropping "
         "those routes as comparisons does not change the answer (above).",
         "<strong>Citywide deterrence or shared drivers across camera and waiting routes.</strong> If cameras deter "
         "blocking beyond camera corridors, or if shared citywide drivers move camera and waiting routes together, "
         f"comparing against waiting routes cancels any common shift.{deter_extra}",
+        *share_items,
         "<strong>A blunt measure (within-route dilution).</strong> A route’s monthly average weekday speed, end to "
         "end, may dilute a real effect on the stretches where cars actually block the bus, though stretch-level "
-        f"checks show no gain either.{dilution_extra}",
+        f"checks show no gain either.{dilution_extra} Waiting could hide a gain too: if buses are held at stops to keep to an "
+        "unchanged timetable, a faster ride would not show, and nothing in the files used here tells how often that happened.",
         f"<strong>Staten Island</strong> has too few waiting routes to compare against{none_txt}.",
         f"<strong>Congestion pricing.</strong> Routes with {cbd_txt} of their mileage inside the Manhattan toll zone "
         "are not used from January 2025, as camera routes or as comparisons. One comparison named in <code>SPEC.md</code> "
@@ -1581,11 +1675,13 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
         "<strong>Queens redesign.</strong> For every Queens local route the months June to September 2025 are dropped "
         "and the series split there; splitting each route at its own phase instead gives the same numbers (above).",
         "<strong>Not the first study of its kind.</strong> González and Silva (2025, <em>Journal of Urban "
-        "Economics</em>) found no effect of fixed cameras added to an existing kerbside bus lane in Santiago, Chile "
-        "(12 routes against matched routes around one start date). This is the first such evidence for New York we "
-        "could find on the open web (student datathon work we could not see may exist), "
-        "with bus-mounted cameras, staggered starts, routes still waiting for cameras as the comparison and "
-        "placebos; the idea is not new.",
+        "Economics</em>) found no effect of fixed cameras added to an existing bus lane in Santiago, Chile "
+        "(12 routes against matched routes around one start date). A Columbia University course project finished in "
+        "December 2026 (Tomas Jankauskas) compares 55 New York camera routes with routes that had no camera start "
+        "within two years, and also finds no clear gain: +0.6% (−0.1% to +0.9%) in rush-hour speed for the median "
+        "route. This study compares camera routes only with same-borough routes still waiting for cameras, and runs two "
+        "placebo tests. It does not claim to be the first to do so: one public project on the same data was found and "
+        "could not be read (<code>docs/PRIOR-ART.md</code>).",
     ]
     return ('<section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">What this can’t tell you</h2>'
             "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul></section>")
@@ -2018,11 +2114,13 @@ def build_html() -> tuple[str, list[str]]:
     h = read_att(PATHS["att_h"])
     ref = reference_months(PATHS["per_event_ab"], ab)
     warnings = check_verdict_consistency(verdict)
+    share = load_json(PATHS["who_in_average"])
+    share = share if isinstance(share, dict) else None
 
     set_counts = {"A": get(verdict, "set_A_ABLE_2022_23", "n_events"),
                   "B": get(verdict, "set_B_ACE_2024_new_routes", "n_events")}
     hw = post_weights(PATHS["per_event_h"])
-    answer, held, who = headline(verdict, set_counts, hw, robust)
+    answer, held, who = headline(verdict, set_counts, hw, robust, share, load_json(PATHS["comparison_routes"]))
 
     ydom = y_domain(ab, h)
     desc = chart_desc(ab, verdict)
@@ -2083,12 +2181,12 @@ def build_html() -> tuple[str, list[str]]:
 <main>
 <header>
 <div class="topbar">
-<p class="kicker">nyc-bus-camera-effect · event study on data.ny.gov bus speeds · Samuel J. Webber, December 2026</p>
+<p class="kicker">nyc-bus-camera-effect · a study of data.ny.gov bus speeds · Samuel J. Webber, December 2026</p>
 <button type="button" id="theme-toggle" class="btn no-print" aria-pressed="false">Dark theme</button>
 </div>
 <h1>Did bus cameras speed up New York buses, against routes still waiting for cameras?</h1>
 <p class="answer" id="answer">{answer}</p>
-{first_screen(verdict, stretches, load_json(PATHS["comparison_routes"]), robust)}
+{first_screen(verdict, stretches, load_json(PATHS["comparison_routes"]), robust, share, load_json(PATHS["random_draws"]))}
 </header>
 
 <figure aria-labelledby="fig-title">
@@ -2124,7 +2222,7 @@ alike. Hover, tap, or focus the chart and use the arrow keys to read each month.
 {repeat_section(PATHS["repeat_summary"])}
 {stretches_section(PATHS["stretches_summary"])}
 {robust_section(PATHS["robust_summary"], robust, verdict)}
-{limits_section(confirm, ref, robust, stretches)}
+{limits_section(confirm, ref, robust, stretches, verdict, share)}
 {footer(manifest, spec_text)}
 </main>
 <script type="application/json" id="chart-data">{data_json}</script>
