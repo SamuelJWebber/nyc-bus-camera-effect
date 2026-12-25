@@ -10,21 +10,20 @@ also unavailable for listing an organisation's repositories (session scope), so 
 
 ## Verdict first
 
-**The claim to newness is narrow (changed 2026-12-25).** A Columbia University course project, pushed on 2026-12-20,
-already compares New York camera routes with comparison routes over staggered starts, month by month, and also finds
-no clear gain (row 17). I found no study of New York's bus cameras that compares camera routes only with routes
-still waiting for cameras, and none that runs a fake-early-start placebo or an overnight placebo.
+**This repository does not claim to be the first or the only study of its kind (changed 2026-12-25).** A Columbia
+University course project, pushed on 2026-12-20, already compares New York camera routes with comparison routes over staggered starts, month by month, and also finds
+no clear gain (row 17). None of the works read for this file compares camera routes only with routes still waiting
+for cameras, or runs a fake-early-start placebo or an overnight placebo.
 
 **One project was found and not read.** https://github.com/puneethuofa/ace-bus-analytics turned up in the searches of
 25 December 2026. It uses the same MTA data. It could not be opened, so nothing is said here about its method or its
-result, and it may do either of those things. For that reason nothing in this repository claims to be the first study
-of its kind, or the only one.
+result, and it may do any of those things.
 
-Every other NYC number found is either a figure
-given without a method (the MTA's, in Streetsblog), a plain before-and-after (student teams), a before-and-after with a handful of comparison
-routes and no formal test (student datathon teams), or a descriptive count (Gothamist, People-Oriented Cities).
+Every other NYC number found is either a figure given without a method (the MTA's, in Streetsblog), a plain
+before-and-after (student teams), a before-and-after with a handful of comparison routes and no formal test (student
+datathon teams), or a descriptive count (Gothamist, People-Oriented Cities).
 
-The caveat is method, not place: **González & Silva (2025, Journal of Urban Economics)** studied cameras on bus lanes
+The method is not new either: **González & Silva (2025, Journal of Urban Economics)** studied cameras on bus lanes
 **in Santiago, Chile** with a monthly event study and propensity-matched control routes. Their camera result is a
 single start date (December 2016), 12 routes and fixed intersection cameras, so it is not a staggered design; the
 Borusyak et al. imputation estimator appears only in their yearly regressions. They found no effect of cameras on
@@ -121,7 +120,7 @@ Econometrics 225(2), 200-230, https://doi.org/10.1016/j.jeconom.2020.12.001. Cit
 
 ## What this means for the study
 
-1. **Claim newness narrowly and name the Santiago paper.** The design is a known method (González & Silva) applied
+1. **Say what the study does, not that nobody else did it, and name the Santiago paper.** The design is a known method (González & Silva) applied
    to New York's staggered route starts (102 rows in `ki2b-sg5y`, repeat starts included), with not-yet-treated controls and two placebos. Do not
    write "for the first time": see row 17 and the repository that was not read (2026-12-25). Cite
    Dataneers as the plain before-and-after (4-5%, no comparison routes, no test).
