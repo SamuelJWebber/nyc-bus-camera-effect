@@ -13,10 +13,10 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| 0.0% | In the first year of fines, weekday bus speed on camera routes moved 0.0% against same-borough routes still waiting for cameras (and 1 more) | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | one decimal, as the README rounds; no sign because it rounds to zero |
+| 0.0% | weekday buses in the first year of fines sped up 0.0% more than buses on same-borough routes still waiting for cameras on their buses (and 1 more) | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | one decimal, as the README rounds; no sign because it rounds to zero |
 | -0.9%; +1.0% | The 95% interval runs from -0.9% to +1.0%. | `verdict_set_A_plus_B.post_e0_11_pct.lo`, `.hi` | -0.88, 1.02 | seen on the data | one decimal |
 | 24 routes; 2022-24 | On the 24 routes that got their first cameras in 2022-24 | `verdict_set_A_plus_B.n_events`; the two group names | 24; 2022_23 and 2024 | seen on the data |  |
-| +1%; one percent | That rules out a gain of more than about +1%. (and 2 more) | `verdict_set_A_plus_B.post_e0_11_pct.hi` | 1.02 | seen on the data | top of the interval, nearest whole percent |
+| 1%; one percent | No, not by more than about 1%. (and 1 more) | `verdict_set_A_plus_B.post_e0_11_pct.hi` | 1.02 | seen on the data | top of the interval, nearest whole percent |
 | -0.02%; -0.88% to +1.02% | table row: Both groups together (the main result) / 23 of 24 / -0.02% / -0.88% to +1.02% / no | `verdict_set_A_plus_B.post_e0_11_pct` (est, lo, hi) | -0.02, -0.88, 1.02 | seen on the data |  |
 | -0.02% | The real -0.02% is ordinary among them. | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | seen on the data | also `R10_placebo_in_space.real_post_pct` in `results/robust/summary.json` |
 | 1.90 | "At most" is there for two reasons: the false-alarm tests are assumed to pass, and the made-up intervals are narrower than the real one (1.71 points against 1.90). | `verdict_set_A_plus_B.post_e0_11_pct`, hi minus lo | 1.02 - (-0.88) = 1.90 | seen on the data | arithmetic; `docs/REDTEAM-2026-12-15.md`, verdict 5, gives the same |
@@ -101,6 +101,8 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 | +0.04%; -0.88% to +1.16% | Without the two the change is +0.04% (-0.88% to +1.16%), added later. | `sensitivity_after_breaker_round1.AB.without_B62_B26_low_enforcement` (est, lo, hi) | 0.04, -0.88, 1.16 | seen on the data | added later (post hoc) |
 | -0.23%; -1.00% to +0.59% | table row: Less than 12 months from their own cameras / not counted / -0.23% / -1.00% to +0.59% / no | `sensitivity_after_breaker_round1.AB.control_anticipation.months_12` (est, lo, hi) | -0.23, -1.0, 0.59 | seen on the data | added later (post hoc) |
 | +0.05%; -0.68% to +0.82% | Subtracting the before-period level leaves +0.05% (-0.68% to +0.82%). (and 1 more) | `sensitivity_after_breaker_round1.A.pretrend.post_minus_pre_level` (est, lo, hi) | 0.05, -0.68, 0.82 | seen on the data | added later (post hoc) |
+| +0.89%; -0.42% to +2.46%; +2.03%; -1.38% to +5.59% | The same two adjustments, also added later, give +0.89% (-0.42% to +2.46%) and +2.03% (-1.38% to +5.59%): both "cannot tell". (and 2 more) | `sensitivity_after_breaker_round1.B.pretrend.post_minus_pre_level`, `["linear_trend_fit_e-12_to_-4"]` (est, lo, hi, reading) | 0.89, -0.42, 2.46; 2.03, -1.38, 5.59; "cannot tell" | seen on the data | added later (post hoc) |
+| -0.70%; -1.65% to +0.26%; +0.26%; -1.69% to +2.24% | Averaging each route first, then the routes, gives -0.70% (-1.65% to +0.26%) for 2022-23 and +0.26% (-1.69% to +2.24%) for 2024 (added later) | `sensitivity_after_breaker_round1.A.route_first_mean`, `.B.route_first_mean` (est, lo, hi) | -0.70, -1.65, 0.26; 0.26, -1.69, 2.24 | seen on the data | added later (post hoc); simpler interval, from the spread between routes |
 | 2.80% short; -5.33% to -0.44%; nine months | If their rise over the nine months before cameras (months -12 to -4) had continued, they averaged 2.80% short of it (-5.33% to -0.44%). (and 1 more) | `sensitivity_after_breaker_round1.A.pretrend.linear_trend_fit_e-12_to_-4` (est, lo, hi) | -2.8, -5.33, -0.44 | seen on the data | added later (post hoc) |
 | months 0 to 6 | Over months 0 to 6 alone the change is -0.41% (-1.45% to +0.47%), added later. | `sensitivity_after_breaker_round1.H.post_e0_6` | key name `post_e0_6` | set by rule | added later (post hoc) |
 | -0.41%; -1.45% to +0.47% | Over months 0 to 6 alone the change is -0.41% (-1.45% to +0.47%), added later. | `sensitivity_after_breaker_round1.H.post_e0_6` (est, lo, hi) | -0.41, -1.45, 0.47 | seen on the data | added later (post hoc) |
@@ -149,10 +151,10 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| 55 | In that first year, 55 routes serve as comparison routes. (and 3 more) | `first_year.routes` | 55 | seen on the data | a count added after review |
-| 34 | 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 (and 2 more) | `first_year.either` | 34 | seen on the data |  |
-| 62% | 55 routes serve as comparison routes, and 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 | `first_year.either_pct` | 61.8 | seen on the data | whole percent |
-| 24 | Of the 55 comparison routes in the first year, 24 run on streets with fixed cameras and 29 on bus lanes opened or changed since 2018. (and 1 more) | `first_year.fixed_camera_street` | 24 | seen on the data |  |
+| 55 | Of the 55 routes used for comparison, 34 (62%) run on streets with fixed city cameras (and 4 more) | `first_year.routes` | 55 | seen on the data | a count added after review |
+| 34 | Of the 55 routes used for comparison, 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 (and 2 more) | `first_year.either` | 34 | seen on the data |  |
+| 62% | Of the 55 routes used for comparison, 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018 | `first_year.either_pct` | 61.8 | seen on the data | whole percent |
+| 24 | Of the 55 comparison routes in the first year, 24 run on streets with fixed cameras and 29 on bus lanes opened or changed since 2018. (and 2 more) | `first_year.fixed_camera_street` | 24 | seen on the data |  |
 | 29 | Of the 55 comparison routes in the first year, 24 run on streets with fixed cameras and 29 on bus lanes opened or changed since 2018. (and 1 more) | `first_year.lane_opened_or_changed_since_2018` | 29 | seen on the data |  |
 | 11 | table row: Sharing 30% or more of their timed stops with a camera route / 11 / -0.10% / -0.97% to +0.90% / no | `first_year.shares_30pct_of_stops` | 11 | seen on the data |  |
 | 5 to 16; 13 | In the first year each comparison uses 5 to 16 routes, with a median of 13. | `first_year_cells.routes_min`, `.routes_max`, `.routes_median` | 5, 16, 13.0 | seen on the data |  |
@@ -218,22 +220,42 @@ One row per number, or per group of numbers that sit together, grouped by the fi
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
-| 5% | The MTA, as reported by Streetsblog (2025), said buses with the cameras move 5% faster. (and 1 more) | New York table, row 1 | "+5% citywide on camera routes" | unverified | another author's figure; page opened |
+| 5%; 20 percent | The MTA, as reported in the press, says buses with the cameras are 5% faster. (and the quotes after it) | "What the MTA's 5% covers" | the same quotes | unverified | other authors' figures; pages opened 2026-12-25 |
 | 2022; 2023 | NYC DOT (2025) counted bus-lane camera tickets for 2022 and 2023. | New York table, row 3 | "(covers 2022-23)" | unverified | another author's figure; PDF opened |
 | 5% | The NYC Comptroller (2025) repeated the 5%. | New York table, row 4 | "Review; repeats MTA's 5%" | unverified | another author's figure; PDF opened |
-| 15 camera routes; three | Hook and Weinstock (2025) compared morning-peak speeds on 15 camera routes in three separate months and found no gain. | New York table, row 5 | "Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes" | unverified | another author's figure; PDF opened |
+| 15 camera routes; three | Hook and Weinstock (2025) compared peak-period speeds on 15 camera routes in three separate months and found no gain. | New York table, row 5 | "Oct 2023 / Mar 2024 / Oct 2024 on 15 camera routes" | unverified | another author's figure; PDF opened |
 | 2024 | They had no comparison routes, and they dated some routes to 2024 that had carried cameras for years. [4] | New York table, row 5 | "it treats the June 2024 ACE start as the camera start on routes that had ABLE since 2019-23" | unverified | another author's figure; PDF opened |
-| 43; six; 4-5% | Dataneers (2025), a student team, set 43 camera routes against six others and saw a gain of around 4-5%. | "Closest New York work", item 1 | "43 ACE routes against 6 non-ACE comparison routes" | unverified | another author's figure; "around a 4-5% gain" is in the same item; page opened |
-| two of the six; May 2025; October 2026 | It ran no statistical test, and two of the six are camera routes themselves, one from May 2025 and one from October 2026. [5] | "Closest New York work", item 1 | "two of them, M42 and B1, got ACE cameras later, in 2025-05 and 2026-10" | unverified | another author's figure; dates also in `data/treatment.csv` |
+| 43; 4-5% | Dataneers (2025), a student team, charted 43 camera routes before and after their cameras started and saw a gain of around 4-5%. | "Closest New York work", item 1 | "43 ACE routes before and after" | unverified | another author's figure; "around a 4-5% gain" is in the same item; page opened |
+| six; two; May 2025; October 2026 | The team looked separately at six routes it took as having no cameras; at least two of them got cameras too, one in May 2025 and one in October 2026. [5] | "Closest New York work", item 1 | "two of them, M42 and B1, got ACE cameras later, in 2025-05 and 2026-10" | unverified | another author's figure; dates also in `data/treatment.csv` |
 | +1.8%; two parallel routes | TJ-Team (2025), another student team, set one camera route, the M101, against two parallel routes and found +1.8%. | "Closest New York work", item 2 | "M101 +1.8% route-wide" | unverified | another author's figure; README opened |
 | +4% | They found no effect and could rule out more than about +4%. | "Outside New York" table, row 1 | "no effect, rules out more than +4%" | unverified | another author's figure; PDF opened |
 | 12 routes; one start date | Their cameras were fixed at intersections, on 12 routes with one start date. [7] | "Verdict first" | "single start date (December 2016), 12 routes and fixed intersection cameras" | unverified | another author's figure; PDF opened |
-| 15 December 2026 | A search on 15 December 2026, logged in `docs/PRIOR-ART.md`, found no study of New York's bus cameras that compares camera routes with routes still waiting for them and allows for their different start dates. (and 1 more) | first line | "Searched 2026-12-15" | seen on the data | a date in the record |
-| 225(2), 200-230; 2021 | Callaway, B. and Sant'Anna, P. H. C. (2021), reference 8 | "Method reference" | the same citation | unverified | **a citation a checker still has to open**: https://doi.org/10.1016/j.jeconom.2020.12.001 |
+| 55; two years; 12 and 12 months; 0.6% (-0.1% to +0.9%); 5% | Jankauskas (2026), a Columbia University course project finished in December 2026, compared 55 camera routes with routes that had no camera start within two years, 12 months before against 12 after. (and 1 more) | New York table, row 17 | "Median +0.6% (-0.1% to +0.9%)" | unverified | another author's figure; report opened |
+| 15 and 25 December 2026 | Searches on 15 and 25 December 2026 are logged in `docs/PRIOR-ART.md` (and 1 more) | first lines | "Searched 2026-12-15", "Searched again ... 2026-12-25" | seen on the data | a date in the record |
+| 225(2), 200-230; 2021 | Callaway, B. and Sant'Anna, P. H. C. (2021), reference 8 | "Method reference" | the same citation | unverified | citation matches the Crossref record (2026-12-25); the article itself was not opened: https://doi.org/10.1016/j.jeconom.2020.12.001 |
 
 ## `reproduce.py`
 
 | Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
 |---|---|---|---|---|---|
 | 1e-9 | In every other table each number must match to within 1e-9. | `TOL` | 1e-9 | set by rule | absolute up to size 1, relative above |
-| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 57 values or rows from the recomputed files in the paper's text |
+| Tables 1 to 4 | It covers the numbers in Tables 1 to 4, the data behind Figure 1, the chart and the page | steps "main result", "held-out routes", "verdict", "checks added later", "fixed cameras and new lanes" | | seen on the data | `checks/paper_numbers.py` looks for 69 values or rows from the recomputed files in the paper's text |
+
+## `checks/who_is_in_the_average.json` (added on 2026-12-25)
+
+| Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
+|---|---|---|---|---|---|
+| October 2025 | (95% interval -0.9% to +1.0%; the last month used is October 2025) | `last_month_used` | 2025-10-01 | seen on the data | the files themselves run to November 2026 |
+| 55% | 55% of the average rests on the routes of 2022-23, whose cameras fined only for blocked bus lanes. | `weight_pct_by_group["2022-23"]` | 55 | seen on the data | added after the result was known; whole percent; a route in one month weighs 1 / (12 x routes in that month) |
+| 2%; three; two; 78% | Manhattan routes are 2% of the average: three routes, two months each. (and 1 more) | `weight_pct_by_borough.Manhattan`, `months_per_manhattan_route`, `weight_pct_bronx_and_brooklyn` | 2; 2, 2, 2; 78 | seen on the data | added after the result was known; whole percent |
+| 18 of the 23 | 18 of the 23 are on streets with fixed cameras (added later). | `camera_routes_on_streets_with_fixed_cameras`, `routes` | 18, 23 | seen on the data | added after the result was known; the same matching as for the comparison routes; some matches are unsure (`results/corridors/README.md`) |
+| 8 months; 12 in one; August 2024 | The 23 routes got their cameras in 8 different months. (and 1 more) | `start_months`, `routes_of_2024`, `reference_months_of_the_2024_group` | 8 and 1; 12; 2024-08-01 | seen on the data | added after the result was known; September 2024 is `camera_month` in `results/confirm/per_event_AB_primary.csv` |
+| -1.6% to +1.6%; 1.6% | If routes that started together also share luck, the main interval is roughly -1.6% to +1.6% | `interval_if_each_start_month_is_one_piece` | -1.6, 1.59 | seen on the data | added after the result was known; 1 place; the same shortcut by route gives -1.05 to 1.02, close to the published -0.88 to 1.02 |
+| 36% to 44%; +1.8% to +2.2% | lanes run along about 36% to 44% of the length of the 23 routes, so +5% in the lanes alone would be about +1.8% to +2.2% over a whole route | `bus_lanes.covered_part`, `bus_lanes.whole_stretch` | 36 and 1.76; 44 and 2.17 | seen on the data | added after the result was known; 1 place for the gains |
+| none | None of the held-out routes with estimates is a Manhattan route. | `held_out_routes_by_borough` | Bronx 8, Brooklyn 6, Queens 5 | seen on the data | added after the result was known; borough as the MTA files the route; `data/route_segments.csv.gz` has the BX7 at Broadway and W 207 St and the BX19 at W 145 St and Broadway, both in Manhattan |
+
+## `checks/random_draws.json` (added on 2026-12-25)
+
+| Number as written | Sentence | Key, row or place | Value there | Proof level | Note |
+|---|---|---|---|---|---|
+| 14 of 200 | The label only just holds: 14 of 200 other random draws drop "slower" (`checks/random_draws.py`, added later). | `top_reaches_zero`, `other_seeds` | 14, 200 | seen on the data | seeds 1 to 200 instead of the seed fixed in advance; the top of the interval runs from -0.12 to 0.05 |

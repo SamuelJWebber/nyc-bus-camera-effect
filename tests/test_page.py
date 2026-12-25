@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-import gzip
 import json
 import math
 import re
@@ -100,15 +99,15 @@ def drawn_months(path: Path) -> list[int]:
 def test_headline_verdict_word_and_numbers_match_verdict_json(built, verdict):
     ans = paragraph(built, "answer")
     word = verdict["headline"]["verdict"]
-    assert ans.startswith("No, by the rule fixed in advance." if word == "no" else page.VERDICT_WORD[word] + ".")
+    assert ans.startswith(f"No, not by more than about {verdict['verdict_set_A_plus_B']['post_e0_11_pct']['hi']:.0f}%." if word == "no" else page.VERDICT_WORD[word] + ".")
     post = verdict["verdict_set_A_plus_B"]["post_e0_11_pct"]
     assert pct_str(post["est"]) in ans
     assert f"95% interval {pct_str(post['lo'])} to {pct_str(post['hi'])}" in ans
     if word == "no":
-        assert f"On the {verdict['verdict_set_A_plus_B']['n_events']} routes" in ans and f"data to {page.DATA_TO}" in ans
-        with gzip.open(page.ROOT / "data" / "speeds_route_month.csv.gz", "rt", encoding="utf-8") as fh:
-            last = max(row["month"] for row in csv.DictReader(fh))
-        assert date.fromisoformat(last[:7] + "-01").strftime("%B %Y") == page.DATA_TO
+        assert f"On the {verdict['verdict_set_A_plus_B']['n_events']} routes" in ans
+        with open(page.ROOT / "results" / "confirm" / "per_event_AB_primary.csv", newline="", encoding="utf-8") as fh:
+            last = max(row["month"] for row in csv.DictReader(fh) if row["used"] == "True" and 0 <= int(row["e"]) <= 11)
+        assert f"the last month used is {date.fromisoformat(last):%B %Y}" in ans
 
 
 def test_held_out_line_matches_verdict_json(built, verdict):

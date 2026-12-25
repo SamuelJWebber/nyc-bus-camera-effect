@@ -20,7 +20,7 @@ def test_nobody_says_the_interval_rules_out_one_percent_itself():
     assert hi > 1.0  # so +1% itself is inside the interval
     for rel in ("README.md", "paper/paper.md", "dist/index.html", "src/nbc/page.py"):
         assert not re.search(r"\+1(\.0)?% or more", _read(rel)), rel
-    assert "rules out a gain of more than about +1%" in _read("README.md")
+    assert "No, not by more than about 1%." in _read("README.md")
 
 
 def test_nothing_a_public_reader_gets_names_a_working_note():
@@ -60,6 +60,7 @@ def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
                 "when the runs started.") in limits, rel
         assert "the order and times of the commits that remain are unchanged, and commit ids differ from the private original" in text, rel
         assert "github.com/SamuelJWebber" not in text, rel
+        assert "no outside person has reviewed it." in text and "other than the author" not in text, rel  # says nothing of the author
         assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
 
 
@@ -87,8 +88,11 @@ def test_first_screens_show_the_three_results_and_link_the_full_list():
         assert at == sorted(at), where  # the least flattering first
         for part in ("no, slower", "cannot tell", "by the rule's label.", "This does not settle whether cameras slowed buses.",
                      "0.92% below their reference month", "+0.05% (-0.68% to +0.82%)", "2.80% short of it (-5.33% to -0.44%)",
-                     "Both adjustments were added later", "in 2022-24 (data to November 2026)", "not enforcement against no enforcement", "Everything fixed in advance, with its result",
-                     "computed from public records", "o person other than the author has reviewed"):
+                     "Both adjustments were added later", "; the last month used is October 2025)", "not by more than about 1%", "sped up 0.0% more than buses on same-borough routes still waiting",
+                     "That is not proof of zero: the 0.0% averages one group of routes below zero and one above.",
+                     "it is not cameras against no cameras: 24 of the 55 routes they are compared with run on streets that have the city's own fixed cameras.",
+                     "by a rule fixed in advance", "Everything fixed in advance, with its result",
+                     "computed from public records", "No outside person has reviewed this."):
             assert part in text, (where, part)
         assert "47 seconds" not in text, where  # it shows an order, not a reason to trust the result
     assert all("Samuel J. Webber, December 2026" in text for text in tops.values())

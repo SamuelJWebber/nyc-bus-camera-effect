@@ -1,0 +1,57 @@
+{
+ "note": "Added later, exploratory (2026-12-25). Describes the committed headline; no result is changed.",
+ "headline_pct": -0.02,
+ "routes": 23,
+ "last_month_used": "2025-10-01",
+ "weight_pct_by_group": {
+  "2022-23": 55,
+  "2024": 45
+ },
+ "weight_pct_by_borough": {
+  "Bronx": 39,
+  "Brooklyn": 39,
+  "Manhattan": 2,
+  "Queens": 20
+ },
+ "weight_pct_bronx_and_brooklyn": 78,
+ "months_per_manhattan_route": {
+  "M101": 2,
+  "M60+": 2,
+  "M79+": 2
+ },
+ "held_out_routes_by_borough": {
+  "Bronx": 8,
+  "Brooklyn": 6,
+  "Queens": 5
+ },
+ "camera_routes_on_streets_with_fixed_cameras": 18,
+ "start_months": {
+  "all": 8,
+  "2022-23": 7,
+  "2024": 1
+ },
+ "routes_of_2024": 12,
+ "reference_months_of_the_2024_group": [
+  "2024-08-01"
+ ],
+ "interval_if_each_route_is_one_piece": {
+  "pieces": 23,
+  "lo": -1.05,
+  "hi": 1.02
+ },
+ "interval_if_each_start_month_is_one_piece": {
+  "pieces": 8,
+  "lo": -1.6,
+  "hi": 1.59
+ },
+ "bus_lanes": {
+  "covered_part": {
+   "share_of_length_pct": 36,
+   "plus_5_in_lanes_is_route_wide_pct": 1.76
+  },
+  "whole_stretch": {
+   "share_of_length_pct": 44,
+   "plus_5_in_lanes_is_route_wide_pct": 2.17
+  }
+ }
+}

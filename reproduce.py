@@ -243,6 +243,8 @@ def main() -> int:
         r.step("Queens redesign", ["-m", "nbc.queens"], with_table("queens_phase", PHASE))
         r.step("comparison routes counted", ["checks/comparison_routes.py", "--check"],
                lambda out: (True, "the same as checks/comparison_routes.json"))
+        r.step("who is in the average", ["checks/who_is_in_the_average.py", "--check"], lambda out: (True, last_line(out)))
+        r.step("other random draws", ["checks/random_draws.py", "--check"], lambda out: (True, last_line(out)))
         r.step("numbers in the paper", ["checks/paper_numbers.py"], lambda out: (True, last_line(out)))
         r.step("list of what was fixed in advance", ["checks/registered.py", "--check"],
                lambda out: (True, last_line(out)))

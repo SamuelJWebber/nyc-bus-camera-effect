@@ -1,7 +1,7 @@
 # Breaker, round 1 (2026-12-15)
 
 > **Who wrote this.** An AI session (Anthropic's Claude) that built none of the work and was asked to break it. Not a human
-> reviewer; no person other than the author has reviewed this study. Note added 2026-12-23; the text below is unchanged.
+> reviewer; no outside person has reviewed this study. Note added 2026-12-23; the text below is unchanged.
 
 The breaker built none of this. The target was the headline: on the 24-route verdict set, the first-year effect is -0.02%
 [-0.88%, +1.02%], so "no", and the held-out routes agree.
