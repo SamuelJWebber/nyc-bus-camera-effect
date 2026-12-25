@@ -123,7 +123,7 @@ def expected() -> list[tuple[str, list[str]]]:
     out.append(("checks/random_draws.json", [f"{d['top_reaches_zero']} of {d['other_seeds']} other random draws drop \"slower\""]))
     d = get(W)
     out.append((f"{W}: groups", [f"{d['weight_pct_by_group']['2022-23']}% of the average rests on the routes of 2022-23"]))
-    out.append((f"{W}: boroughs", [f"Manhattan is {d['weight_pct_by_borough']['Manhattan']}% of the average: three routes, two "
+    out.append((f"{W}: boroughs", [f"Manhattan routes are {d['weight_pct_by_borough']['Manhattan']}% of the average: three routes, two "
                                    f"months each. The Bronx and Brooklyn are {d['weight_pct_bronx_and_brooklyn']}%."]))
     out.append((f"{W}: fixed cameras", [f"{d['camera_routes_on_streets_with_fixed_cameras']} of the {d['routes']} are on streets"]))
     part, whole = d["bus_lanes"]["covered_part"], d["bus_lanes"]["whole_stretch"]

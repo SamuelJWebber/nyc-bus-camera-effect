@@ -11,12 +11,12 @@
 **Three things this "no" is not:**
 
 - **Not a "no" for today's cameras.** 55% of the average rests on the routes of 2022-23, whose cameras fined only for blocked bus lanes. For the routes of 2024, which began with the wider fines in use today, the rule says "cannot tell". The held-out routes of 2025-26, also with the wider fines, read "no", on thin evidence.
-- **Not a "no" for Manhattan.** Manhattan is 2% of the average: three routes, two months each. The Bronx and Brooklyn are 78%.
+- **Not a "no" for Manhattan.** Manhattan routes are 2% of the average: three routes, two months each. The Bronx and Brooklyn are 78%.
 - **Not a refutation of the MTA's +5%.** The MTA's calculation has not been seen here, and press reports disagree on whether the +5% is for whole routes or for bus lanes only. This study measures whole routes.
 
 These shares were added later, on 2026-12-25 (`checks/who_is_in_the_average.py`).
 
-**How far to trust it.** It is computed from public records, by a rule fixed in advance. Of the 55 routes used for comparison, 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018, so a gain that spread to them too would not show. That is not settled. No person other than the author has reviewed this.
+**How far to trust it.** It is computed from public records, by a rule fixed in advance. Of the 55 routes used for comparison, 34 (62%) run on streets with fixed city cameras or on bus lanes opened or changed since 2018, so a gain that spread to them too would not show. That is not settled. No outside person has reviewed this.
 
 **Three results fixed in advance that the 0.0% does not show:**
 
@@ -108,7 +108,7 @@ The question, the groups, the comparison rule, the estimator, the headline windo
 
 ### 4.6 Who made this, and who checked it
 
-The analysis, code and text were produced by the author working with AI coding assistants (Anthropic's Claude); "red team", "breaker" and "review" in this repository mean separate AI sessions that built none of the work and were asked to break it; no person other than the author has reviewed it.
+The analysis, code and text were produced by the author working with AI coding assistants (Anthropic's Claude); "red team", "breaker" and "review" in this repository mean separate AI sessions that built none of the work and were asked to break it; no outside person has reviewed it.
 
 ## 5. Results
 
@@ -210,7 +210,7 @@ With no effect added, 95% of these made-up results fall between -0.81% and +0.82
 - **One reasonable adjustment turns the answer to "cannot tell".** Carrying forward a straight line fitted to months -12 to -4 gives -0.43% (-2.60% to +1.94%). Two other adjustments keep "no": subtracting the before-period level gives +0.32% (-0.41% to +1.19%), and a line fitted to months -24 to -4 gives +0.04% (-1.29% to +1.58%). All were added later.
 - **It does not settle the MTA's +5%.** The MTA's own calculation was not seen, and reports disagree on what the figure covers (section 2). If it is for bus lanes only: lanes run along about 36% to 44% of the length of the 23 routes, so +5% in the lanes alone would be about +1.8% to +2.2% over a whole route. The main interval (top +1.0%) leaves that out, by roughly a point; the interval of the 2024 routes (top +2.65%) does not. If it is for whole routes, +5% lies above every interval in Table 1, but inside the interval of one later adjustment of the 2024 routes (-1.38% to +5.59%). This is a rough sum, added later on 2026-12-25 (`checks/who_is_in_the_average.py`). It takes speed to be the same in and out of the lanes, and its list of lanes dates from April 2026.
 - **Routes that started together count as separate evidence.** The 23 routes got their cameras in 8 different months. The 12 of 2024 all got them in one, September 2024, and all are measured from one month, August 2024. If routes that started together also share luck, the main interval is roughly -1.6% to +1.6%: still "no", but it then rules out only gains above about 1.6%. For the 2024 routes alone this cannot be worked out. In the study's favour, made-up camera routes given the same start dates spread only from -0.81% to +0.82% (section 5.7). A rough calculation, added later on 2026-12-25 (`checks/who_is_in_the_average.py`).
-- **It says almost nothing about Manhattan.** The average has three Manhattan routes, with two months each: routes that enter the congestion zone are not used from January 2025, and too few others are left there to compare with. None of the held-out routes with estimates runs in Manhattan. Five Manhattan routes are among the first ten camera routes, which settled the method and are not in the answer. Staten Island has no estimate at all.
+- **It says almost nothing about Manhattan.** The average has three Manhattan routes, with two months each: routes that enter the congestion zone are not used from January 2025, and too few others are left there to compare with. None of the held-out routes with estimates is a Manhattan route. A route counts here for the borough the MTA files it under; some Bronx routes, such as the BX7 and the BX19, also run in Upper Manhattan. Five Manhattan routes are among the first ten camera routes, which settled the method and are not in the answer. Staten Island has no estimate at all.
 - **A whole-route average can hide a local gain.** A gain of 5% on a fifth of a route is 1% over the whole route. The one test inside routes, on 12 routes, compares the stretches that drew more fines with those that drew fewer. It cannot tell: +1.04% (-0.82% to +3.48%). A second way of picking the stretches, by warnings, was added after that was seen and gives +0.69% (-1.28% to +3.21%). Waiting could hide a gain too: if buses are held at stops to keep to an unchanged timetable, a faster ride would not show, and nothing in the files used here tells how often that happened.
 - **Cameras and new bus lanes can arrive together.** This design cannot separate them. Five of the main routes had lanes opened or changed in the year of their first fine or the year before. They come out at +0.87% (-0.24% to +2.47%), too few routes to say more (added later).
 - **Some routes show almost no fines.** The B62 and the B26 do for most of their first year. For the B26 this may be a matter of labels, because its shared street is filed under the B25. Without the two the change is +0.04% (-0.88% to +1.16%), added later.

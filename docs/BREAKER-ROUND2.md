@@ -1,7 +1,7 @@
 # Breaker, round 2 (2026-12-15)
 
 > **Who wrote this.** An AI session (Anthropic's Claude) that built none of the work and was asked to break it. Not a human
-> reviewer; no person other than the author has reviewed this study. Note added 2026-12-23; the text below is unchanged.
+> reviewer; no outside person has reviewed this study. Note added 2026-12-23; the text below is unchanged.
 
 The breaker built none of this. Scope: the chart page (`dist/index.html`, `src/nbc/page.py`), within-route stretches,
 repeat offenders, and the claims in that day's working note and SPEC "Changes after freeze". Round 1 is not repeated.

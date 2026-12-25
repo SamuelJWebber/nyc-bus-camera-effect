@@ -60,6 +60,7 @@ def test_one_disclosure_everywhere_and_no_reviewer_who_sounds_human():
                 "when the runs started.") in limits, rel
         assert "the order and times of the commits that remain are unchanged, and commit ids differ from the private original" in text, rel
         assert "github.com/SamuelJWebber" not in text, rel
+        assert "no outside person has reviewed it." in text and "other than the author" not in text, rel  # says nothing of the author
         assert not re.search(r"(outside|independent|separate|another) review(er)?\b", text, re.I), rel
 
 
@@ -91,7 +92,7 @@ def test_first_screens_show_the_three_results_and_link_the_full_list():
                      "That is not proof of zero: the 0.0% averages one group of routes below zero and one above.",
                      "it is not cameras against no cameras: 24 of the 55 routes they are compared with run on streets that have the city's own fixed cameras.",
                      "by a rule fixed in advance", "Everything fixed in advance, with its result",
-                     "computed from public records", "o person other than the author has reviewed"):
+                     "computed from public records", "No outside person has reviewed this."):
             assert part in text, (where, part)
         assert "47 seconds" not in text, where  # it shows an order, not a reason to trust the result
     assert all("Samuel J. Webber, December 2026" in text for text in tops.values())

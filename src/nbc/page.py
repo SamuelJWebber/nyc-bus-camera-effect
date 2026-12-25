@@ -58,7 +58,7 @@ FIRST_RESULT_COMMIT = "c15366e"  # the commit where results/confirm and results/
 DISCLOSURE = (  # the same sentence as in README.md and paper/paper.md (tests/test_wording.py)
     "The analysis, code and text were produced by the author working with AI coding assistants (Anthropic's Claude); "
     "\"red team\", \"breaker\" and \"review\" in this repository mean separate AI sessions that built none of the "
-    "work and were asked to break it; no person other than the author has reviewed it.")
+    "work and were asked to break it; no outside person has reviewed it.")
 ORDER_NOTE = (  # commit times from `git log`; docs/REDTEAM-2026-12-15.md, verdict 1, gives the same
     f"<p><strong>Spec before result: what the evidence is.</strong> The design was frozen in commit "
     f"{SPEC_FROZEN_COMMIT} at 16:12:01 UTC on 2026-12-15, and the first confirmation results appear in commit "
@@ -604,7 +604,7 @@ def not_this(verdict: dict, share: dict | None) -> str:
         f"the routes of 2022{NDASH}23, whose cameras fined only for blocked bus lanes. For the routes of 2024, which began "
         f"with the wider fines in use today, the rule says ‘{esc(late)}’. The held-out routes of 2025{NDASH}26, also with the "
         f"wider fines, read ‘{esc(held)}’, on thin evidence.",
-        f"<strong>Not a ‘no’ for Manhattan.</strong> Manhattan is {share['weight_pct_by_borough']['Manhattan']}% of the "
+        f"<strong>Not a ‘no’ for Manhattan.</strong> Manhattan routes are {share['weight_pct_by_borough']['Manhattan']}% of the "
         f"average: {words[len(man)]} routes, {words[max(man.values())]} months each. The Bronx and Brooklyn are "
         f"{share['weight_pct_bronx_and_brooklyn']}%.",
         f"<strong>Not a refutation of the MTA’s +5%.</strong> The MTA’s calculation has not been seen here, and {MTA_COVERS}. "
@@ -653,7 +653,7 @@ def first_screen(verdict: dict, stretches: dict | None, used: dict | None, robus
         reads = ", cannot tell" if inside["lo"] <= 0 <= inside["hi"] else ""
         items.append(f"<strong>Inside routes,</strong> stretches with many fines against few: {num(inside)}{reads}.")
     return (f'{not_this(verdict, share)}<p class="who" id="trust"><strong>How far to trust it.</strong> It is computed from public '
-            f'records, by a rule fixed in advance.{enforced} No person other than the author has reviewed this.</p>'
+            f'records, by a rule fixed in advance.{enforced} No outside person has reviewed this.</p>'
             f'<p class="who">Three results fixed in advance that this number does not show:</p>'
             f'<ul class="who" id="registered">{"".join(f"<li>{x}</li>" for x in items)}</ul>'
             f'<p class="who"><a href="../REGISTERED.md">Everything fixed in advance, with its result</a> · '
@@ -1611,7 +1611,8 @@ def share_limits(verdict: dict | None, robust: dict | None, share: dict | None) 
         f"2024 routes alone this cannot be worked out.{fakes} A rough calculation, {WHO_SCRIPT}.",
         "<strong>It says almost nothing about Manhattan.</strong> The average has three Manhattan routes, with two months each: routes "
         "that enter the congestion zone are not used from January 2025, and too few others are left there to compare with. None "
-        "of the held-out routes with estimates runs in Manhattan. Five Manhattan routes are among the first ten camera routes, "
+        "of the held-out routes with estimates is a Manhattan route. A route counts here for the borough the MTA files it under; some "
+        "Bronx routes, such as the BX7 and the BX19, also run in Upper Manhattan. Five Manhattan routes are among the first ten camera routes, "
         "which settled the method and are not in the answer.",
     ]
     fixed = (f" So do most camera routes: {share['camera_routes_on_streets_with_fixed_cameras']} of the {share['routes']} run on "

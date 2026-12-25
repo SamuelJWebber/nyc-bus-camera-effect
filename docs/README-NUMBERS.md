@@ -176,10 +176,10 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 249 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 249 passed | none |
+| 250 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 250 passed | none |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; -0.87%, +1.08%, +1.04% and their intervals; 34 of the 55; 23 and 19 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, S and `checks/comparison_routes.json` | top of the page | the same values as the rows above | none |
-| 1280 by 1475 pixels, 2026-12-25; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 1475; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |
+| 1280 by 1475 pixels, 2026-12-25; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 1475; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-25 |
 
 ## Added on 2026-12-25
 
@@ -193,7 +193,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 | 8 different months; the 12 of 2024 in one, measured from August 2024 | `checks/who_is_in_the_average.json` | `start_months`, `routes_of_2024`, `reference_months_of_the_2024_group` | 8 and 1; 12; 2024-08-01 | September 2024 is `camera_month` in `results/confirm/per_event_AB_primary.csv` |
 | roughly -1.6% to +1.6%; gains above about 1.6% | `checks/who_is_in_the_average.json` | `interval_if_each_start_month_is_one_piece` | -1.6, 1.59 | 1 place; the same shortcut by route gives -1.05 to 1.02, close to the published -0.88 to 1.02 |
 | 36% to 44% of the length; +1.8% to +2.2% over a whole route | `checks/who_is_in_the_average.json` | `bus_lanes.covered_part`, `bus_lanes.whole_stretch` | 36 and 1.76; 44 and 2.17 | 1 place for the gains |
-| none of the held-out routes with estimates runs in Manhattan | `checks/who_is_in_the_average.json` | `held_out_routes_by_borough` | Bronx 8, Brooklyn 6, Queens 5 | none |
+| none of the held-out routes with estimates is a Manhattan route | `checks/who_is_in_the_average.json` | `held_out_routes_by_borough` | Bronx 8, Brooklyn 6, Queens 5 | borough as the MTA files the route; `data/route_segments.csv.gz` has the BX7 at Broadway and W 207 St and the BX19 at W 145 St and Broadway, both in Manhattan |
 | 2024 group: +0.89% (-0.42% to +2.46%) and +2.03% (-1.38% to +5.59%), both "cannot tell" | R | `sens.B.pretrend.post_minus_pre_level`, `["linear_trend_fit_e-12_to_-4"]` | 0.89, -0.42, 2.46; 2.03, -1.38, 5.59; "cannot tell" | none; post hoc |
 | +5% above every interval in the table under "The result in full" | V | `hi` of the five `post_e0_11_pct` | 1.02, -0.05, 2.65, 1.64, 0.66 | the highest is 2.65 |
 | the MTA's +5%, and what the reports say it covers | `docs/PRIOR-ART.md` | "What the MTA's 5% covers" | the quotes | other authors' words; pages opened 2026-12-25 |

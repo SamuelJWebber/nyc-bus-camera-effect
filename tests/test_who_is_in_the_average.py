@@ -1,6 +1,8 @@
 """Added on 2026-12-25: who carries the headline average, and that README, page and paper say what the 'no' is not."""
 from __future__ import annotations
 
+import csv
+import gzip
 import importlib.util
 import json
 import re
@@ -62,7 +64,7 @@ def test_the_first_screen_says_what_the_no_is_not(rel):
             "blocked bus lanes",
             'For the routes of 2024, which began with the wider fines in use today, the rule says "cannot tell"',
             'The held-out routes of 2025-26, also with the wider fines, read "no", on thin evidence',
-            f"Manhattan is {D['weight_pct_by_borough']['Manhattan']}% of the average: three routes, two months each. "
+            f"Manhattan routes are {D['weight_pct_by_borough']['Manhattan']}% of the average: three routes, two months each. "
             f"The Bronx and Brooklyn are {D['weight_pct_bronx_and_brooklyn']}%",
             "Not a refutation of the MTA's +5%", "for whole routes or for bus lanes only", "This study measures whole routes",
             "added later, on 2026-12-25 (checks/who_is_in_the_average.py)"):
@@ -93,6 +95,17 @@ def test_the_limits_carry_the_sums(rel):
               f"only gains above about {month['hi']:.1f}%", "It says almost nothing about Manhattan"):
         assert x in limits, (rel, x)
     assert f"{D['camera_routes_on_streets_with_fixed_cameras']} of the {D['routes']}" in t, rel
+
+
+def test_a_route_is_filed_under_one_borough_but_may_run_in_two():
+    """The BX7 (held out) and the BX19 (main result) are Bronx routes with stops in Manhattan, so no text may say otherwise."""
+    with gzip.open(ROOT / "data/route_segments.csv.gz", "rt", encoding="utf-8", newline="") as f:
+        stops = {(r["route_id"], r["borough"], r["timepoint_stop_name"]) for r in csv.DictReader(f)}
+    assert ("BX7", "Bronx", "BROADWAY/W 207 ST") in stops and ("BX19", "Bronx", "W 145 ST/BROADWAY") in stops
+    for rel in LIMITS:
+        t = _text(rel)
+        assert "runs in Manhattan" not in t and "Manhattan is 2%" not in t, rel
+        assert "such as the BX7 and the BX19, also run in Upper Manhattan" in t, rel
 
 
 def test_nobody_claims_to_be_the_first_or_the_only_study():
