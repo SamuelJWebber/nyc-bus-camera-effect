@@ -50,7 +50,7 @@ python -m pip install -e ".[dev]"
 python reproduce.py
 ```
 
-- **What it does.** It recomputes the results in a temporary copy of the repository, after deleting the committed outputs from that copy, and compares what comes out with the committed files: the design run, the main result, the held-out routes, the verdict, the checks added later, the count of comparison routes, the list of who is in the average, the count of other random draws, the numbers quoted in the paper, the list of what was fixed in advance, the chart and the page. Then it runs the tests. One line per step says PASS or FAIL with its time, and the exit code is 0 only if all pass. The whole run took 13 minutes on 2026-12-23, on a busy Windows laptop; all 15 steps passed.
+- **What it does.** It recomputes the results in a temporary copy of the repository, after deleting the committed outputs from that copy, and compares what comes out with the committed files: the design run, the main result, the held-out routes, the verdict, the checks added later, the count of comparison routes, the list of who is in the average, the count of other random draws, the numbers quoted in the paper, the list of what was fixed in advance, the chart and the page. Then it runs the tests. One line per step says PASS or FAIL with its time, and the exit code is 0 only if all pass. The whole run took 64 minutes on 2026-12-25, on a Linux server with many other jobs running, and all 17 steps passed. On 2026-12-23, with two checks fewer, it took 13 minutes on a Windows laptop, with the same results.
 - **What "the same" means.** `results/verdict.json` byte for byte. In every other table and summary, the same rows and text, and each number within 1e-9. Run times and the page's build time are ignored. The chart is drawn again but its image is not compared; the table behind it is.
 - **What it needs.** Python 3.10 or later; the first line installs the packages. It uses only files in the repository, makes no network request and leaves the folder as it was.
 - **What it does not recompute.** The check inside routes (`results/stretches/`) and the repeat fines (`results/repeat/`), which need stretch speeds and violation records from data.ny.gov that are not committed (7.6 million records for the second); the tables in `data/` themselves (`python -m nbc.fetch`), because the agencies revise those datasets; the red-team and breaker sessions' own scripts, which were not kept; and `paper/paper.pdf` (`tools/paper_pdf.py`, needs pandoc and Chrome).
@@ -153,7 +153,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q tests/
 ```
 
-233 tests pass and none is skipped (2026-12-24, Windows, Python 3.12). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, the comparison helpers of `reproduce.py`, and the counts and wording of README, page and paper. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
+249 tests pass and none is skipped (2026-12-25, Linux, Python 3.13). They run offline from committed files and fixtures: the estimator on made-up data with a known answer, the date and series rules, the parsers, the page builder, the comparison helpers of `reproduce.py`, and the counts and wording of README, page and paper. `.github/workflows/tests.yml` runs the same two commands on every push and pull request (Ubuntu, Python 3.12).
 
 ## Where things are
 

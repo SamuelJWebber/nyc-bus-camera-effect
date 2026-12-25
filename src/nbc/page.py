@@ -1838,6 +1838,8 @@ table.months th[scope=row]{white-space:nowrap}}
 body{background:#ffffff;color:#191919}
 .no-print,.legend input,.filter-bar,.tip,#theme-toggle,#export-csv,#export-json{display:none!important}
 .tablewrap{overflow:visible!important}
+.key-line,.key-band{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.legend .item:has(.h-key[hidden]){display:none}
 figure,table,tr{break-inside:avoid;page-break-inside:avoid}
 }
 """

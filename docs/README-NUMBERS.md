@@ -77,7 +77,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
 | each number within 1e-9 | `reproduce.py` | `TOL` | 1e-9 | absolute up to size 1, relative above |
-| 13 minutes; 15 steps | none | the last line `python reproduce.py` prints | "15 passed, 0 failed, 794 s in all" | 794 / 60; a measurement, not a committed figure |
+| 64 minutes; 17 steps; 13 minutes | none | the last line `python reproduce.py` prints | "17 passed, 0 failed, 3863 s in all" on 2026-12-25; "15 passed, 0 failed, 794 s in all" on 2026-12-23 | 3863 / 60; 794 / 60; measurements, not committed figures |
 | 7.6 million records | `data/manifest.json` | `data/violation_counts_route_month.csv`, `records` | 7597185 | 1 place |
 | the red-team session's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is that session's own count, on the state of commit 8f54d25; 84 + 28 = 112 |
 
@@ -176,7 +176,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
-| 233 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 233 passed | none |
+| 249 tests pass, none skipped | none | the last line `python -m pytest -q tests/` prints | 249 passed | none |
 | Ubuntu, Python 3.12 | `.github/workflows/tests.yml` | `runs-on`, `python-version` | ubuntu-latest, "3.12" | none |
 | Figures in the screenshot `docs/img/page.png` (0.0%, -0.9% to +1.0%; -0.87%, +1.08%, +1.04% and their intervals; 34 of the 55; 23 and 19 routes; ±2%) | `dist/index.html`, built by `src/nbc/page.py` from V, S and `checks/comparison_routes.json` | top of the page | the same values as the rows above | none |
 | 1280 by 1475 pixels, 2026-12-25; six links to data.ny.gov | `docs/img/page.png`; `dist/index.html` | image size; every `href` in the page | 1280 x 1475; 6 `href`, all `https://data.ny.gov/d/...`, no `src=`, `fetch(` or `@import` to an outside address | counted 2026-12-23 |
