@@ -1,4 +1,8 @@
-"""Print paper/paper.md to paper/paper.pdf: pandoc makes the HTML, headless Chrome prints it (Letter, 11 pt).
+"""Print paper/paper.md to paper/paper.pdf: pandoc makes the HTML, headless Chrome prints it (Letter, 10.5 pt, 8 pages).
+
+The text is set in Liberation Serif where it is installed (Linux) and in Times New Roman elsewhere (Windows, macOS): the two
+have the same letter widths, so the lines break alike and the page count does not depend on the machine. File names are
+in DejaVu Sans Mono or Consolas; they are few, and a trial print with a wider typewriter face kept the 8 pages.
 
     python tools/paper_pdf.py [--profile FOLDER]
 
@@ -21,13 +25,13 @@ CHROME = ["chrome", "google-chrome", "chromium", r"C:\Program Files\Google\Chrom
           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
 CSS = """
-@page{size:Letter;margin:17mm 19mm 16mm}
-body{font:11pt/1.29 Georgia,"Times New Roman",serif;color:#111;margin:0}
-h1{font-size:17pt;line-height:1.2;margin:0 0 4pt} h2{font-size:13pt;margin:13pt 0 4pt} h3{font-size:11pt;margin:9pt 0 3pt}
-h1,h2,h3{break-after:avoid} p,ul,ol{margin:0 0 6pt} ul,ol{padding-left:16pt} li{margin:0 0 2.5pt} li p{margin:0}
-table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.25;margin:2pt 0 8pt} table,pre,p:has(>em:only-child){break-inside:avoid}
-th,td{border-bottom:.5pt solid #999;padding:2.2pt 6pt 2.2pt 0;text-align:left;vertical-align:top} thead{display:table-header-group}
-td code{white-space:nowrap} code{font:9.3pt Consolas,Menlo,monospace;overflow-wrap:anywhere} pre{background:#f3f3f3;padding:5pt 7pt;margin:0 0 6pt}
+@page{size:Letter;margin:15mm 18mm 14mm}
+body{font:10.5pt/1.23 "Liberation Serif","Times New Roman",Georgia,serif;color:#111;margin:0}
+h1{font-size:17pt;line-height:1.2;margin:0 0 4pt} h2{font-size:13pt;margin:11pt 0 3pt} h3{font-size:11pt;margin:9pt 0 3pt}
+h1,h2,h3{break-after:avoid} p,ul,ol{margin:0 0 5pt} ul,ol{padding-left:16pt} li{margin:0 0 2.5pt} li p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:9.2pt;line-height:1.2;margin:2pt 0 8pt} table,pre,p:has(>em:only-child){break-inside:avoid}
+th,td{border-bottom:.5pt solid #999;padding:1.8pt 6pt 1.8pt 0;text-align:left;vertical-align:top} thead{display:table-header-group}
+td code{white-space:nowrap} code{font:9.3pt "DejaVu Sans Mono",Consolas,Menlo,monospace;overflow-wrap:anywhere} pre{background:#f3f3f3;padding:5pt 7pt;margin:0 0 6pt}
 img{width:100%;max-height:62mm;object-fit:contain;display:block} figure{margin:0} figcaption{display:none}
 a{color:#0b4a8f;text-decoration:none;overflow-wrap:anywhere} p:has(+table),p:has(>img){break-after:avoid} table,p:has(>em:only-child){margin-bottom:5pt}
 th,td:not(:first-child):not(:last-child){hyphens:none} td.n{white-space:nowrap}

@@ -16,6 +16,7 @@ RT was written by an AI session, "the red-team session" in the README. The READM
 
 | In the README | File | Where | In the file | Rounding or arithmetic |
 |---|---|---|---|---|
+| on 23 of the 24 routes | V | `verdict_set_A_plus_B.n_events_with_post_estimates`, `.n_events` | 23, 24 | none; S46 has no estimate |
 | sped up 0.0% more | V | `verdict_set_A_plus_B.post_e0_11_pct.est` | -0.02 | 1 place; shown without a sign because it rounds to zero |
 | interval -0.9% | V | `...post_e0_11_pct.lo` | -0.88 | 1 place |
 | to +1.0% | V | `...post_e0_11_pct.hi` | 1.02 | 1 place |
@@ -77,7 +78,7 @@ compares them). The README's first screen and "Chosen after seeing numbers" quot
 |---|---|---|---|---|
 | Python 3.10 or later | `pyproject.toml` | `requires-python` | ">=3.10" | none |
 | each number within 1e-9 | `reproduce.py` | `TOL` | 1e-9 | absolute up to size 1, relative above |
-| 64 minutes; 17 steps; 13 minutes | none | the last line `python reproduce.py` prints | "17 passed, 0 failed, 3863 s in all" on 2026-12-25; "15 passed, 0 failed, 794 s in all" on 2026-12-23 | 3863 / 60; 794 / 60; measurements, not committed figures |
+| 13 to 65 minutes; 64 minutes; 17 steps; 13 minutes | none | the last line `python reproduce.py` prints | "17 passed, 0 failed, 3863 s in all" on 2026-12-25; "15 passed, 0 failed, 794 s in all" on 2026-12-23 | 3863 / 60 = 64.4, so "to 65"; 794 / 60 = 13.2; measurements, not committed figures |
 | 7.6 million records | `data/manifest.json` | `data/violation_counts_route_month.csv`, `records` | 7597185 | 1 place |
 | the red-team session's report counts 99 CSV files; the two folders hold 112 | RT; `results/confirm/`, `results/heldout/` | verdict 3; `*.csv` in the two folders (84 and 28) | "all 99 result CSVs match the committed ones to within 9e-15" | 99 is that session's own count, on the state of commit 8f54d25; 84 + 28 = 112 |
 

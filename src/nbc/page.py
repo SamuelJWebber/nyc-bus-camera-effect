@@ -276,7 +276,7 @@ LAYOUTS = {
     "narrow": dict(w=380, ml=38, mr=12, mt=58, pb=300, xstep=12, ystep=2, r=2.5, font="narrow",
                    ytitle="Gap in weekday speed, camera minus waiting routes",
                    base_label=["last month", "before cameras"], zero_label=["first", "fines"],
-                   zone_label="‘no’ zone (±2%), fixed in advance"),
+                   zone_label="‘no’ zone (±2%)"),  # short: the wide label would run across the dashed line
 }
 E_MIN, E_MAX = -24, 24
 
@@ -494,8 +494,8 @@ def headline(verdict: dict, set_counts: dict, hw: dict | None = None,
     streets = (f": {fmt_int(fy['fixed_camera_street'])} of the {fmt_int(fy['routes'])} routes they are compared with run on streets that have "
                "the city’s own fixed cameras" if fy else "")
     if word == "no":
-        answer = (f'<strong class="verdict-word">No,</strong> not by more than about {hi:.0f}%. On the {fmt_int(v.get("n_events"))} '
-                  f'routes that got their first cameras in 2022{NDASH}24, weekday buses in the first year of fines sped up '
+        answer = (f'<strong class="verdict-word">No,</strong> not by more than about {hi:.0f}%. On {fmt_int(n_post(v))} of the '
+                  f'{fmt_int(v.get("n_events"))} routes that got their first cameras in 2022{NDASH}24, weekday buses in the first year of fines sped up '
                   f'<strong>{fmt_pct(est)}</strong> more than buses on same-borough routes still waiting for cameras on their buses '
                   f'(95% interval {fmt_ci(lo, hi)}{last}). That is not proof of zero{groups}. And it is not cameras against no '
                   f'cameras{streets}.')
@@ -1681,8 +1681,9 @@ def limits_section(confirm: dict, ref: dict, robust: dict | None = None,
         "December 2026 (Tomas Jankauskas) compares 55 New York camera routes with routes that had no camera start "
         "within two years, and also finds no clear gain: +0.6% (−0.1% to +0.9%) in rush-hour speed for the median "
         "route. This study compares camera routes only with same-borough routes still waiting for cameras, and runs two "
-        "placebo tests. It does not claim to be the first to do so: one public project on the same data was found and "
-        "could not be read (<code>docs/PRIOR-ART.md</code>).",
+        "placebo tests. It does not claim to be the first to do so. One public project (ace-bus-analytics) sets up a comparison "
+        "with routes whose cameras had not started yet, but it is a demonstration on made-up data and gives no result on real "
+        "data (<code>docs/PRIOR-ART.md</code>).",
     ]
     return ('<section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">What this can’t tell you</h2>'
             "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul></section>")

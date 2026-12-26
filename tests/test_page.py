@@ -104,7 +104,8 @@ def test_headline_verdict_word_and_numbers_match_verdict_json(built, verdict):
     assert pct_str(post["est"]) in ans
     assert f"95% interval {pct_str(post['lo'])} to {pct_str(post['hi'])}" in ans
     if word == "no":
-        assert f"On the {verdict['verdict_set_A_plus_B']['n_events']} routes" in ans
+        v = verdict["verdict_set_A_plus_B"]
+        assert f"On {v['n_events_with_post_estimates']} of the {v['n_events']} routes that got their first cameras" in ans
         with open(page.ROOT / "results" / "confirm" / "per_event_AB_primary.csv", newline="", encoding="utf-8") as fh:
             last = max(row["month"] for row in csv.DictReader(fh) if row["used"] == "True" and 0 <= int(row["e"]) <= 11)
         assert f"the last month used is {date.fromisoformat(last):%B %Y}" in ans

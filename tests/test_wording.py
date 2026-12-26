@@ -86,6 +86,8 @@ def test_first_screens_show_the_three_results_and_link_the_full_list():
     for where, text in tops.items():
         at = [text.index(x) for x in want]
         assert at == sorted(at), where  # the least flattering first
+        n = v["verdict_set_A_plus_B"]
+        assert f"On {n['n_events_with_post_estimates']} of the {n['n_events']} routes that got their first cameras in 2022-24," in text, where
         for part in ("no, slower", "cannot tell", "by the rule's label.", "This does not settle whether cameras slowed buses.",
                      "0.92% below their reference month", "+0.05% (-0.68% to +0.82%)", "2.80% short of it (-5.33% to -0.44%)",
                      "Both adjustments were added later", "; the last month used is October 2025)", "not by more than about 1%", "sped up 0.0% more than buses on same-borough routes still waiting",

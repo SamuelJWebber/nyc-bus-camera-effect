@@ -158,6 +158,7 @@ Unless noted, every file was pulled on 2026-12-15 (UTC) and keeps the source's r
   `SELECT month, borough, day_type, trip_type, route_id, period, total_operating_time, total_mileage, average_speed WHERE month = '<YYYY-MM-01T00:00:00>' ORDER BY route_id, day_type, period, trip_type, borough`.
   Each month's row count was checked against `SELECT month, count(*) GROUP BY month`. Pulled
   15:59-16:01 UTC.
+- **Pull time in the manifest.** `manifest.json` dates this file 16:14:12 UTC, after the first results were committed (`c15366e`, 16:12:48); unpacked, its content is the same as in the 16:01:44 pull committed in `af0d95d`, before the freeze (same SHA-1, `d3c4faf39835eb4ac1b624130a6177c88285b41c`), so the data came before the results.
 - Columns: `month` (YYYY-MM-01), `borough`, `day_type` ("1" = weekday, "2" = weekend), `route_id`,
   `period`, `trip_types` (trip types seen, joined by "|"), `total_operating_time`, `total_mileage`,
   `average_speed` (**recomputed** = total_mileage / total_operating_time), `n_source_rows`.

@@ -112,9 +112,10 @@ def test_nobody_claims_to_be_the_first_or_the_only_study():
     for rel in ("README.md", "paper/paper.md", "dist/index.html"):
         assert not re.search(r"first such|for the first time|only study|no other (New York )?study|found no study", _text(rel)), rel
     prior = _text("docs/PRIOR-ART.md")
-    assert "One project was found and not read." in prior and "puneethuofa/ace-bus-analytics" in prior
+    assert "One project is a demonstration on made-up data." in prior and "puneethuofa/ace-bus-analytics" in prior
     for rel in ("paper/paper.md", "dist/index.html"):
-        assert "Jankauskas" in _text(rel) and "could not be read" in _text(rel), rel
+        assert "Jankauskas" in _text(rel) and "ace-bus-analytics" in _text(rel), rel
+        assert "a demonstration on made-up data" in _text(rel) and "no result on real data" in _text(rel), rel
 
 
 @pytest.mark.parametrize("rel", AFTER)
